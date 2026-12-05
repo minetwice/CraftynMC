@@ -550,7 +550,7 @@ async function loadAdminAssets() {
       <td style="padding:14px;font-weight:600">${a.name} (${a.version})</td>
       <td style="padding:14px;text-transform:capitalize">${a.category}</td>
       <td style="padding:14px;color:gold">${a.coinCost > 0 ? '<i class="fas fa-coins"></i> ' + a.coinCost : 'Free'}</td>
-      <td style="padding:14px"><button style="padding:6px 12px;font-size:12px;background:linear-gradient(150deg,#d2505f,#a92a3a)" onclick="deleteAsset('${a._id}')"><i class="fas fa-trash"></i> Delete</button></td>
+      <td style="padding:14px"><button style="padding:6px 12px;font-size:12px;background:linear-gradient(150deg,#37493f,#1b2a22)" onclick="deleteAsset('${a._id}')"><i class="fas fa-trash"></i> Delete</button></td>
     </tr>`).join("");
   } catch (e) { tbody.innerHTML = "<tr><td colspan=4 style='color:var(--danger);text-align:center'>Error loading assets</td></tr>"; }
 }
