@@ -173,7 +173,7 @@ const FRONTEND_SCRIPTS =
     (ADSENSE_MODE ? "" : '<script src="/js/monetag.js" defer></script>\n') +
     (ADSENSE_MODE ? "" : '<script src="/js/monetag-multi.js" defer></script>\n') +
     (ADSENSE_MODE ? "" : '<script src="/js/download-gate.js" defer></script>') +
-    '<script src="/js/clean-ui.js?v=2026-12-05b" defer></script>';
+    '<script src="/js/clean-ui.js?v=2026-12-05c" defer></script>';
 const INDEX_HTML_PATH = path.join(__dirname, "..", "public", "index.html");
 let patchedIndexHtml = null;
 
