@@ -322,3 +322,146 @@ tr:hover td{background:var(--paper-2)}
 @media (prefers-reduced-motion: reduce){
   *{animation:none !important;transition:none !important}
 }
+
+/* ============================================================
+   COMPATIBILITY LAYER
+   The markup switches views by toggling .active on a .section, and a
+   handful of components only existed in the original stylesheet.
+   Without these rules every dashboard renders at once.
+   ============================================================ */
+
+/* the view switcher — this is the one that matters most */
+.section{display:none}
+.section.active{display:block;animation:none}
+
+/* sidebar collapse + mobile drawer */
+body.sidebar-collapsed .sidebar{width:76px;flex:0 0 76px;padding-left:8px;padding-right:8px}
+body.sidebar-collapsed .sidebar .nav-item span,
+body.sidebar-collapsed .sidebar .nav-title,
+body.sidebar-collapsed .sidebar .logo,
+body.sidebar-collapsed .sidebar-header .logo{display:none}
+body.sidebar-collapsed .sidebar .nav-item{justify-content:center;padding:10px 0}
+body.sidebar-collapsed .main-content{padding-left:26px}
+@media(max-width:980px){
+  .sidebar.mobile-open{display:flex}
+  body.sidebar-collapsed .sidebar{width:100%;flex:none}
+  body.sidebar-collapsed .sidebar .nav-item span,
+  body.sidebar-collapsed .sidebar .nav-title,
+  body.sidebar-collapsed .sidebar .logo{display:inline}
+}
+
+/* scrollbars */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(13,21,32,.26);background-clip:padding-box}
+
+/* labels + secondary buttons */
+label.field-label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin:14px 0 7px}
+button.secondary{
+  background:rgba(255,255,255,.9);color:var(--ink);
+  border:1px solid var(--line-2);box-shadow:none;
+}
+button.secondary:hover{background:#fff;border-color:rgba(13,21,32,.24);filter:none}
+button.full-width{width:100%;display:block}
+
+/* feature cards (home) */
+.feature-card{
+  position:relative;background:var(--paper);border:1px solid var(--line);
+  border-radius:var(--r-lg);padding:20px;box-shadow:var(--sh-2);
+  transition:border-color .16s var(--ease),box-shadow .16s var(--ease);
+}
+.feature-card:hover{border-color:var(--line-2);box-shadow:var(--sh-3)}
+.feature-card .feature-icon{
+  width:44px;height:44px;border-radius:14px;display:grid;place-items:center;margin-bottom:14px;
+  background:linear-gradient(135deg,rgba(46,157,104,.16),rgba(31,111,74,.07));color:var(--primary);
+  transition:transform .16s var(--ease);
+}
+.feature-card:hover .feature-icon{transform:translateY(-2px)}
+.feature-card h3{font-size:15.5px;font-weight:700;margin:0 0 6px;color:var(--ink)}
+.feature-card p{margin:0;font-size:13px;line-height:1.6;color:var(--muted)}
+
+/* daily rewards */
+.reward-card{
+  position:relative;background:var(--paper);border:1px solid var(--line);
+  border-radius:var(--r);padding:16px 10px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  box-shadow:var(--sh-1);transition:border-color .14s ease,box-shadow .14s ease;
+}
+.reward-card:hover{border-color:var(--line-2);box-shadow:var(--sh-2)}
+.reward-day-badge{
+  font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);font-weight:500;
+}
+.reward-icon{font-size:20px;color:var(--primary)}
+.reward-coins{font-weight:800;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}
+.reward-card.active{border-color:rgba(46,157,104,.5);background:var(--primary-soft);box-shadow:0 0 0 3px rgba(46,157,104,.12)}
+.reward-card.active .reward-day-badge{color:var(--primary)}
+.reward-card.claimed{opacity:.62;background:var(--paper-2)}
+.reward-card.dissolve-vanish{display:none}
+
+/* 3D viewer canvas */
+.viewer3d-wrap canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;border-radius:var(--r-lg)}
+.viewer3d-wrap canvas:active{cursor:grabbing}
+
+/* small icon + text bits */
+.banner-text h4{font-size:14px;font-weight:700;margin:0 0 2px;color:var(--ink)}
+.banner-text p{margin:0;font-size:12.5px;color:var(--muted)}
+.card-title i{color:var(--primary);opacity:.9}
+.coin-display i{color:var(--primary)}
+.coin-display span{font-weight:800}
+.coin-display:hover{filter:brightness(1.02)}
+.logo i{color:var(--primary)}
+.model-pick-btn i{opacity:.85}
+.model-pick-btn.active i{opacity:1}
+.nav-item.active i{color:var(--primary)}
+.user-details h3{font-size:14px;font-weight:700;margin:0;color:var(--ink)}
+.user-details p{margin:0;font-size:12px;color:var(--muted)}
+.tier-free{background:var(--paper-2);color:var(--muted);border-color:var(--line)}
+.custom-file-wrap input[type="file"]{display:none}
+.custom-file-wrap:hover .custom-file-btn{filter:brightness(1.06)}
+
+/* messages */
+.msg.error{background:#fdf3f3;color:#8a2f2f;border-color:rgba(138,47,47,.22)}
+.msg.ok{background:var(--primary-soft);color:var(--primary);border-color:rgba(31,111,74,.20)}
+
+/* carousel */
+.carousel-card:hover{border-color:var(--line-2);box-shadow:var(--sh-3)}
+.carousel-track-wrap:active{cursor:grabbing}
+
+/* decorative bits that the markup still contains — keep them invisible */
+.crack-line,.particle,.wall-crack-svg{display:none !important}
+
+/* ---------- login / auth screen ---------- */
+#authView{
+  display:none;
+  min-height:100dvh;place-items:center;padding:24px;
+}
+#authView.active{display:grid}
+#authView .card{
+  width:min(420px,100%);padding:30px;border-radius:var(--r-xl);
+  box-shadow:0 40px 90px -46px rgba(13,21,32,.5);
+}
+#authView .card::before{display:none}
+#authView h2{font-size:23px;margin-bottom:6px}
+#authView p{color:var(--muted);font-size:13px;margin-bottom:20px}
+#authView input{margin-bottom:12px}
+#authView button{width:100%;margin-top:4px}
+#authView .logo-preview{margin:0 auto 18px;width:52px;height:52px;border-radius:16px}
+
+/* ---------- admin is visually separate from member ---------- */
+body.is-admin .top-bar{
+  background:linear-gradient(180deg,rgba(31,111,74,.10),rgba(255,255,255,.72));
+  border-bottom-color:rgba(31,111,74,.24);
+}
+body.is-admin .nav-section:has(.nav-item[data-section^="admin"]) .nav-title{color:var(--primary)}
+#admin-dashboard .stat-card::before,
+#admin-users .card::before,
+#admin-bans .card::before,
+#admin-assets .card::before,
+#admin-settings .card::before{
+  background:linear-gradient(180deg,var(--warn),#8a5f08);
+}
+#admin-dashboard .stat-value{color:var(--ink)}
+.admin-only{display:none}
+body.is-admin .admin-only{display:revert}
