@@ -1,6 +1,27 @@
 const API = "";
 let currentUser = null, currentSection = "authView";
 
+function syncNavBackdrop() {
+  const sb = document.getElementById("sidebar");
+  const bd = document.getElementById("navBackdrop");
+  const open = !!(sb && sb.classList.contains("mobile-open"));
+  if (bd) {
+    bd.classList.toggle("show", open);
+    // inline fallback so a stuck transition can never leave the veil on screen
+    bd.style.opacity = open ? "1" : "0";
+    bd.style.visibility = open ? "visible" : "hidden";
+    bd.style.pointerEvents = open ? "auto" : "none";
+  }
+  document.body.classList.toggle("nav-open", open);
+}
+
+function closeMobileSidebar() {
+  const sb = document.getElementById("sidebar");
+  if (!sb) return;
+  sb.classList.remove("mobile-open");
+  syncNavBackdrop();
+}
+
 function toggleSidebarCollapse() {
   const sb = document.getElementById("sidebar");
   if (!sb) return;
@@ -9,6 +30,7 @@ function toggleSidebarCollapse() {
   if (window.innerWidth <= 1024) {
     sb.style.display = "flex";
     sb.classList.toggle("mobile-open");
+    syncNavBackdrop();
   } else {
     // On desktop screens, toggle sidebar collapsed mode
     sb.style.display = "flex";
@@ -19,6 +41,13 @@ function toggleSidebarCollapse() {
 function toggleMobileSidebar() {
   toggleSidebarCollapse();
 }
+
+window.closeMobileSidebar = closeMobileSidebar;
+
+// Close the drawer if the viewport grows into desktop layout
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 1024) closeMobileSidebar();
+});
 
 function updateFileNameLabel(input, labelId) {
   const lbl = document.getElementById(labelId);
@@ -95,7 +124,7 @@ document.querySelectorAll(".nav-item[data-section]").forEach(item => {
     document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
     item.classList.add("active");
     // Close sidebar on mobile upon navigation
-    document.getElementById("sidebar").classList.remove("mobile-open");
+    closeMobileSidebar();
   });
 });
 

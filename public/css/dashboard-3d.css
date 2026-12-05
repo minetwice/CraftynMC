@@ -51,6 +51,7 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 h1, h2, h3, h4 {
@@ -205,7 +206,10 @@ body.sidebar-collapsed #logoutBtn i { margin: 0 !important; }
 .main-content {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 26px clamp(18px, 3vw, 40px) 60px;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 26px clamp(18px, 3vw, 40px) calc(60px + env(safe-area-inset-bottom));
 }
 
 /* ---------- top bar ---------- */
@@ -821,11 +825,14 @@ tbody tr:hover { background: var(--surface-2); }
   box-shadow: var(--shadow-1), inset 0 1px 0 #fff;
 }
 
-/* ---------- mobile ---------- */
+/* ============================================================
+   Device framing: phone / foldable / tablet / laptop / desktop
+   ============================================================ */
 .mobile-nav-toggle {
   display: none;
   position: fixed;
-  right: 16px; bottom: 16px;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
   z-index: 60;
   width: 52px; height: 52px;
   padding: 0;
@@ -834,38 +841,112 @@ tbody tr:hover { background: var(--surface-2); }
   box-shadow: 0 16px 30px -12px rgba(31, 122, 77, .9);
 }
 
+.nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(15, 32, 25, .38);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--transition), visibility var(--transition);
+}
+.nav-backdrop.show { opacity: 1; visibility: visible; pointer-events: auto; }
+
+/* ---- large desktop (1600px and up) ---- */
+@media (min-width: 1600px) {
+  .main-content { max-width: 1480px; padding-top: 32px; }
+  .grid-2 { gap: 26px; }
+  .stat-value { font-size: 38px; }
+  .hub-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+}
+
+/* ---- laptop / small desktop ---- */
+@media (max-width: 1360px) {
+  .main-content { max-width: 100%; }
+}
+
+/* ---- tablet and phone-in-desktop-mode: sidebar becomes a drawer ---- */
 @media (max-width: 1024px) {
   .mobile-nav-toggle { display: grid; place-items: center; }
   .sidebar {
     position: fixed;
     left: 0; top: 0;
-    height: 100vh;
-    width: 280px;
-    flex-basis: 280px;
+    height: 100dvh;
+    width: min(300px, 84vw);
+    flex-basis: auto;
     transform: translateX(-100%);
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
     box-shadow: 24px 0 60px -30px rgba(15, 32, 25, .5);
   }
   .sidebar.mobile-open { transform: none; }
-  .main-content { padding: 18px 16px 90px; }
+  body.nav-open { overflow: hidden; }
+  .main-content { max-width: 100%; padding: 18px clamp(14px, 3vw, 24px) calc(96px + env(safe-area-inset-bottom)); }
   .top-bar { top: 8px; padding: 10px 12px; margin-bottom: 18px; }
   .user-details p { display: none; }
-  .card { padding: 18px; border-radius: 20px; }
+  .card { padding: 20px; border-radius: 22px; }
   .grid-2 { grid-template-columns: 1fr; }
   .stat-value { font-size: 28px; }
+  .nav-item { min-height: 44px; }
+  table { min-width: 560px; }
 }
 
-@media (max-width: 520px) {
-  .grid-4 { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .stat-card { padding: 16px 14px; }
-  .stat-value { font-size: 24px; }
-  .stat-label { font-size: 10px; }
-  .user-details { display: none; }
-  .coin-display { padding: 8px 12px; font-size: 13px; }
-  .card-title { font-size: 14.5px; }
+/* ---- tablet portrait / large phone ---- */
+@media (max-width: 900px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rewards-streak-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .updates-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .viewer3d-wrap { max-width: 300px; }
+}
+
+/* ---- phone ---- */
+@media (max-width: 600px) {
+  body { font-size: 14px; }
+  .top-bar { gap: 10px; padding: 9px 10px; border-radius: 16px; }
+  .sidebar-toggle-btn { width: 36px; height: 36px; border-radius: 10px; }
+  .avatar { width: 36px; height: 36px; border-radius: 11px; font-size: 14px; }
+  .user-details h3 { font-size: 13.5px; }
+  .coin-display { padding: 7px 11px; font-size: 12.5px; }
+  .card { padding: 16px; border-radius: 18px; margin-bottom: 16px; }
+  .card-header { margin-bottom: 14px; gap: 10px; }
+  .card-title { font-size: 14px; gap: 8px; }
+  .card-title i { width: 26px; height: 26px; border-radius: 8px; font-size: 12px; }
+  .grid-3 { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+  .hub-grid { grid-template-columns: 1fr; gap: 12px; }
+  .hub-card { padding: 16px; border-radius: 18px; }
+  .hub-icon { width: 38px; height: 38px; border-radius: 12px; font-size: 15px; }
+  .updates-strip { grid-template-columns: 1fr; gap: 10px; }
+  .rewards-streak-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .reward-card { padding: 12px 8px; }
+  .reward-icon { font-size: 18px; }
+  .viewer3d-wrap { max-width: 260px; }
+  .build-stamp { text-align: center; font-size: 10px; }
+  button { padding: 11px 18px; font-size: 13px; }
+  .modal { padding: 20px; border-radius: 20px; max-height: 88vh; }
+}
+
+/* ---- small phone ---- */
+@media (max-width: 420px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat-card { padding: 14px 12px; border-radius: 16px; }
+  .stat-value { font-size: 22px; }
+  .stat-label { font-size: 9.5px; letter-spacing: .06em; }
   .model-picker-group { grid-template-columns: 1fr; }
-  .rewards-streak-grid { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
-  .reward-coins { font-size: 13px; }
-  th, td { padding: 10px 8px; }
+  .rewards-streak-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reward-coins { font-size: 12.5px; }
+  th, td { padding: 10px 8px; font-size: 12px; }
+  .user-details { display: none; }
+}
+
+/* ---- phone landscape ---- */
+@media (max-height: 520px) and (orientation: landscape) {
+  .sidebar { overflow-y: auto; }
+  .main-content { padding-top: 12px; }
+  .top-bar { position: static; margin-bottom: 12px; }
+  .mobile-nav-toggle { width: 44px; height: 44px; }
+  .viewer3d-wrap { max-width: 220px; }
+  .card { padding: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
