@@ -13,13 +13,32 @@
   window.__flCleanUi = true;
 
   var css = `
-  /* ---------- 1. no decorative animation ---------- */
+  /* ---------- 1. no animation, anywhere ---------- */
   *, *::before, *::after{
+    animation: none !important;
+    animation-name: none !important;
     animation-duration: 0s !important;
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: .12s !important;
+    transition: none !important;
   }
+  /* the only two things allowed to react */
+  a, button, .btn, input, select, textarea, .nav-item, .nav-link{
+    transition: background-color .12s ease, border-color .12s ease, color .12s ease !important;
+  }
+  .card, .stat-card, .banner-card, .carousel-card, .shop-item, .project-card,
+  .asset-card, .panel, [class*="card"]{
+    animation: none !important;
+    animation-name: none !important;
+    transform: none !important;
+    transition: border-color .12s ease, box-shadow .12s ease !important;
+  }
+  .card:hover, .stat-card:hover, .project-card:hover, .asset-card:hover,
+  [class*="card"]:hover{
+    transform: none !important;
+  }
+  /* entry animations that scripts add inline */
+  [style*="animation"]{ animation: none !important; }
   /* keep the two things that must still animate */
   .btn-primary, button, a, .card, .stat-card{
     transition: background-color .12s ease, border-color .12s ease, transform .12s ease !important;
