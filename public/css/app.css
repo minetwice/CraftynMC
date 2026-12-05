@@ -401,3 +401,81 @@ tr:hover td{background:var(--paper-2)}
 .grid-2 .stat-card,.grid-3 .stat-card,.grid-4 .stat-card{
   height:100%;
 }
+
+/* ============================================================
+   Fixes from the screenshot
+   1. on a phone the drawer must start CLOSED and stay closed until tapped
+   2. the sidebar header (logo + hamburger) belongs at the TOP
+   3. the content must use the full width when the drawer is closed
+   ============================================================ */
+
+/* ---- 1. sidebar is a column with the header first ---- */
+.sidebar{
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:flex-start !important;
+}
+.sidebar-header{
+  order:-1 !important;          /* logo + hamburger always at the top */
+  flex:0 0 auto !important;
+  position:static !important;   /* no sticky trickery */
+  margin:0 0 10px !important;
+  padding:4px 8px 12px !important;
+}
+.sidebar .nav-section{order:0}
+.sidebar .spacer,.sidebar .sidebar-footer{order:10}
+
+/* ---- 2. phone: drawer starts CLOSED, and collapsed means closed ---- */
+@media(max-width:980px){
+  /* the drawer is only open when the JS adds .mobile-open */
+  .sidebar,
+  body.sidebar-collapsed .sidebar{
+    transform:translateY(-101%) !important;
+    opacity:0 !important;
+    pointer-events:none !important;
+  }
+  .sidebar.mobile-open,
+  body.sidebar-layer-open .sidebar{
+    transform:translateY(0) !important;
+    opacity:1 !important;
+    pointer-events:auto !important;
+  }
+  /* content is full width */
+  .main-content{
+    width:100% !important;
+    padding:16px 14px 72px !important;
+  }
+  .top-bar{padding:12px 14px !important}
+  /* no scrim unless the drawer is actually open */
+  body.sidebar-collapsed::before{content:none !important}
+  body.sidebar-layer-open::before{
+    content:"" !important;
+    position:fixed !important;inset:0 !important;z-index:125 !important;
+    background:rgba(26,31,36,.34) !important;
+  }
+  /* the floating feature-tour chip must not sit over the header */
+  .features-tour-btn,[class*="tour-btn"]{bottom:16px !important}
+}
+
+/* ---- 3. dashboard content never overflows on a phone ---- */
+@media(max-width:980px){
+  #dashboard > .grid-4{grid-template-columns:1fr 1fr !important;gap:10px !important}
+  #dashboard .stat-card{min-height:92px !important;padding:14px !important}
+  #dashboard .stat-value{font-size:24px !important}
+  #dashboard > .card{padding:14px !important}
+  .card,.stat-card,.feature-card,.shop-item{padding:16px !important}
+  .carousel-card{min-width:186px !important;padding:14px !important}
+  table{display:block;overflow-x:auto;white-space:nowrap}
+  .section{overflow-x:hidden}
+}
+@media(max-width:520px){
+  #dashboard > .grid-4{grid-template-columns:1fr !important}
+}
+
+/* ---- 4. the ads at the top-right must not cover the page header ---- */
+.ad-slot{
+  margin:12px auto !important;
+}
+@media(max-width:980px){
+  .ad-slot{height:96px !important;min-height:96px !important;max-height:96px !important}
+}
