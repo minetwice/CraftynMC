@@ -1,0 +1,234 @@
+/* ============================================================
+   CraftynMC — scroll experience
+   Reads the real scroll position; never hijacks it.
+   Animates transform/opacity only. Honours prefers-reduced-motion.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var isSmall = function () { return window.innerWidth <= 900; };
+  var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+
+  var pins = [];
+  var hsec = null;
+  var parallax = [];
+  var revealEls = [];
+  var bar = null;
+  var lastMeasure = 0;
+  var queued = false;
+
+  /* ---------------- measure ---------------- */
+
+  function measurePins() {
+    pins = Array.prototype.map.call(document.querySelectorAll("[data-pin]"), function (el) {
+      return {
+        el: el,
+        steps: Array.prototype.slice.call(el.querySelectorAll(".sx-step")),
+        visual: el.querySelector(".pin-visual"),
+        plate: el.querySelector("[data-tilt]"),
+        rings: Array.prototype.slice.call(el.querySelectorAll("[data-spin]")),
+        top: 0,
+        height: 0,
+        active: -1,
+      };
+    });
+
+    var h = document.querySelector("[data-hscroll]");
+    hsec = null;
+    if (h) {
+      hsec = {
+        el: h,
+        track: h.querySelector(".h-track"),
+        bar: h.querySelector(".h-progress span"),
+        top: 0,
+        height: 0,
+        max: 0,
+        lastX: null,
+      };
+    }
+
+    parallax = Array.prototype.map.call(document.querySelectorAll("[data-parallax]"), function (el) {
+      return { el: el, speed: parseFloat(el.getAttribute("data-parallax")) || 0.12 };
+    });
+
+    refreshGeometry();
+  }
+
+  function refreshGeometry() {
+    var y = window.pageYOffset;
+    pins.forEach(function (p) {
+      if (!p.el.offsetParent) { p.top = 0; p.height = 0; return; }
+      var r = p.el.getBoundingClientRect();
+      p.top = r.top + y;
+      p.height = r.height;
+    });
+    if (hsec) {
+      if (!hsec.el.offsetParent) { hsec.top = 0; hsec.height = 0; return; }
+      var r = hsec.el.getBoundingClientRect();
+      hsec.top = r.top + y;
+      hsec.height = r.height;
+      if (hsec.track) {
+        hsec.max = Math.max(0, hsec.track.scrollWidth - hsec.el.clientWidth + 56);
+      }
+    }
+  }
+
+  /* ---------------- frame ---------------- */
+
+  function frame() {
+    queued = false;
+    var y = window.pageYOffset;
+    var vh = window.innerHeight;
+    var now = performance.now();
+
+    /* progress bar */
+    if (bar) {
+      var total = document.documentElement.scrollHeight - vh;
+      bar.style.width = (total > 0 ? clamp(y / total, 0, 1) * 100 : 0) + "%";
+    }
+
+    /* geometry can go stale after section switches / late images */
+    if (now - lastMeasure > 350) {
+      lastMeasure = now;
+      refreshGeometry();
+    }
+
+    if (!reduceMotion.matches && !isSmall()) {
+      /* pinned scenes */
+      pins.forEach(function (p) {
+        if (!p.height) return;
+        var span = p.height - vh;
+        var prog = span > 0 ? clamp((y - p.top) / span, 0, 1) : 0;
+
+        var idx = p.steps.length ? clamp(Math.floor(prog * p.steps.length), 0, p.steps.length - 1) : -1;
+        if (idx !== p.active) {
+          p.active = idx;
+          p.steps.forEach(function (s, i) { s.classList.toggle("on", i === idx); });
+        }
+
+        if (p.plate) {
+          var tilt = (prog - 0.5) * 2;                       /* -1 .. 1 */
+          p.plate.style.transform =
+            "translate3d(0," + (-26 * tilt).toFixed(1) + "px,0) rotate(" + (tilt * 7).toFixed(2) + "deg) scale(" +
+            (0.94 + prog * 0.12).toFixed(3) + ")";
+        }
+        p.rings.forEach(function (ring, i) {
+          var speed = parseFloat(ring.getAttribute("data-spin")) || 0.5;
+          ring.style.transform = "rotate(" + (prog * speed * 210).toFixed(1) + "deg)";
+        });
+        if (p.visual) {
+          p.visual.style.transform = "translate3d(0," + ((0.5 - prog) * 30).toFixed(1) + "px,0)";
+        }
+      });
+
+      /* horizontal gallery */
+      if (hsec && hsec.height) {
+        var spanH = hsec.height - vh;
+        var progH = spanH > 0 ? clamp((y - hsec.top) / spanH, 0, 1) : 0;
+        if (hsec.track) {
+          var x = -progH * hsec.max;
+          if (hsec.lastX === null || Math.abs(x - hsec.lastX) > 0.4) {
+            hsec.track.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)";
+            hsec.lastX = x;
+          }
+        }
+        if (hsec.bar) hsec.bar.style.width = (progH * 100).toFixed(1) + "%";
+      }
+
+      /* hero parallax */
+      parallax.forEach(function (b) {
+        var shift = clamp(y * b.speed, -140, 320);
+        b.el.style.transform = "translate3d(0," + shift.toFixed(1) + "px,0)";
+      });
+    } else {
+      /* small screens / reduced motion: reset everything we touched */
+      pins.forEach(function (p) {
+        if (p.active !== -2) {
+          p.active = -2;
+          p.steps.forEach(function (s) { s.classList.add("on"); });
+          if (p.plate) p.plate.style.transform = "none";
+          p.rings.forEach(function (r) { r.style.transform = "none"; });
+          if (p.visual) p.visual.style.transform = "none";
+        }
+      });
+      if (hsec && hsec.lastX !== null) {
+        hsec.lastX = null;
+        if (hsec.track) hsec.track.style.transform = "none";
+        if (hsec.bar) hsec.bar.style.width = "0%";
+      }
+      parallax.forEach(function (b) { b.el.style.transform = "none"; });
+    }
+  }
+
+  function onScroll() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------------- reveals ---------------- */
+
+  function setupReveals() {
+    revealEls = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
+    if (reduceMotion.matches || !("IntersectionObserver" in window)) {
+      revealEls.forEach(function (el) { el.classList.add("in"); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.16, rootMargin: "0px 0px -6% 0px" });
+
+    revealEls.forEach(function (el) { io.observe(el); });
+  }
+
+  /* ---------------- boot ---------------- */
+
+  function boot() {
+    bar = document.getElementById("scrollBar");
+    measurePins();
+    setupReveals();
+    onScroll();
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", function () {
+      refreshGeometry();
+      onScroll();
+    }, { passive: true });
+    window.addEventListener("load", function () { refreshGeometry(); onScroll(); });
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { refreshGeometry(); onScroll(); });
+    }
+
+    /* sections are display:none until shown — re-measure when the app switches */
+    var originalShow = window.showSection;
+    if (typeof originalShow === "function") {
+      window.showSection = function (id) {
+        var out = originalShow.apply(this, arguments);
+        requestAnimationFrame(function () {
+          setTimeout(function () { measurePins(); onScroll(); }, 60);
+        });
+        return out;
+      };
+    }
+
+    if (reduceMotion.addEventListener) {
+      reduceMotion.addEventListener("change", function () {
+        setupReveals();
+        onScroll();
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
