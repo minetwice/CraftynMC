@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CraftynMC — 3D Dashboard</title>
+<title>CraftynMC — play, build, wear it</title>
 <meta name="description" content="CraftynMC network dashboard: 3D skins, capes, cosmetics, mods, shaders and daily rewards." />
 <link rel="icon" href="/favicon.ico" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/dashboard-3d.css?v=2026-12-06b" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-06c" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -65,7 +65,7 @@
       <a class="nav-item" data-section="admin-settings"><i class="fas fa-gear"></i><span>Settings</span></a>
     </nav>
 
-    <div class="sidebar-footer" style="margin-top:auto;padding:16px 4px 4px;border-top:1px solid var(--border-color)">
+    <div class="sidebar-footer" style="margin-top:auto;padding:16px 4px 4px;border-top:1px solid var(--line)">
       <button class="full-width secondary" id="logoutBtn"><i class="fas fa-right-from-bracket"></i><span>Logout</span></button>
     </div>
   </aside>
@@ -73,7 +73,7 @@
   <main class="main-content">
 
     <div class="top-bar">
-      <div style="display:flex;align-items:center;gap:14px">
+      <div style="display:flex;align-items:center;gap:12px">
         <button class="sidebar-toggle-btn" id="sidebarToggleBtn" title="Toggle sidebar" onclick="toggleSidebarCollapse()">
           <i class="fas fa-bars"></i>
         </button>
@@ -87,10 +87,15 @@
 
     <!-- ================= AUTH ================= -->
     <div id="authView" class="section active">
-      <div class="grid-2" style="max-width:940px;margin:10px auto">
+      <div class="hero">
+        <span class="eyebrow"><i class="fas fa-bolt"></i> CraftynMC network</span>
+        <h1>Your skin, your cape, your colours — in 3D.</h1>
+        <p>Log in to reach the launcher dashboard: 3D skin studio, animated capes, cosmetics wardrobe, mods and daily coin streaks.</p>
+      </div>
+      <div class="grid-2" style="max-width:940px;margin:0 auto">
         <div class="card">
           <div class="card-header"><div class="card-title"><i class="fas fa-right-to-bracket"></i> Welcome back</div></div>
-          <p style="color:var(--text-secondary);margin:0 0 18px;font-size:13px">Sign in to reach your 3D launcher dashboard, skins and coins.</p>
+          <p style="color:var(--ink-2);margin:0 0 18px;font-size:13px">Sign in to reach your 3D launcher dashboard, skins and coins.</p>
           <input id="loginUsername" placeholder="Username" autocomplete="username" />
           <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" />
           <button id="loginBtn" class="full-width"><i class="fas fa-right-to-bracket"></i> Log In</button>
@@ -99,7 +104,7 @@
         </div>
         <div class="card">
           <div class="card-header"><div class="card-title"><i class="fas fa-user-plus"></i> Create account</div></div>
-          <p style="color:var(--text-secondary);margin:0 0 18px;font-size:13px">New players start with 100 coins, a 3D skin slot and full mod access.</p>
+          <p style="color:var(--ink-2);margin:0 0 18px;font-size:13px">New players start with 100 coins, a 3D skin slot and full mod access.</p>
           <input id="regUsername" placeholder="Username (3-16 characters)" />
           <input id="regPassword" type="password" placeholder="Password (min 6 characters)" />
           <button id="registerBtn" class="full-width"><i class="fas fa-user-plus"></i> Register Now</button>
@@ -110,6 +115,16 @@
 
     <!-- ================= DASHBOARD ================= -->
     <div id="dashboard" class="section">
+
+      <div class="hero">
+        <span class="eyebrow"><i class="fas fa-wand-magic-sparkles"></i> Season live</span>
+        <h1>Everything you wear, built in 3D.</h1>
+        <p>Paint a skin, hang a cape, add a crown and a shoulder pet — then jump into the network. Coins are earned by playing, not paid for.</p>
+        <div class="hero-actions">
+          <button class="btn-hero" onclick="showSection('skins')"><i class="fas fa-shirt"></i> Open skin studio</button>
+          <button class="btn-hero ghost" onclick="showSection('daily-rewards')"><i class="fas fa-gift"></i> Claim daily reward</button>
+        </div>
+      </div>
 
       <div class="grid-4" style="margin-bottom:22px">
         <div class="stat-card"><div class="stat-value" id="statMods">0</div><div class="stat-label">Mods Available</div></div>
@@ -174,7 +189,7 @@
           </div>
           <div class="update-card">
             <i class="fas fa-wand-magic-sparkles"></i>
-            <div><h4>3D dashboard cards</h4><p>New depth-tilt cards across every section.</p></div>
+            <div><h4>Bloom redesign</h4><p>Bright gradient cards across every section.</p></div>
           </div>
         </div>
       </div>
@@ -187,11 +202,11 @@
           <div class="card-title"><i class="fas fa-rocket"></i> FearLauncher Client Hub</div>
           <span class="tier-badge tier-premium"><i class="fas fa-bolt"></i> Official client</span>
         </div>
-        <p style="color:var(--text-secondary);margin:0 0 20px;font-size:13.5px;max-width:720px">
+        <p style="color:var(--ink-2);margin:0 0 20px;font-size:13.5px;max-width:720px">
           The high-performance FearLauncher client: live 3D skin and cape sync, zero-lag shader support and an auto-updating mod engine.
         </p>
         <div id="fearlauncherContainer">
-          <p style="color:var(--text-secondary)">Loading FearLauncher releases...</p>
+          <p style="color:var(--ink-2)">Loading FearLauncher releases...</p>
         </div>
       </div>
     </div>
@@ -200,28 +215,28 @@
     <div id="mods" class="section">
       <div class="card">
         <div class="card-header"><div class="card-title"><i class="fas fa-cube"></i> Minecraft Mods</div></div>
-        <div class="grid-3" id="modsContainer"><p style="color:var(--text-secondary)">Loading mods...</p></div>
+        <div class="grid-3" id="modsContainer"><p style="color:var(--ink-2)">Loading mods...</p></div>
       </div>
     </div>
 
     <div id="plugins" class="section">
       <div class="card">
         <div class="card-header"><div class="card-title"><i class="fas fa-plug"></i> Server Plugins</div></div>
-        <div class="grid-3" id="pluginsContainer"><p style="color:var(--text-secondary)">Loading plugins...</p></div>
+        <div class="grid-3" id="pluginsContainer"><p style="color:var(--ink-2)">Loading plugins...</p></div>
       </div>
     </div>
 
     <div id="resources" class="section">
       <div class="card">
         <div class="card-header"><div class="card-title"><i class="fas fa-box"></i> Resource Packs</div></div>
-        <div class="grid-3" id="resourcesContainer"><p style="color:var(--text-secondary)">Loading resource packs...</p></div>
+        <div class="grid-3" id="resourcesContainer"><p style="color:var(--ink-2)">Loading resource packs...</p></div>
       </div>
     </div>
 
     <div id="shaders" class="section">
       <div class="card">
         <div class="card-header"><div class="card-title"><i class="fas fa-sun"></i> Graphics Shaders</div></div>
-        <div class="grid-3" id="shadersContainer"><p style="color:var(--text-secondary)">Loading shaders...</p></div>
+        <div class="grid-3" id="shadersContainer"><p style="color:var(--ink-2)">Loading shaders...</p></div>
       </div>
     </div>
 
@@ -237,7 +252,7 @@
         </div>
         <div class="card">
           <div class="card-header"><div class="card-title"><i class="fas fa-shirt"></i> Skin Customizer</div></div>
-          <p style="color:var(--text-secondary);font-size:13px;margin:0 0 18px">Pick a character model, then upload a 64x64 PNG skin texture.</p>
+          <p style="color:var(--ink-2);font-size:13px;margin:0 0 18px">Pick a character model, then upload a 64x64 PNG skin texture.</p>
 
           <label class="field-label"><i class="fas fa-user-gear"></i> Character model</label>
           <div class="model-picker-group">
@@ -254,7 +269,7 @@
           <div class="custom-file-wrap">
             <input type="file" id="skinFile" accept="image/png" onchange="updateFileNameLabel(this, 'skinFileLabel')" />
             <div class="custom-file-btn" id="skinFileLabel">
-              <i class="fas fa-cloud-arrow-up" style="font-size:20px;color:var(--forest)"></i>
+              <i class="fas fa-cloud-arrow-up" style="font-size:20px;color:var(--violet)"></i>
               <span>Click or drop a PNG skin file</span>
             </div>
           </div>
@@ -280,13 +295,13 @@
         </div>
         <div class="card">
           <div class="card-header"><div class="card-title"><i class="fas fa-upload"></i> Cape Customizer</div></div>
-          <p style="color:var(--text-secondary);font-size:13px;margin:0 0 18px">Upload a 64x32 PNG cape texture, visible across CraftynMC servers.</p>
+          <p style="color:var(--ink-2);font-size:13px;margin:0 0 18px">Upload a 64x32 PNG cape texture, visible across CraftynMC servers.</p>
 
           <label class="field-label"><i class="fas fa-file-image"></i> Cape texture (64x32 PNG)</label>
           <div class="custom-file-wrap">
             <input type="file" id="capeFile" accept="image/png" onchange="updateFileNameLabel(this, 'capeFileLabel')" />
             <div class="custom-file-btn" id="capeFileLabel">
-              <i class="fas fa-cloud-arrow-up" style="font-size:20px;color:var(--forest)"></i>
+              <i class="fas fa-cloud-arrow-up" style="font-size:20px;color:var(--violet)"></i>
               <span>Click or drop a PNG cape file</span>
             </div>
           </div>
@@ -314,25 +329,25 @@
           <div class="card-header"><div class="card-title"><i class="fas fa-store"></i> Cosmetics Store</div></div>
           <div class="grid-2">
             <div class="shop-item">
-              <div class="shop-item-image" style="color:var(--forest)"><i class="fas fa-crown"></i></div>
-              <h4 style="font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;margin:0 0 4px">Royal Golden Crown</h4>
-              <p style="font-size:12px;color:var(--text-secondary);margin:0 0 10px">Jewelled 3D headwear with ruby gems.</p>
+              <div class="shop-item-image"><i class="fas fa-crown"></i></div>
+              <h4 style="font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;margin:0 0 4px">Royal Golden Crown</h4>
+              <p style="font-size:12px;color:var(--ink-2);margin:0 0 10px">Jewelled 3D headwear with ruby gems.</p>
               <div class="shop-item-price"><i class="fas fa-coins"></i> 500</div>
               <button class="full-width" id="toggleCrownBtn" onclick="toggle3DCosmetic('crown')">
                 <i class="fas fa-hat-cowboy"></i> Equip Crown
               </button>
             </div>
             <div class="shop-item">
-              <div class="shop-item-image" style="color:var(--forest)"><i class="fas fa-cat"></i></div>
-              <h4 style="font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;margin:0 0 4px">Cat Shoulder Pet</h4>
-              <p style="font-size:12px;color:var(--text-secondary);margin:0 0 10px">3D shoulder companion with whiskers.</p>
+              <div class="shop-item-image"><i class="fas fa-cat"></i></div>
+              <h4 style="font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;margin:0 0 4px">Cat Shoulder Pet</h4>
+              <p style="font-size:12px;color:var(--ink-2);margin:0 0 10px">3D shoulder companion with whiskers.</p>
               <div class="shop-item-price"><i class="fas fa-coins"></i> 750</div>
               <button class="full-width" id="togglePetBtn" onclick="toggle3DCosmetic('cat')">
                 <i class="fas fa-paw"></i> Equip Cat
               </button>
             </div>
           </div>
-          <p style="color:var(--text-muted);font-size:12px;margin:18px 0 0;text-align:center">
+          <p style="color:var(--ink-3);font-size:12px;margin:18px 0 0;text-align:center">
             <i class="fas fa-circle-info"></i> Wearables attach to your live 3D player model.
           </p>
         </div>
@@ -342,9 +357,9 @@
     <!-- ================= DAILY REWARDS ================= -->
     <div id="daily-rewards" class="section">
       <div class="card" style="text-align:center">
-        <div style="font-size:40px;color:var(--gold);margin-bottom:8px"><i class="fas fa-box-open"></i></div>
-        <h2 style="font-size:24px;font-weight:800;margin-bottom:6px">10-Day Daily Rewards</h2>
-        <p style="color:var(--text-secondary);margin:0 auto 22px;font-size:13.5px;max-width:520px">
+        <div style="font-size:40px;margin-bottom:8px"><i class="fas fa-box-open" style="color:var(--violet)"></i></div>
+        <h2 style="font-size:24px;font-weight:900;margin-bottom:6px">10-Day Daily Rewards</h2>
+        <p style="color:var(--ink-2);margin:0 auto 22px;font-size:13.5px;max-width:520px">
           Claim your chest once every day. The claimed card settles back and the next reward takes the spotlight.
         </p>
         <div class="rewards-streak-grid" id="rewardsStreakGrid"></div>
@@ -359,7 +374,7 @@
     <div id="achievements" class="section">
       <div class="card">
         <div class="card-header"><div class="card-title"><i class="fas fa-trophy"></i> Achievements &amp; Badges</div></div>
-        <p style="color:var(--text-secondary);margin:0">Earn badges by playing on CraftynMC network servers.</p>
+        <p style="color:var(--ink-2);margin:0">Earn badges by playing on CraftynMC network servers.</p>
       </div>
     </div>
 
@@ -368,7 +383,7 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-header"><div class="card-title"><i class="fas fa-user-pen"></i> Customize Profile</div></div>
-          <p id="profileUsernameReadonly" style="color:var(--text-secondary);margin:0 0 16px;font-weight:700">@username</p>
+          <p id="profileUsernameReadonly" style="color:var(--violet-deep);margin:0 0 16px;font-weight:800">@username</p>
           <label class="field-label">Display name</label>
           <input id="profileDisplayName" placeholder="How others see you" maxlength="32" />
           <label class="field-label">Bio (short)</label>
@@ -400,16 +415,16 @@
       <div class="grid-2">
         <div class="card">
           <div class="card-header"><div class="card-title"><i class="fas fa-server"></i> Server Health</div></div>
-          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--surface-3)">
-            <span style="color:var(--text-secondary)">Uptime</span><span id="serverUptime" style="font-weight:700">-</span>
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)">
+            <span style="color:var(--ink-2)">Uptime</span><span id="serverUptime" style="font-weight:800">-</span>
           </div>
           <div style="display:flex;justify-content:space-between;padding:10px 0">
-            <span style="color:var(--text-secondary)">Memory</span><span id="memoryUsage" style="font-weight:700">-</span>
+            <span style="color:var(--ink-2)">Memory</span><span id="memoryUsage" style="font-weight:800">-</span>
           </div>
         </div>
         <div class="card">
           <div class="card-header"><div class="card-title"><i class="fas fa-list-ul"></i> Recent Activity</div></div>
-          <div id="recentActivity" style="color:var(--text-secondary);font-size:13px">Loading activity...</div>
+          <div id="recentActivity" style="color:var(--ink-2);font-size:13px">Loading activity...</div>
         </div>
       </div>
     </div>
@@ -514,11 +529,11 @@
     <div id="admin-settings" class="section">
       <div class="card">
         <div class="card-header"><div class="card-title"><i class="fas fa-gear"></i> Settings</div></div>
-        <p style="color:var(--text-secondary);margin:0">Platform configuration settings.</p>
+        <p style="color:var(--ink-2);margin:0">Platform configuration settings.</p>
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC 3D dashboard &middot; build 2026-12-06b</div>
+    <div class="build-stamp">CraftynMC · Bloom design · build 2026-12-06c</div>
   </main>
 </div>
 
@@ -529,7 +544,7 @@
       <h3><i class="fas fa-user-shield"></i> Admin Access</h3>
       <button class="modal-close" onclick="closeAdminLoginModal()">&times;</button>
     </div>
-    <p style="color:var(--text-secondary);margin:0 0 16px;font-size:13px">Administrative credentials required.</p>
+    <p style="color:var(--ink-2);margin:0 0 16px;font-size:13px">Administrative credentials required.</p>
     <input id="adminUsername" placeholder="Admin username" />
     <input id="adminPassword" type="password" placeholder="Admin password" />
     <button id="confirmAdminLoginBtn" class="full-width"><i class="fas fa-lock"></i> Authorize Session</button>
@@ -543,7 +558,7 @@
       <h3>Manage Account</h3>
       <button class="modal-close" onclick="closeUserActionModal()">&times;</button>
     </div>
-    <p id="userActionUsername" style="font-weight:800;color:var(--forest-dark);margin:0 0 16px;font-size:17px"></p>
+    <p id="userActionUsername" style="font-weight:900;color:var(--violet-deep);margin:0 0 16px;font-size:17px"></p>
 
     <label class="field-label">Gift coins</label>
     <div style="display:flex;gap:10px;margin-bottom:14px">
@@ -571,7 +586,7 @@
       <button id="resetPasswordBtn" class="secondary" style="margin:0">Reset</button>
     </div>
 
-    <button id="deleteUserBtn" class="full-width" style="background:linear-gradient(150deg,#37493f,#1b2a22);margin-top:6px">
+    <button id="deleteUserBtn" class="full-width" style="background:linear-gradient(135deg,#4c1d95,#1e1b4b);margin-top:6px">
       <i class="fas fa-trash"></i> Delete User Account
     </button>
     <div class="msg" id="userActionMsg"></div>
@@ -579,6 +594,6 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-06b"></script>
+<script src="/js/app-main.js?v=2026-12-06c"></script>
 </body>
 </html>
