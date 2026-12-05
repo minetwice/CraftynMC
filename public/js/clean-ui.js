@@ -149,9 +149,30 @@
   }
   h1,h2,h3,h4,.section-title,.page-title{ color: #12222b !important; }
 
-  /* the background stays, but flat and calm */
-  body::before{ filter: saturate(.9) brightness(1.02); }
-  body::after{ background: linear-gradient(180deg, rgba(255,255,255,.93), rgba(247,252,244,.88)) !important; }
+  /* the forest background must stay visible: only a light veil, never a wall */
+  body::before{
+    filter: none !important;
+    opacity: 1 !important;
+    z-index: -2 !important;
+    background-size: cover !important;
+    background-position: center 42% !important;
+    background-attachment: fixed !important;
+  }
+  body::after{
+    z-index: -1 !important;
+    background:
+      linear-gradient(180deg,
+        rgba(255,255,255,.62) 0%,
+        rgba(255,255,255,.34) 26%,
+        rgba(247,252,244,.24) 52%,
+        rgba(238,249,236,.46) 80%,
+        rgba(223,240,207,.78) 100%) !important;
+  }
+  /* the app itself must not paint over the photo */
+  body, html{ background: #eaf7fd !important; }
+  main, .container, .main-content, #mainContent, .app, .wrapper{
+    background: transparent !important;
+  }
 
   @media (prefers-reduced-motion: reduce){
     *{ animation: none !important; transition: none !important; }
