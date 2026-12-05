@@ -170,11 +170,10 @@ const FRONTEND_SCRIPTS =
     '<script src="/js/skin-studio.js?v=2026-10-27a" defer></script>\n' +
     '<script src="/js/vine-drain.js?v=2026-10-27a" defer></script>\n' +
     '<script src="/js/birch-ui.js?v=2026-12-04a" defer></script>\n' +
-    '<script src="/js/click-popunder.js?v=2026-12-05a" defer></script>\n' +
     (ADSENSE_MODE ? "" : '<script src="/js/monetag.js" defer></script>\n') +
     (ADSENSE_MODE ? "" : '<script src="/js/monetag-multi.js" defer></script>\n') +
     (ADSENSE_MODE ? "" : '<script src="/js/download-gate.js" defer></script>') +
-    '<script src="/js/clean-ui.js?v=2026-12-05a" defer></script>';
+    '<script src="/js/clean-ui.js?v=2026-12-05b" defer></script>';
 const INDEX_HTML_PATH = path.join(__dirname, "..", "public", "index.html");
 let patchedIndexHtml = null;
 
