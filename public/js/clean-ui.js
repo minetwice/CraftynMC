@@ -363,6 +363,187 @@
     .stat-value, .card .big{ font-size: 22px !important; }
   }
 
+
+  /* ============================================================
+     6. DARK-THEME ERADICATION
+        index.html ships a dark theme: rgba(10,12,18,.6) panels,
+        rgba(255,255,255,.05) glass, #00ff88 / #ff0048 / #ffd700 neon.
+        All of it is overridden here, by value and by role.
+     ============================================================ */
+
+  /* ---- any element still carrying a dark inline background ---- */
+  [style*="rgba(10,12,18"], [style*="rgba(4,5,10"],
+  [style*="rgba(0,0,0"], [style*="rgba(255,255,255,.0"],
+  [style*="rgba(255,255,255,.1"]{
+    background: #ffffff !important;
+    color: #12222b !important;
+    border-color: rgba(18,34,43,.10) !important;
+  }
+
+  /* ---- structural surfaces ---- */
+  body, html{ background: #eaf7fd !important; color: #12222b !important; }
+
+  .section, .page, .view-section, section.section,
+  .container, .content, .main, .main-content, .wrapper, .page-wrap{
+    background: transparent !important;
+  }
+
+  .topbar, .navbar, .header, .site-header, .sidebar, .nav-sidebar, aside.sidebar,
+  .footer, footer, .site-footer{
+    background: #ffffff !important;
+    border-color: rgba(18,34,43,.10) !important;
+    color: #12222b !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  /* panels, modals, popups, dropdowns, tables — all paper */
+  .modal, .modal-content, .modal-box, .popup, .dialog, .sheet, .drawer,
+  .dropdown, .dropdown-menu, .menu, .tooltip, .toast, .notice, .alert,
+  .table, table, thead, tbody, tr, td, th, .list, .list-item, .item,
+  .panel, .box, .tile, .well, .card-header, .card-body, .card-footer,
+  .accordion, .tab, .tab-panel, .empty-state{
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #12222b !important;
+    border-color: rgba(18,34,43,.10) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  thead, th{ background: #f6f9f3 !important; color: #12222b !important; font-weight: 700 !important; }
+  tr:hover td{ background: #f7fbf3 !important; }
+
+  /* ---- text that was light-on-dark ---- */
+  body, p, span, div, li, td, th, label, small, strong, b, em, i,
+  h1, h2, h3, h4, h5, h6, a, button, input, select, textarea{
+    color: #12222b;
+  }
+  .muted, .text-muted, .subtitle, .hint, .desc, small, .small{
+    color: rgba(18,34,43,.62) !important;
+  }
+
+  /* ---- the neon palette is gone ---- */
+  /* neon green #00ff88 -> forest */
+  [style*="00ff88"], [style*="00FF88"]{
+    color: #3f7a2a !important; background: #f2f8ec !important; border-color: rgba(63,122,42,.28) !important;
+  }
+  /* neon red #ff0048 / #ff1e5c -> forest */
+  [style*="ff0048"], [style*="FF0048"], [style*="ff1e5c"], [style*="FF1E5C"]{
+    color: #ffffff !important; background: #3f7a2a !important; border-color: #3f7a2a !important;
+  }
+  /* gold #ffd700 -> sand */
+  [style*="ffd700"], [style*="FFD700"], [style*="ffd44a"]{
+    color: #6b4a00 !important; background: #fdf6e6 !important; border-color: rgba(232,160,44,.30) !important;
+  }
+  /* grey #6a7182 / #8b8ea0 -> ink-muted */
+  [style*="6a7182"], [style*="8b8ea0"]{ color: rgba(18,34,43,.62) !important; }
+
+  /* ---- svg + icon colours follow the text colour ---- */
+  svg{ color: inherit; }
+  svg [stroke="#00ff88"], svg [stroke="#ff0048"]{ stroke: #3f7a2a !important; }
+  svg [fill="#00ff88"], svg [fill="#ff0048"]{ fill: #3f7a2a !important; }
+
+  /* ---- borders and dividers ---- */
+  hr, .divider, .separator{ border-color: rgba(18,34,43,.10) !important; }
+  *{ border-color: rgba(18,34,43,.10); }
+
+  /* ---- shadows: none of the dark-theme glow ---- */
+  [class*="glow"], [class*="shadow"]{
+    box-shadow: 0 1px 2px rgba(18,34,43,.05) !important;
+    text-shadow: none !important;
+  }
+  *{ text-shadow: none !important; }
+
+
+  /* ============================================================
+     7. CARD v3 — new shape, new position
+        The 3px bar moves to the LEFT edge, the card gets a header row,
+        a clear number line, and a wider, calmer grid.
+     ============================================================ */
+
+  .card, .stat-card, .banner-card, .carousel-card, .shop-item,
+  .project-card, .asset-card, .panel, [class*="card"]{
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+    padding: 20px 20px 18px 24px !important;   /* extra room on the left for the bar */
+    background: #ffffff !important;
+    background-image: none !important;
+    border: 1px solid rgba(18,34,43,.09) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 1px 2px rgba(18,34,43,.04) !important;
+    overflow: hidden !important;
+  }
+  /* the decoration: a 4px forest bar down the LEFT edge */
+  .card::before, .stat-card::before, .project-card::before,
+  .asset-card::before, .panel::before, [class*="card"]::before{
+    content: "" !important;
+    position: absolute !important;
+    left: 0 !important; top: 0 !important; bottom: 0 !important;
+    width: 4px !important; height: auto !important;
+    background: #3f7a2a !important;
+    opacity: .85 !important;
+    border-radius: 16px 0 0 16px !important;
+  }
+
+  /* a small uppercase label row, then the title, then the body */
+  .card h1,.card h2,.card h3,.card h4,.card-title,[class*="card"] h3{
+    font-size: 16px !important; font-weight: 700 !important;
+    letter-spacing: -.015em !important; line-height: 1.25 !important;
+    color: #12222b !important; margin: 0 !important;
+  }
+  .stat-label, .card .label, [class*="card"] .label{
+    font-size: 10px !important; font-weight: 800 !important;
+    letter-spacing: .14em !important; text-transform: uppercase !important;
+    color: rgba(18,34,43,.45) !important;
+  }
+  .stat-value, .card .big, [class*="card"] .value{
+    font-size: 28px !important; font-weight: 800 !important;
+    letter-spacing: -.035em !important; line-height: 1.05 !important;
+    color: #12222b !important; font-variant-numeric: tabular-nums !important;
+  }
+  .card p, .card small, [class*="card"] p{
+    font-size: 13px !important; line-height: 1.6 !important;
+    color: rgba(18,34,43,.62) !important; margin: 0 !important;
+  }
+
+  /* hover: the bar turns leaf-green, the card lifts 2px — nothing else moves */
+  .card:hover::before, .stat-card:hover::before, .project-card:hover::before,
+  .asset-card:hover::before, .panel:hover::before{
+    background: #6fbf4a !important; opacity: 1 !important;
+  }
+  .card:hover, .stat-card:hover, .project-card:hover, .asset-card:hover{
+    border-color: rgba(63,122,42,.34) !important;
+    box-shadow: 0 2px 4px rgba(18,34,43,.05), 0 12px 24px -18px rgba(18,34,43,.30) !important;
+  }
+
+  /* the grid: wider gaps, even columns, everything the same height */
+  .grid, .grid-2, .grid-3, .grid-4, .cards-grid, .asset-grid,
+  .project-grid, .panel-grid, .dashboard-grid, [class*="grid"]{
+    gap: 16px !important;
+    align-items: stretch !important;
+  }
+  .grid, .cards-grid, .asset-grid, .project-grid, .panel-grid,
+  .dashboard-grid, [class*="grid"]{
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important;
+  }
+  .grid-2, [class*="grid-2"]{ grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important; }
+  .grid-3, [class*="grid-3"]{ grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)) !important; }
+  .grid-4, [class*="grid-4"]{ grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important; }
+
+  @media (max-width: 900px){
+    .card, .stat-card, [class*="card"]{ padding: 16px 16px 14px 20px !important; border-radius: 14px !important; }
+    .card::before, .stat-card::before, [class*="card"]::before{ border-radius: 14px 0 0 14px !important; }
+    .stat-value, .card .big, [class*="card"] .value{ font-size: 23px !important; }
+    .grid, .grid-2, .grid-3, .grid-4, .cards-grid, .asset-grid,
+    .project-grid, .panel-grid, .dashboard-grid, [class*="grid"]{
+      grid-template-columns: 1fr !important; gap: 12px !important;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce){
     *{ animation: none !important; transition: none !important; }
   }
