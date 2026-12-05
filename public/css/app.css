@@ -1,12 +1,17 @@
 /* ============================================================
-   CraftynMC — cleared.
+   CraftynMC — completely blank.
+   Even html and body are removed from the render tree, so the page
+   shows nothing at all: no content, no layout, no scrollbar.
+
    Everything is parked, nothing is lost:
-     public/_design-parked-2.css  — the last fresh design (19,114 bytes)
-     public/_design-parked.css    — the design before that (20,158 bytes)
-     public/_old-design.css       — the original stylesheet (23,727 bytes)
-   The page is intentionally blank. To start again, write rules below,
-   or copy one of the parked files back over this one.
+     public/_design-parked-2.css   19,114 bytes  (last fresh design)
+     public/_design-parked.css     20,164 bytes  (the design before)
+     public/_old-design.css        23,727 bytes  (the original)
+
+   To start again, delete the html/body rule below and write your own,
+   or copy a parked file back over this one.
    ============================================================ */
 
-html, body { background: #ffffff; }
-body > * { display: none !important; }
+html, body {
+  display: none !important;
+}
