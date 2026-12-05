@@ -174,6 +174,100 @@
     background: transparent !important;
   }
 
+
+  /* ============================================================
+     4. PALETTE LOCK — one set of colours, nothing else allowed
+        ink      #12222b   paper   #ffffff
+        forest   #3f7a2a   leaf    #6fbf4a   mint #2ee6a8
+        sky      #2f6fbf   sand    #f3f7ef   line rgba(18,34,43,.10)
+     ============================================================ */
+
+  /* kill the leftover hot pink / red from the older design layer */
+  :root{
+    --accent: #3f7a2a;
+    --accent-2: #6fbf4a;
+    --accent-soft: #f3f7ef;
+    --link: #2f6fbf;
+    --ink: #12222b;
+    --paper: #ffffff;
+    --line: rgba(18,34,43,.10);
+    --muted: rgba(18,34,43,.62);
+    /* remap the old tokens so anything still using them lands on the new palette */
+    --red: #3f7a2a; --crimson: #3f7a2a; --flare: #6fbf4a;
+    --vivid-red: #3f7a2a; --brand: #3f7a2a; --primary: #3f7a2a;
+    --grad: linear-gradient(135deg, #6fbf4a, #3f7a2a);
+    --grad-soft: linear-gradient(135deg, rgba(111,191,74,.22), rgba(63,122,42,.12));
+  }
+
+  /* anything that still sets the old pink-red by hand */
+  [style*="ff1e5c"], [style*="FF1E5C"],
+  [style*="ff2d55"], [style*="FF2D55"],
+  [style*="e0115f"], [style*="E0115F"]{
+    background: #3f7a2a !important;
+    border-color: #3f7a2a !important;
+    color: #fff !important;
+  }
+
+  /* gradients everywhere become the forest gradient */
+  [class*="gradient"], .hero, .banner, .hero-card, .featured,
+  .btn-primary, .cta, .badge-accent{
+    background-image: none !important;
+  }
+  .hero-card, .featured, .banner-card{
+    background: linear-gradient(135deg, #ffffff, #f6faf2) !important;
+    border: 1px solid var(--line) !important;
+  }
+
+  /* links, active states, progress: sky + forest only */
+  a:not(.btn):not(.btn-primary){ color: var(--link) !important; }
+  a:not(.btn):not(.btn-primary):hover{ color: #1d4f8f !important; }
+  .active, .nav-item.active, .nav-link.active, [aria-current="page"]{
+    background: var(--accent-soft) !important;
+    color: #14351c !important;
+    border-color: rgba(63,122,42,.30) !important;
+  }
+  .progress-bar, .progress > div, .bar-fill, meter::-webkit-meter-optimum-value{
+    background: var(--accent) !important;
+  }
+
+  /* status colours: mint / amber / sky, never red */
+  .online, .dot-online, .status-online{ background: #2ee6a8 !important; }
+  .offline, .dot-offline, .status-offline{ background: #c9d2d8 !important; }
+  .pending, .warning, .status-pending{
+    background: #fdf6e6 !important; color: #8a5a00 !important;
+    border-color: rgba(232,160,44,.32) !important;
+  }
+  .danger, .error, .status-banned{
+    background: #f7f2f2 !important; color: #7a4a4a !important;
+    border-color: rgba(18,34,43,.14) !important;
+  }
+
+  /* one border colour, one radius, one shadow */
+  .card, .stat-card, .banner-card, .carousel-card, .shop-item, .project-card,
+  .asset-card, .panel, [class*="card"], .modal, .modal-content, input, select, textarea{
+    border-color: var(--line) !important;
+  }
+  .card, .stat-card, .banner-card, .carousel-card, .shop-item, .project-card,
+  .asset-card, .panel, [class*="card"]{
+    border-radius: 14px !important;
+    background: var(--paper) !important;
+    box-shadow: 0 1px 2px rgba(18,34,43,.05), 0 10px 24px -18px rgba(18,34,43,.30) !important;
+  }
+
+  /* the sidebar: paper, one accent, nothing else */
+  .sidebar, .nav-sidebar, aside.sidebar{
+    background: var(--paper) !important;
+    border-right: 1px solid var(--line) !important;
+  }
+  .sidebar .nav-item, .sidebar .nav-link, .sidebar button{
+    color: var(--muted) !important;
+  }
+  .sidebar .nav-item:hover, .sidebar .nav-link:hover, .sidebar button:hover{
+    background: var(--accent-soft) !important;
+    color: var(--ink) !important;
+  }
+  .sidebar svg, .sidebar i{ color: inherit !important; }
+
   @media (prefers-reduced-motion: reduce){
     *{ animation: none !important; transition: none !important; }
   }
