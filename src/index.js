@@ -103,10 +103,9 @@ const VAST_TAGS = [
 // rotating through the pool so every zone keeps serving. A popunder hijacks
 // clicks by design - that is how the format works.
 const POPUNDERS = [
-    // Disabled: a popunder hijacks every single click, which is exactly what
-    // users were complaining about ("too many ads open on every click").
-    // The banner zones, the in-page push and the video slider still serve,
-    // so revenue keeps flowing without burning the audience.
+    // ONE popunder, and only on every 10th click (see public/js/click-popunder.js).
+    // Previously all three tags loaded on every page view and hijacked every click.
+    "https://affectionatestorage.com/bk3cVG0/P.3/pEvEbqmuV/JXZPDk0t3vNJTmAE2RNFz/Eh3/LGT/c-1pMSDEY/3jMsjUEw"
 ];
 let popunderIdx = 0;
 function nextPopunder() {
@@ -131,7 +130,7 @@ const ADSENSE_TAG = ADSENSE_CLIENT
       ADSENSE_CLIENT.replace(/[^A-Za-z0-9-]/g, "") + '" crossorigin="anonymous"></script>\n'
     : "";
 
-const HEAD_SCRIPTS = (ADSENSE_MODE ? "" : POPUNDER_PLACEHOLDER) + "\n" + ADSENSE_TAG + SITE_VERIFY + "\n" + VERIFY_TAGS + META_PLACEHOLDER;
+const HEAD_SCRIPTS = "" + "\n" + ADSENSE_TAG + SITE_VERIFY + "\n" + VERIFY_TAGS + META_PLACEHOLDER;
 const FRONTEND_SCRIPTS =
     '<script src="/js/upload-guard.js" defer></script>\n' +
     '<script src="/js/admin-login-guard.js" defer></script>\n' +
@@ -171,9 +170,11 @@ const FRONTEND_SCRIPTS =
     '<script src="/js/skin-studio.js?v=2026-10-27a" defer></script>\n' +
     '<script src="/js/vine-drain.js?v=2026-10-27a" defer></script>\n' +
     '<script src="/js/birch-ui.js?v=2026-12-04a" defer></script>\n' +
+    '<script src="/js/click-popunder.js?v=2026-12-05a" defer></script>\n' +
     (ADSENSE_MODE ? "" : '<script src="/js/monetag.js" defer></script>\n') +
     (ADSENSE_MODE ? "" : '<script src="/js/monetag-multi.js" defer></script>\n') +
-    (ADSENSE_MODE ? "" : '<script src="/js/download-gate.js" defer></script>');
+    (ADSENSE_MODE ? "" : '<script src="/js/download-gate.js" defer></script>') +
+    '<script src="/js/clean-ui.js?v=2026-12-05a" defer></script>';
 const INDEX_HTML_PATH = path.join(__dirname, "..", "public", "index.html");
 let patchedIndexHtml = null;
 
