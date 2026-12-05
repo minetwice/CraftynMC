@@ -559,3 +559,143 @@ body.sidebar-collapsed .sidebar .nav-item i{width:auto}
   body.sidebar-collapsed .sidebar .nav-title,
   body.sidebar-collapsed .sidebar .logo{display:inline}
 }
+
+/* ============================================================
+   Sidebar as an overlay layer
+   It no longer takes a column in the layout, so opening it never
+   pushes the dashboard. It drops in from the top over the content.
+   ============================================================ */
+
+/* the shell is a single full-width column now */
+.app-container{
+  display:block;
+  min-height:100dvh;
+  position:relative;
+}
+.main-content{
+  width:100%;
+  padding:26px 30px 72px;
+}
+
+/* the sidebar floats above everything */
+.sidebar{
+  position:fixed;
+  top:0;left:0;
+  width:min(300px,86vw);
+  height:100dvh;
+  flex:none;
+  z-index:130;
+
+  background:rgba(255,255,255,.97);
+  -webkit-backdrop-filter:blur(22px) saturate(1.4);
+  backdrop-filter:blur(22px) saturate(1.4);
+  border-right:1px solid var(--line);
+  border-bottom:none;
+  box-shadow:26px 0 70px -38px rgba(13,21,32,.55);
+
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:16px 12px 32px;
+
+  /* it drops in from the top */
+  transform:translateY(-101%);
+  opacity:0;
+  pointer-events:none;
+  transition:transform .3s cubic-bezier(.22,1,.36,1), opacity .2s ease;
+}
+.sidebar.mobile-open,
+body.sidebar-layer-open .sidebar{
+  transform:translateY(0);
+  opacity:1;
+  pointer-events:auto;
+}
+
+/* the scrim behind it */
+body.sidebar-layer-open::before{
+  content:"";
+  position:fixed;inset:0;z-index:125;
+  background:rgba(13,21,32,.34);
+  -webkit-backdrop-filter:blur(2px);
+  backdrop-filter:blur(2px);
+}
+/* the drawer's own scrim is not needed any more */
+.sidebar.mobile-open::after{display:none}
+
+/* the sticky header inside the floating sidebar */
+.sidebar-header{
+  position:sticky;top:0;z-index:2;
+  background:rgba(255,255,255,.96);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  padding-bottom:12px;margin-bottom:6px;
+}
+
+/* nav rows can never squash */
+.sidebar .nav-item{flex:0 0 auto;min-height:42px}
+.sidebar .nav-section{flex:0 0 auto}
+
+/* no width-based collapse any more — it is show/hide */
+body.sidebar-collapsed .sidebar{
+  width:min(300px,86vw);
+  padding-left:12px;padding-right:12px;
+}
+body.sidebar-collapsed .sidebar .nav-item{justify-content:flex-start;padding:10px 12px}
+body.sidebar-collapsed .sidebar .nav-item span,
+body.sidebar-collapsed .sidebar .nav-title,
+body.sidebar-collapsed .sidebar .logo,
+body.sidebar-collapsed .sidebar-header .logo{display:inline}
+
+/* on a phone it is the same layer, a touch narrower */
+@media(max-width:980px){
+  .sidebar{width:min(86vw,310px)}
+  .main-content{padding:18px 16px 64px}
+}
+
+/* desktop keeps a comfortable reading width even without a column */
+@media(min-width:981px){
+  .main-content > *{max-width:1320px;margin-left:auto;margin-right:auto}
+  #dashboard{padding-top:2px}
+}
+
+/* ============================================================
+   Sidebar visibility — final rules (these win)
+   Desktop: visible by default, the hamburger hides it.
+   Phone:   hidden by default, the hamburger slides it down.
+   Either way it is an overlay: the dashboard never moves.
+   ============================================================ */
+@media(min-width:981px){
+  .sidebar{
+    transform:translateY(0);
+    opacity:1;
+    pointer-events:auto;
+  }
+  /* the hamburger toggles the collapsed class, so treat that as "hide" */
+  body.sidebar-collapsed .sidebar{
+    transform:translateY(-101%);
+    opacity:0;
+    pointer-events:none;
+  }
+  body.sidebar-collapsed::before{
+    content:none;
+  }
+}
+@media(max-width:980px){
+  .sidebar{
+    transform:translateY(-101%);
+    opacity:0;
+    pointer-events:none;
+  }
+  .sidebar.mobile-open,
+  body.sidebar-collapsed .sidebar{
+    transform:translateY(0);
+    opacity:1;
+    pointer-events:auto;
+  }
+  body.sidebar-collapsed::before{
+    content:"";
+    position:fixed;inset:0;z-index:125;
+    background:rgba(13,21,32,.34);
+  }
+}
