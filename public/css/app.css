@@ -443,3 +443,119 @@ body.is-admin .top-bar{
   .ad-slot{height:100px;min-height:100px;max-height:100px;margin:12px auto}
   .ad-slot iframe,.ad-slot ins,.ad-slot img{max-height:100px}
 }
+
+/* ============================================================
+   Sidebar + hamburger — one button at a time, properly placed
+   Two toggles exist in the markup:
+     #mobileNavToggle    (top bar)   -> phones only
+     #sidebarToggleBtn   (sidebar)   -> desktop only
+   Showing both is what made it look cloned.
+   ============================================================ */
+
+/* ---- the hamburger, shared look ---- */
+#mobileNavToggle,
+#sidebarToggleBtn{
+  display:inline-grid;place-items:center;
+  width:38px;height:38px;flex:0 0 auto;
+  border-radius:12px;
+  border:1px solid var(--line-2);
+  background:rgba(255,255,255,.92);
+  color:var(--ink);
+  cursor:pointer;
+  padding:0;line-height:1;
+  box-shadow:0 1px 2px rgba(13,21,32,.05);
+  transition:background-color .14s ease,border-color .14s ease,transform .14s ease;
+}
+#mobileNavToggle i,
+#sidebarToggleBtn i{font-size:15px;line-height:1}
+#mobileNavToggle:hover,
+#sidebarToggleBtn:hover{
+  background:#fff;border-color:rgba(13,21,32,.26);
+}
+#mobileNavToggle:active,
+#sidebarToggleBtn:active{transform:scale(.96)}
+
+/* desktop: the sidebar toggle lives inside the sidebar header */
+#sidebarToggleBtn{margin-left:auto}
+@media(min-width:981px){
+  #mobileNavToggle{display:none !important}
+  #sidebarToggleBtn{display:inline-grid !important}
+}
+
+/* phone: only the top-bar one, the sidebar is a drawer */
+@media(max-width:980px){
+  #mobileNavToggle{display:inline-grid !important}
+  #sidebarToggleBtn{display:none !important}
+}
+
+/* ---- the sidebar itself ---- */
+.sidebar{
+  width:248px;flex:0 0 248px;
+  height:100dvh;
+  position:sticky;top:0;
+  align-self:flex-start;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:16px 12px 32px;
+  z-index:35;
+}
+.sidebar-header{
+  position:sticky;top:0;
+  background:rgba(255,255,255,.94);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  z-index:2;
+  padding-bottom:12px;
+  margin-bottom:6px;
+}
+.sidebar .nav-item{
+  flex:0 0 auto;              /* never squash the rows */
+  min-height:40px;
+}
+.sidebar .nav-section{flex:0 0 auto}
+
+/* collapsed (desktop) */
+body.sidebar-collapsed .sidebar{
+  width:72px;flex:0 0 72px;
+  padding-left:8px;padding-right:8px;
+}
+body.sidebar-collapsed .sidebar .sidebar-header{
+  justify-content:center;padding-left:0;padding-right:0;
+}
+body.sidebar-collapsed .sidebar .nav-item{
+  justify-content:center;padding:10px 0;
+}
+body.sidebar-collapsed .sidebar .nav-item i{width:auto}
+
+/* phone drawer */
+@media(max-width:980px){
+  .sidebar{
+    position:fixed;
+    left:0;top:0;bottom:0;
+    width:min(84vw,290px);
+    height:100dvh;
+    flex:none;
+    border-right:1px solid var(--line);
+    border-bottom:none;
+    transform:translateX(-102%);
+    transition:transform .26s cubic-bezier(.22,1,.36,1);
+    box-shadow:24px 0 60px -34px rgba(13,21,32,.5);
+    z-index:120;
+  }
+  .sidebar.mobile-open{transform:none}
+  /* a scrim behind the open drawer */
+  .sidebar.mobile-open::after{
+    content:"";position:fixed;inset:0;left:100%;
+    background:rgba(13,21,32,.36);
+    pointer-events:none;
+  }
+  body.sidebar-collapsed .sidebar{
+    width:min(84vw,290px);flex:none;padding-left:12px;padding-right:12px;
+  }
+  body.sidebar-collapsed .sidebar .nav-item{justify-content:flex-start;padding:10px 12px}
+  body.sidebar-collapsed .sidebar .nav-item span,
+  body.sidebar-collapsed .sidebar .nav-title,
+  body.sidebar-collapsed .sidebar .logo{display:inline}
+}
