@@ -1,0 +1,64 @@
+name: Publish FearLauncher APK
+
+# Runs on GitHub's own servers, so the 133 MB file never has to travel
+# through a slow client connection. It pulls the APK from Google Drive and
+# attaches it to the launcher-v1 release.
+on:
+  workflow_dispatch:
+    inputs:
+      drive_file_id:
+        description: 'Google Drive file id of the APK'
+        required: false
+        default: '1RIJTrB_334q9MjCK27dwq4JiQ62Fq5rD'
+      asset_name:
+        description: 'Name to publish the file as'
+        required: false
+        default: 'FearLauncherV1.apk'
+      tag:
+        description: 'Release tag'
+        required: false
+        default: 'launcher-v1'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Download the APK from Google Drive
+        env:
+          FILE_ID: ${{ github.event.inputs.drive_file_id || '1RIJTrB_334q9MjCK27dwq4JiQ62Fq5rD' }}
+          ASSET: ${{ github.event.inputs.asset_name || 'FearLauncherV1.apk' }}
+        run: |
+          python -m pip install --quiet --upgrade gdown
+          gdown --id "$FILE_ID" -O "$ASSET" --fuzzy
+          ls -lh "$ASSET"
+          python -c "import os,sys,zipfile; p=os.environ['ASSET']; n=os.path.getsize(p) if os.path.exists(p) else 0; print('size:',n); sys.exit('download failed') if n < 1048576 else sys.exit('not a valid APK') if not zipfile.is_zipfile(p) else print('APK verified OK')"
+
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ASSET: ${{ github.event.inputs.asset_name || 'FearLauncherV1.apk' }}
+          TAG: ${{ github.event.inputs.tag || 'launcher-v1' }}
+        run: |
+          # make sure the release exists
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "FearLauncher V1" \
+              --notes "FearLauncher V1 — Minecraft Java Edition on Android. Direct download, no Drive link, no ad wall."
+
+          # replace the asset if it is already there
+          gh release delete-asset "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --yes >/dev/null 2>&1 || true
+          gh release upload "$TAG" "$ASSET" --repo "$GITHUB_REPOSITORY" --clobber
+
+          echo "### Download link" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/$ASSET" >> "$GITHUB_STEP_SUMMARY"
