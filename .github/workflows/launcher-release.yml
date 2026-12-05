@@ -4,6 +4,12 @@ name: Publish FearLauncher APK
 # through a slow client connection. It pulls the APK from Google Drive and
 # attaches it to the launcher-v1 release.
 on:
+  # also runs automatically whenever this file or the APK inputs change,
+  # so it does not depend on anyone pressing a button
+  push:
+    branches: [CraftynMC-indus, redesign-3d-dashboard-cards-copy]
+    paths:
+      - '.github/workflows/launcher-release.yml'
   workflow_dispatch:
     inputs:
       drive_file_id:
