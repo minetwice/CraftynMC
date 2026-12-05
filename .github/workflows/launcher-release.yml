@@ -46,7 +46,7 @@ jobs:
           ASSET: ${{ github.event.inputs.asset_name || 'FearLauncherV1.apk' }}
         run: |
           python -m pip install --quiet --upgrade gdown
-          gdown --id "$FILE_ID" -O "$ASSET" --fuzzy
+          gdown "$FILE_ID" -O "$ASSET"
           ls -lh "$ASSET"
           python -c "import os,sys,zipfile; p=os.environ['ASSET']; n=os.path.getsize(p) if os.path.exists(p) else 0; print('size:',n); sys.exit('download failed') if n < 1048576 else sys.exit('not a valid APK') if not zipfile.is_zipfile(p) else print('APK verified OK')"
 
