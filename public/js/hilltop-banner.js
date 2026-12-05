@@ -96,14 +96,30 @@
     } catch (e) { fire(); }
   }
 
+  // Every in-flow slot reserves its real height up front, so the ad loading a
+  // moment later can never push the cards down. contain:layout keeps the slot's
+  // box independent of whatever the ad ends up rendering.
   function styleFor(mode) {
     if (mode === "rail") {
-      return "position:fixed;right:8px;top:96px;width:160px;min-height:600px;z-index:40;display:flex;align-items:flex-start;justify-content:center;pointer-events:auto";
+      return "position:fixed;right:8px;top:96px;width:160px;height:600px;z-index:40;display:flex;align-items:flex-start;justify-content:center;pointer-events:auto;overflow:hidden";
     }
     if (mode === "sticky") {
-      return "position:fixed;left:0;right:0;bottom:0;min-height:60px;z-index:41;display:flex;align-items:center;justify-content:center;background:rgba(6,7,12,.94);border-top:1px solid var(--border-color);pointer-events:auto;overflow:hidden";
+      return "position:fixed;left:0;right:0;bottom:0;height:64px;z-index:41;display:flex;align-items:center;justify-content:center;background:rgba(13,21,32,.94);border-top:1px solid var(--line);pointer-events:auto;overflow:hidden";
     }
-    return "display:flex;align-items:center;justify-content:center;margin:14px auto;max-width:100%;min-height:50px";
+    // in-flow banner: fixed height, centred, never grows
+    return [
+      "display:flex",
+      "align-items:center",
+      "justify-content:center",
+      "margin:14px auto",
+      "max-width:100%",
+      "height:110px",          // reserved space — the ad fills it, never exceeds it
+      "min-height:110px",
+      "max-height:110px",
+      "overflow:hidden",
+      "contain:layout style",
+      "border-radius:14px"
+    ].join(";");
   }
 
   function mainEl() {
@@ -131,6 +147,7 @@
 
       var wrap = document.createElement("div");
       wrap.id = slot.id;
+      wrap.className = "ad-slot";
       wrap.setAttribute("aria-label", "Advertisement");
       wrap.style.cssText = styleFor(slot.mode);
 
