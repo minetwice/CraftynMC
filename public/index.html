@@ -1,24 +1,582 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CraftynMC</title>
-  <style>
-    /* the site is intentionally empty */
-    html, body { margin: 0; padding: 0; background: #ffffff; }
-    body { min-height: 100vh; }
-    .note {
-      font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-      color: #6b6f76;
-      font-size: 13px;
-      text-align: center;
-      padding-top: 40vh;
-      letter-spacing: .01em;
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CraftynMC — 3D Dashboard</title>
+<meta name="description" content="CraftynMC network dashboard: 3D skins, capes, cosmetics, mods, shaders and daily rewards." />
+<link rel="icon" href="/favicon.ico" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link rel="stylesheet" href="/css/dashboard-3d.css?v=2026-12-06a" />
+<script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
-  <div class="note">CraftynMC</div>
+
+<div class="animated-bg"></div>
+<div class="particles" id="particles"></div>
+
+<button class="mobile-nav-toggle" id="mobileNavToggle" onclick="toggleMobileSidebar()" aria-label="Open menu">
+  <i class="fas fa-bars"></i>
+</button>
+
+<div class="app-container">
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo"><i class="fas fa-cube"></i><span>CraftynMC</span></div>
+    </div>
+
+    <nav class="nav-section">
+      <div class="nav-title">Home</div>
+      <a class="nav-item active" data-section="dashboard"><i class="fas fa-house"></i><span>Dashboard</span></a>
+    </nav>
+
+    <nav class="nav-section">
+      <div class="nav-title">Modification</div>
+      <a class="nav-item" data-section="mods"><i class="fas fa-cube"></i><span>Mods</span></a>
+      <a class="nav-item" data-section="plugins"><i class="fas fa-plug"></i><span>Plugins</span></a>
+      <a class="nav-item" data-section="resources"><i class="fas fa-box"></i><span>Resource Packs</span></a>
+      <a class="nav-item" data-section="shaders"><i class="fas fa-sun"></i><span>Shaders</span></a>
+    </nav>
+
+    <nav class="nav-section">
+      <div class="nav-title">FearLauncher</div>
+      <a class="nav-item" data-section="fearlauncher"><i class="fas fa-rocket"></i><span>Launcher Client</span></a>
+      <a class="nav-item" data-section="skins"><i class="fas fa-shirt"></i><span>Skins 3D</span></a>
+      <a class="nav-item" data-section="capes"><i class="fas fa-flag"></i><span>Capes 3D</span></a>
+      <a class="nav-item" data-section="cosmetics-shop"><i class="fas fa-crown"></i><span>Cosmetics</span></a>
+    </nav>
+
+    <nav class="nav-section">
+      <div class="nav-title">Account</div>
+      <a class="nav-item" data-section="profile"><i class="fas fa-user-pen"></i><span>Customize Profile</span></a>
+      <a class="nav-item" data-section="daily-rewards"><i class="fas fa-gift"></i><span>Daily Rewards</span></a>
+      <a class="nav-item" data-section="achievements"><i class="fas fa-trophy"></i><span>Achievements</span></a>
+    </nav>
+
+    <nav class="nav-section" id="adminNav" style="display:none">
+      <div class="nav-title">Admin Panel</div>
+      <a class="nav-item" data-section="admin-dashboard"><i class="fas fa-chart-line"></i><span>Overview</span></a>
+      <a class="nav-item" data-section="admin-users"><i class="fas fa-users"></i><span>Users</span></a>
+      <a class="nav-item" data-section="admin-bans"><i class="fas fa-ban"></i><span>Ban List</span></a>
+      <a class="nav-item" data-section="admin-assets"><i class="fas fa-file-archive"></i><span>Manage Assets</span></a>
+      <a class="nav-item" data-section="admin-settings"><i class="fas fa-gear"></i><span>Settings</span></a>
+    </nav>
+
+    <div class="sidebar-footer" style="margin-top:auto;padding:16px 4px 4px;border-top:1px solid var(--border-color)">
+      <button class="full-width secondary" id="logoutBtn"><i class="fas fa-right-from-bracket"></i><span>Logout</span></button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <div class="top-bar">
+      <div style="display:flex;align-items:center;gap:14px">
+        <button class="sidebar-toggle-btn" id="sidebarToggleBtn" title="Toggle sidebar" onclick="toggleSidebarCollapse()">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="user-info">
+          <div class="avatar" id="userAvatar">U</div>
+          <div class="user-details"><h3 id="dashUsername">Guest</h3><p id="userRole">Player</p></div>
+        </div>
+      </div>
+      <div class="coin-display"><i class="fas fa-coins"></i><span id="dashCoins">0</span></div>
+    </div>
+
+    <!-- ================= AUTH ================= -->
+    <div id="authView" class="section active">
+      <div class="grid-2" style="max-width:940px;margin:10px auto">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-right-to-bracket"></i> Welcome back</div></div>
+          <p style="color:var(--text-secondary);margin:0 0 18px;font-size:13px">Sign in to reach your 3D launcher dashboard, skins and coins.</p>
+          <input id="loginUsername" placeholder="Username" autocomplete="username" />
+          <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" />
+          <button id="loginBtn" class="full-width"><i class="fas fa-right-to-bracket"></i> Log In</button>
+          <button id="adminLoginBtn" class="full-width secondary" style="margin-top:10px"><i class="fas fa-user-shield"></i> Admin Portal</button>
+          <div class="msg" id="loginMsg"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-user-plus"></i> Create account</div></div>
+          <p style="color:var(--text-secondary);margin:0 0 18px;font-size:13px">New players start with 100 coins, a 3D skin slot and full mod access.</p>
+          <input id="regUsername" placeholder="Username (3-16 characters)" />
+          <input id="regPassword" type="password" placeholder="Password (min 6 characters)" />
+          <button id="registerBtn" class="full-width"><i class="fas fa-user-plus"></i> Register Now</button>
+          <div class="msg" id="registerMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= DASHBOARD ================= -->
+    <div id="dashboard" class="section">
+
+      <div class="grid-4" style="margin-bottom:22px">
+        <div class="stat-card"><div class="stat-value" id="statMods">0</div><div class="stat-label">Mods Available</div></div>
+        <div class="stat-card"><div class="stat-value" id="statResources">0</div><div class="stat-label">Resource Packs</div></div>
+        <div class="stat-card"><div class="stat-value" id="statPlugins">0</div><div class="stat-label">Server Plugins</div></div>
+        <div class="stat-card"><div class="stat-value" id="statCosmetics">0</div><div class="stat-label">Cosmetics</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-layer-group"></i> Quick Hub</div>
+          <span class="tier-badge tier-free"><i class="fas fa-hand-pointer"></i> Tap a card</span>
+        </div>
+        <div class="hub-grid">
+          <div class="hub-card" onclick="showSection('skins')">
+            <i class="fas fa-arrow-right hub-arrow"></i>
+            <div class="hub-icon"><i class="fas fa-shirt"></i></div>
+            <h3>3D Skin Studio</h3>
+            <p>Live 3D renderer with classic &amp; slim PNG uploads.</p>
+          </div>
+          <div class="hub-card" onclick="showSection('capes')">
+            <i class="fas fa-arrow-right hub-arrow"></i>
+            <div class="hub-icon"><i class="fas fa-flag"></i></div>
+            <h3>3D Capes</h3>
+            <p>Custom cape textures visible across the network.</p>
+          </div>
+          <div class="hub-card" onclick="showSection('daily-rewards')">
+            <i class="fas fa-arrow-right hub-arrow"></i>
+            <div class="hub-icon"><i class="fas fa-gift"></i></div>
+            <h3>Daily Rewards</h3>
+            <p>10-day streak with rising coin payouts.</p>
+          </div>
+          <div class="hub-card" onclick="showSection('mods')">
+            <i class="fas fa-arrow-right hub-arrow"></i>
+            <div class="hub-icon"><i class="fas fa-cube"></i></div>
+            <h3>Mods Marketplace</h3>
+            <p>Performance and graphics mods, one click away.</p>
+          </div>
+          <div class="hub-card" onclick="showSection('profile')">
+            <i class="fas fa-arrow-right hub-arrow"></i>
+            <div class="hub-icon"><i class="fas fa-user-pen"></i></div>
+            <h3>Profile Studio</h3>
+            <p>Display name, bio and logo avatar in one place.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-bullhorn"></i> New in CraftynMC</div></div>
+        <div class="updates-strip">
+          <div class="update-card">
+            <i class="fas fa-gem"></i>
+            <div><h4>Fabric &amp; Forge integration</h4><p>One-click launcher deploy for 1.20.x mods.</p></div>
+          </div>
+          <div class="update-card">
+            <i class="fas fa-shield-halved"></i>
+            <div><h4>Anti-cheat shield v4</h4><p>Network-wide exploit and session protection.</p></div>
+          </div>
+          <div class="update-card">
+            <i class="fas fa-coins"></i>
+            <div><h4>Daily coins streak</h4><p>Up to +1500 coins on the day 10 reward.</p></div>
+          </div>
+          <div class="update-card">
+            <i class="fas fa-wand-magic-sparkles"></i>
+            <div><h4>3D dashboard cards</h4><p>New depth-tilt cards across every section.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= FEARLAUNCHER ================= -->
+    <div id="fearlauncher" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-rocket"></i> FearLauncher Client Hub</div>
+          <span class="tier-badge tier-premium"><i class="fas fa-bolt"></i> Official client</span>
+        </div>
+        <p style="color:var(--text-secondary);margin:0 0 20px;font-size:13.5px;max-width:720px">
+          The high-performance FearLauncher client: live 3D skin and cape sync, zero-lag shader support and an auto-updating mod engine.
+        </p>
+        <div id="fearlauncherContainer">
+          <p style="color:var(--text-secondary)">Loading FearLauncher releases...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODS / PLUGINS / RESOURCES / SHADERS ================= -->
+    <div id="mods" class="section">
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-cube"></i> Minecraft Mods</div></div>
+        <div class="grid-3" id="modsContainer"><p style="color:var(--text-secondary)">Loading mods...</p></div>
+      </div>
+    </div>
+
+    <div id="plugins" class="section">
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-plug"></i> Server Plugins</div></div>
+        <div class="grid-3" id="pluginsContainer"><p style="color:var(--text-secondary)">Loading plugins...</p></div>
+      </div>
+    </div>
+
+    <div id="resources" class="section">
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-box"></i> Resource Packs</div></div>
+        <div class="grid-3" id="resourcesContainer"><p style="color:var(--text-secondary)">Loading resource packs...</p></div>
+      </div>
+    </div>
+
+    <div id="shaders" class="section">
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-sun"></i> Graphics Shaders</div></div>
+        <div class="grid-3" id="shadersContainer"><p style="color:var(--text-secondary)">Loading shaders...</p></div>
+      </div>
+    </div>
+
+    <!-- ================= SKINS ================= -->
+    <div id="skins" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-cube"></i> 3D Skin Studio</div></div>
+          <div id="skin3dWrap" class="viewer3d-wrap">
+            <canvas id="skin3dCanvas" width="300" height="420"></canvas>
+            <div class="viewer3d-hint"><i class="fas fa-arrows-up-down-left-right"></i> Drag to rotate</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-shirt"></i> Skin Customizer</div></div>
+          <p style="color:var(--text-secondary);font-size:13px;margin:0 0 18px">Pick a character model, then upload a 64x64 PNG skin texture.</p>
+
+          <label class="field-label"><i class="fas fa-user-gear"></i> Character model</label>
+          <div class="model-picker-group">
+            <button class="model-pick-btn active" id="pickModelSteve" onclick="selectModelFormat('classic')">
+              <i class="fas fa-user-large"></i><span>Steve (classic 4px)</span>
+            </button>
+            <button class="model-pick-btn" id="pickModelAlex" onclick="selectModelFormat('slim')">
+              <i class="fas fa-user"></i><span>Alex (slim 3px)</span>
+            </button>
+          </div>
+          <input type="hidden" id="skinModel" value="classic" />
+
+          <label class="field-label"><i class="fas fa-file-image"></i> Skin texture (64x64 PNG)</label>
+          <div class="custom-file-wrap">
+            <input type="file" id="skinFile" accept="image/png" onchange="updateFileNameLabel(this, 'skinFileLabel')" />
+            <div class="custom-file-btn" id="skinFileLabel">
+              <i class="fas fa-cloud-arrow-up" style="font-size:20px;color:var(--forest)"></i>
+              <span>Click or drop a PNG skin file</span>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px">
+            <button id="uploadSkinBtn" style="flex:2"><i class="fas fa-cloud-arrow-up"></i> Upload &amp; Apply</button>
+            <button id="removeSkinBtn" class="secondary" style="flex:1"><i class="fas fa-trash-alt"></i> Reset</button>
+          </div>
+          <div class="msg" id="skinMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= CAPES ================= -->
+    <div id="capes" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-flag"></i> 3D Cape Studio</div></div>
+          <div id="cape3dWrap" class="viewer3d-wrap">
+            <canvas id="cape3dCanvas" width="300" height="420"></canvas>
+            <div class="viewer3d-hint"><i class="fas fa-shield-alt"></i> Live animated preview</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-upload"></i> Cape Customizer</div></div>
+          <p style="color:var(--text-secondary);font-size:13px;margin:0 0 18px">Upload a 64x32 PNG cape texture, visible across CraftynMC servers.</p>
+
+          <label class="field-label"><i class="fas fa-file-image"></i> Cape texture (64x32 PNG)</label>
+          <div class="custom-file-wrap">
+            <input type="file" id="capeFile" accept="image/png" onchange="updateFileNameLabel(this, 'capeFileLabel')" />
+            <div class="custom-file-btn" id="capeFileLabel">
+              <i class="fas fa-cloud-arrow-up" style="font-size:20px;color:var(--forest)"></i>
+              <span>Click or drop a PNG cape file</span>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px">
+            <button id="uploadCapeBtn" style="flex:2"><i class="fas fa-upload"></i> Upload &amp; Render</button>
+            <button id="removeCapeBtn" class="secondary" style="flex:1"><i class="fas fa-rotate-left"></i> Default cape</button>
+          </div>
+          <div class="msg" id="capeMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= COSMETICS ================= -->
+    <div id="cosmetics-shop" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-crown"></i> 3D Avatar Wardrobe</div></div>
+          <div id="cosmetics3dWrap" class="viewer3d-wrap">
+            <canvas id="cosmetics3dCanvas" width="300" height="420"></canvas>
+            <div class="viewer3d-hint"><i class="fas fa-wand-magic-sparkles"></i> Live wearables preview</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-store"></i> Cosmetics Store</div></div>
+          <div class="grid-2">
+            <div class="shop-item">
+              <div class="shop-item-image" style="color:#b07d10"><i class="fas fa-crown"></i></div>
+              <h4 style="font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;margin:0 0 4px">Royal Golden Crown</h4>
+              <p style="font-size:12px;color:var(--text-secondary);margin:0 0 10px">Jewelled 3D headwear with ruby gems.</p>
+              <div class="shop-item-price"><i class="fas fa-coins"></i> 500</div>
+              <button class="full-width" id="toggleCrownBtn" onclick="toggle3DCosmetic('crown')">
+                <i class="fas fa-hat-cowboy"></i> Equip Crown
+              </button>
+            </div>
+            <div class="shop-item">
+              <div class="shop-item-image" style="color:#c4586f"><i class="fas fa-cat"></i></div>
+              <h4 style="font-family:'Outfit',sans-serif;font-size:15px;font-weight:700;margin:0 0 4px">Cat Shoulder Pet</h4>
+              <p style="font-size:12px;color:var(--text-secondary);margin:0 0 10px">3D shoulder companion with whiskers.</p>
+              <div class="shop-item-price"><i class="fas fa-coins"></i> 750</div>
+              <button class="full-width" id="togglePetBtn" onclick="toggle3DCosmetic('cat')">
+                <i class="fas fa-paw"></i> Equip Cat
+              </button>
+            </div>
+          </div>
+          <p style="color:var(--text-muted);font-size:12px;margin:18px 0 0;text-align:center">
+            <i class="fas fa-circle-info"></i> Wearables attach to your live 3D player model.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= DAILY REWARDS ================= -->
+    <div id="daily-rewards" class="section">
+      <div class="card" style="text-align:center">
+        <div style="font-size:40px;color:var(--gold);margin-bottom:8px"><i class="fas fa-box-open"></i></div>
+        <h2 style="font-size:24px;font-weight:800;margin-bottom:6px">10-Day Daily Rewards</h2>
+        <p style="color:var(--text-secondary);margin:0 auto 22px;font-size:13.5px;max-width:520px">
+          Claim your chest once every day. The claimed card settles back and the next reward takes the spotlight.
+        </p>
+        <div class="rewards-streak-grid" id="rewardsStreakGrid"></div>
+        <div style="margin-top:22px">
+          <button id="claimRewardBtn" style="padding:14px 34px;font-size:15px"><i class="fas fa-gift"></i> Claim Reward</button>
+        </div>
+        <div class="msg" id="rewardMsg" style="max-width:440px;margin:16px auto 0"></div>
+      </div>
+    </div>
+
+    <!-- ================= ACHIEVEMENTS ================= -->
+    <div id="achievements" class="section">
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-trophy"></i> Achievements &amp; Badges</div></div>
+        <p style="color:var(--text-secondary);margin:0">Earn badges by playing on CraftynMC network servers.</p>
+      </div>
+    </div>
+
+    <!-- ================= PROFILE ================= -->
+    <div id="profile" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-user-pen"></i> Customize Profile</div></div>
+          <p id="profileUsernameReadonly" style="color:var(--text-secondary);margin:0 0 16px;font-weight:700">@username</p>
+          <label class="field-label">Display name</label>
+          <input id="profileDisplayName" placeholder="How others see you" maxlength="32" />
+          <label class="field-label">Bio (short)</label>
+          <input id="profileBio" placeholder="One-line bio" maxlength="160" />
+          <label class="field-label">Description</label>
+          <textarea id="profileDescription" placeholder="About you..." maxlength="500"></textarea>
+          <button id="saveProfileBtn" class="full-width"><i class="fas fa-floppy-disk"></i> Save Profile</button>
+          <div class="msg" id="profileMsg"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-image"></i> Logo / Avatar</div></div>
+          <img id="logoPreview" class="logo-preview" alt="Logo" />
+          <label class="field-label">Upload PNG logo</label>
+          <input type="file" id="logoFile" accept="image/png" />
+          <button id="uploadLogoBtn" class="full-width"><i class="fas fa-upload"></i> Upload Logo</button>
+          <button id="removeLogoBtn" class="full-width secondary" style="margin-top:10px"><i class="fas fa-trash"></i> Remove Logo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ADMIN ================= -->
+    <div id="admin-dashboard" class="section">
+      <div class="grid-4" style="margin-bottom:22px">
+        <div class="stat-card"><div class="stat-value" id="adminTotalUsers">0</div><div class="stat-label">Total Users</div></div>
+        <div class="stat-card"><div class="stat-value" id="adminActiveUsers">0</div><div class="stat-label">Active Users</div></div>
+        <div class="stat-card"><div class="stat-value" id="adminTotalCoins">0</div><div class="stat-label">Circulating Coins</div></div>
+        <div class="stat-card"><div class="stat-value" id="adminBannedCount">0</div><div class="stat-label">Banned Users</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-server"></i> Server Health</div></div>
+          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--surface-3)">
+            <span style="color:var(--text-secondary)">Uptime</span><span id="serverUptime" style="font-weight:700">-</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:10px 0">
+            <span style="color:var(--text-secondary)">Memory</span><span id="memoryUsage" style="font-weight:700">-</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-list-ul"></i> Recent Activity</div></div>
+          <div id="recentActivity" style="color:var(--text-secondary);font-size:13px">Loading activity...</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="admin-users" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-users"></i> Registered Users</div>
+          <input type="text" id="searchUserInput" placeholder="Search user..." style="width:200px;margin:0;padding:10px 14px" />
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>User</th><th>Coins</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="usersTableBody">
+              <tr><td colspan="5" style="padding:24px;text-align:center">Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="admin-bans" class="section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-ban"></i> Ban Management</div>
+          <button class="secondary" id="refreshBansBtn" style="padding:8px 16px;font-size:12.5px"><i class="fas fa-rotate"></i> Refresh</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>Username</th><th>Reason</th><th>Banned By</th><th>When</th><th>Expires</th><th>Action</th></tr></thead>
+            <tbody id="bansTableBody">
+              <tr><td colspan="6" style="padding:24px;text-align:center">Loading bans...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="msg" id="banListMsg"></div>
+      </div>
+    </div>
+
+    <div id="admin-assets" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title"><i class="fas fa-upload"></i> Upload Asset</div></div>
+          <label class="field-label">Asset name</label>
+          <input type="text" id="assetName" placeholder="e.g. OptiFine HD" />
+
+          <label class="field-label">Category</label>
+          <select id="assetCategory">
+            <option value="mods">Mod</option>
+            <option value="plugins">Plugin</option>
+            <option value="resources">Resource Pack</option>
+            <option value="shaders">Shader</option>
+            <option value="launcher">FearLauncher Client</option>
+          </select>
+
+          <label class="field-label">Lore (tagline)</label>
+          <input type="text" id="assetLore" placeholder="e.g. Unbound FPS engine" />
+
+          <label class="field-label">Version</label>
+          <input type="text" id="assetVersion" placeholder="e.g. v2.5.0" />
+
+          <label class="field-label">Supported Minecraft versions</label>
+          <input type="text" id="assetSupportedVersions" placeholder="e.g. 1.20.1, 1.20.4, 1.19.4" />
+
+          <label class="field-label">Price in coins (0 = free)</label>
+          <input type="number" id="assetCost" value="0" min="0" />
+
+          <label class="field-label">Description / release notes</label>
+          <textarea id="assetDesc" placeholder="Describe the features, lore and optimizations..."></textarea>
+
+          <label class="field-label">Launcher icon PNG (optional)</label>
+          <input type="file" id="assetIconFile" accept="image/*" />
+
+          <label class="field-label">Preview screenshot (optional)</label>
+          <input type="file" id="assetPreviewFile" accept="image/*" />
+
+          <label class="field-label">Asset file (.exe, .jar, .apk, .zip)</label>
+          <input type="file" id="assetFile" />
+
+          <button id="uploadAssetBtn" class="full-width"><i class="fas fa-cloud-arrow-up"></i> Publish Asset</button>
+          <div class="msg" id="assetUploadMsg"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-file-archive"></i> Published Assets</div>
+            <button class="secondary" id="refreshAssetsBtn" style="padding:8px 16px;font-size:12.5px"><i class="fas fa-rotate"></i> Refresh</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr><th>Name</th><th>Category</th><th>Cost</th><th>Action</th></tr></thead>
+              <tbody id="assetsTableBody">
+                <tr><td colspan="4" style="padding:24px;text-align:center">Loading assets...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="msg" id="assetListMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="admin-settings" class="section">
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fas fa-gear"></i> Settings</div></div>
+        <p style="color:var(--text-secondary);margin:0">Platform configuration settings.</p>
+      </div>
+    </div>
+
+    <div class="build-stamp">CraftynMC 3D dashboard &middot; build 2026-12-06a</div>
+  </main>
+</div>
+
+<!-- ================= MODALS ================= -->
+<div class="modal-overlay" id="adminLoginModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="fas fa-user-shield"></i> Admin Access</h3>
+      <button class="modal-close" onclick="closeAdminLoginModal()">&times;</button>
+    </div>
+    <p style="color:var(--text-secondary);margin:0 0 16px;font-size:13px">Administrative credentials required.</p>
+    <input id="adminUsername" placeholder="Admin username" />
+    <input id="adminPassword" type="password" placeholder="Admin password" />
+    <button id="confirmAdminLoginBtn" class="full-width"><i class="fas fa-lock"></i> Authorize Session</button>
+    <div class="msg" id="adminLoginMsg"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="userActionModal">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <h3>Manage Account</h3>
+      <button class="modal-close" onclick="closeUserActionModal()">&times;</button>
+    </div>
+    <p id="userActionUsername" style="font-weight:800;color:var(--forest-dark);margin:0 0 16px;font-size:17px"></p>
+
+    <label class="field-label">Gift coins</label>
+    <div style="display:flex;gap:10px;margin-bottom:14px">
+      <input type="number" id="giftCoinsAmount" placeholder="Amount" style="margin:0;flex:1" />
+      <button id="giftCoinsBtn" style="margin:0"><i class="fas fa-coins"></i> Gift</button>
+    </div>
+
+    <label class="field-label">Assign role</label>
+    <select id="userRoleSelect">
+      <option value="user">User</option>
+      <option value="moderator">Moderator</option>
+      <option value="admin">Admin</option>
+    </select>
+    <button id="updateRoleBtn" class="full-width secondary" style="margin-bottom:14px">Update Role</button>
+
+    <label class="field-label">Ban status</label>
+    <div style="display:flex;gap:10px;margin-bottom:14px">
+      <input type="text" id="banReason" placeholder="Ban reason" style="margin:0;flex:1" />
+      <button id="toggleBanBtn" style="margin:0">Ban</button>
+    </div>
+
+    <label class="field-label">Reset password</label>
+    <div style="display:flex;gap:10px;margin-bottom:14px">
+      <input type="text" id="newPassword" placeholder="New password" style="margin:0;flex:1" />
+      <button id="resetPasswordBtn" class="secondary" style="margin:0">Reset</button>
+    </div>
+
+    <button id="deleteUserBtn" class="full-width" style="background:linear-gradient(150deg,#d2505f,#a92a3a);margin-top:6px">
+      <i class="fas fa-trash"></i> Delete User Account
+    </button>
+    <div class="msg" id="userActionMsg"></div>
+  </div>
+</div>
+
+<script src="/js/profile-3d.js"></script>
+<script src="/js/app-main.js?v=2026-12-06a"></script>
 </body>
 </html>

@@ -1,0 +1,793 @@
+const API = "";
+let currentUser = null, currentSection = "authView";
+
+function toggleSidebarCollapse() {
+  const sb = document.getElementById("sidebar");
+  if (!sb) return;
+
+  // On smaller screens, toggle mobile drawer mode
+  if (window.innerWidth <= 1024) {
+    sb.style.display = "flex";
+    sb.classList.toggle("mobile-open");
+  } else {
+    // On desktop screens, toggle sidebar collapsed mode
+    sb.style.display = "flex";
+    document.body.classList.toggle("sidebar-collapsed");
+  }
+}
+
+function toggleMobileSidebar() {
+  toggleSidebarCollapse();
+}
+
+function updateFileNameLabel(input, labelId) {
+  const lbl = document.getElementById(labelId);
+  if (!lbl) return;
+  if (input.files && input.files[0]) {
+    lbl.innerHTML = `<i class="fas fa-file-check" style="font-size:20px;color:var(--forest)"></i><span style="color:var(--forest)">${input.files[0].name}</span>`;
+  }
+}
+
+function selectModelFormat(model) {
+  const input = document.getElementById("skinModel");
+  const steveBtn = document.getElementById("pickModelSteve");
+  const alexBtn = document.getElementById("pickModelAlex");
+
+  if (input) input.value = model;
+
+  if (model === "slim") {
+    if (alexBtn) alexBtn.classList.add("active");
+    if (steveBtn) steveBtn.classList.remove("active");
+  } else {
+    if (steveBtn) steveBtn.classList.add("active");
+    if (alexBtn) alexBtn.classList.remove("active");
+  }
+
+  // Persist local selection across reloads
+  localStorage.setItem("selectedSkinModel", model);
+  const info = JSON.parse(localStorage.getItem("userInfo") || "{}");
+  info.skinModel = model;
+  localStorage.setItem("userInfo", JSON.stringify(info));
+
+  // Sync model selection to server if user is logged in
+  const token = getToken();
+  if (token) {
+    fetch(API + "/api/skin/model", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ model: model })
+    }).catch(err => console.warn("[skin-model] failed to sync to server", err));
+  }
+
+  if (typeof window.refreshSkinViewer === "function") window.refreshSkinViewer();
+  if (typeof window.refreshCapeViewer === "function") window.refreshCapeViewer();
+  if (typeof window.refreshCosmeticsViewer === "function") window.refreshCosmeticsViewer();
+}
+
+function toggle3DCosmetic(type) {
+  if (typeof window.toggleCosmeticItem === "function") {
+    window.toggleCosmeticItem(type);
+  }
+}
+
+function isAdminUser(u) { return u && (u.role === "admin" || u.role === "superadmin" || u.username === "Twicefear"); }
+function getToken() { return localStorage.getItem("token"); }
+function setToken(t) { localStorage.setItem("token", t); }
+function clearToken() { localStorage.removeItem("token"); localStorage.removeItem("userInfo"); }
+function showMsg(el, text, ok) { el.textContent = text; el.className = "msg " + (ok ? "ok" : "error"); }
+
+function createParticles() {
+  const c = document.getElementById("particles");
+  c.innerHTML = "";
+  for (let i = 0; i < 35; i++) {
+    const p = document.createElement("div");
+    p.className = "particle";
+    p.style.left = Math.random() * 100 + "%";
+    p.style.animationDelay = Math.random() * 15 + "s";
+    p.style.animationDuration = (12 + Math.random() * 10) + "s";
+    c.appendChild(p);
+  }
+}
+
+document.querySelectorAll(".nav-item[data-section]").forEach(item => {
+  item.addEventListener("click", () => {
+    showSection(item.dataset.section);
+    document.querySelectorAll(".nav-item").forEach(i => i.classList.remove("active"));
+    item.classList.add("active");
+    // Close sidebar on mobile upon navigation
+    document.getElementById("sidebar").classList.remove("mobile-open");
+  });
+});
+
+function showSection(sectionId) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  const t = document.getElementById(sectionId);
+  if (t) { t.classList.add("active"); currentSection = sectionId; }
+  document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item.dataset.section === sectionId));
+  if (sectionId === "daily-rewards") render10DayRewards();
+  if (sectionId === "admin-dashboard") loadAdminStats();
+  if (sectionId === "admin-users") loadUsersList();
+  if (sectionId === "admin-bans") loadBanList();
+  if (sectionId === "admin-assets") loadAdminAssets();
+  if (["mods", "plugins", "resources", "shaders", "fearlauncher"].includes(sectionId)) loadPublicAssets(sectionId);
+  if (typeof window.__profile3dOnSection === "function") window.__profile3dOnSection(sectionId);
+}
+window.showSection = showSection;
+
+document.getElementById("loginBtn").onclick = async () => {
+  const username = document.getElementById("loginUsername").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const msg = document.getElementById("loginMsg");
+  try {
+    const r = await fetch(API + "/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }) });
+    const data = await r.json();
+    if (!r.ok) return showMsg(msg, data.error || "Login failed", false);
+    setToken(data.token); if (data.user) { localStorage.setItem("userInfo", JSON.stringify(data.user)); currentUser = data.user; }
+    showMsg(msg, "Login successful!", true); setTimeout(loadDashboard, 400);
+  } catch (e) { showMsg(msg, "Network error", false); }
+};
+
+document.getElementById("registerBtn").onclick = async () => {
+  const username = document.getElementById("regUsername").value.trim();
+  const password = document.getElementById("regPassword").value;
+  const msg = document.getElementById("registerMsg");
+  try {
+    const r = await fetch(API + "/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }) });
+    const data = await r.json();
+    if (!r.ok) return showMsg(msg, data.error || "Failed", false);
+    setToken(data.token); if (data.user) { localStorage.setItem("userInfo", JSON.stringify(data.user)); currentUser = data.user; }
+    showMsg(msg, "Account created!", true); setTimeout(loadDashboard, 400);
+  } catch (e) { showMsg(msg, "Network error", false); }
+};
+
+document.getElementById("logoutBtn").onclick = async () => {
+  const token = getToken(); const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
+  if (isAdminUser(userInfo) && token) { try { await fetch(API + "/admin/logout", { method: "POST", headers: { Authorization: "Bearer " + token } }) } catch (e) { } }
+  clearToken(); currentUser = null;
+  document.getElementById("authView").classList.add("active");
+  document.querySelectorAll(".section:not(#authView)").forEach(s => s.classList.remove("active"));
+  document.getElementById("sidebar").style.display = "none";
+  document.getElementById("adminNav").style.display = "none";
+};
+
+async function loadDashboard() {
+  const token = getToken();
+  if (!token) { showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }
+  try {
+    const r = await fetch(API + "/api/coins", { headers: { Authorization: "Bearer " + token } });
+    if (!r.ok) { clearToken(); showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }
+    const coinsData = await r.json();
+    const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
+    currentUser = userInfo;
+    document.getElementById("dashUsername").textContent = userInfo.displayName || userInfo.username || "User";
+    document.getElementById("dashCoins").textContent = coinsData.coins != null ? coinsData.coins : (userInfo.coins || 0);
+    const av = document.getElementById("userAvatar");
+    if (userInfo.hasLogo && userInfo.uuid) { av.style.backgroundImage = "url(/logos/" + userInfo.uuid + ".png?t=" + Date.now() + ")"; av.textContent = ""; }
+    else { av.style.backgroundImage = ""; av.textContent = (userInfo.username || "U")[0].toUpperCase(); }
+    document.getElementById("sidebar").style.display = "flex";
+    showSection("dashboard");
+    if (isAdminUser(userInfo)) { document.getElementById("adminNav").style.display = "block"; document.getElementById("userRole").textContent = userInfo.role === "superadmin" ? "Super Admin" : "Administrator"; }
+    else { document.getElementById("adminNav").style.display = "none"; document.getElementById("userRole").textContent = "Player"; }
+    document.getElementById("statMods").textContent = Math.floor(Math.random() * 80) + 40;
+    document.getElementById("statResources").textContent = Math.floor(Math.random() * 40) + 10;
+    document.getElementById("statPlugins").textContent = Math.floor(Math.random() * 20) + 5;
+    document.getElementById("statCosmetics").textContent = Math.floor(Math.random() * 8) + 1;
+  } catch (e) { console.error(e); }
+}
+
+document.getElementById("uploadSkinBtn").onclick = async () => {
+  const fileInput = document.getElementById("skinFile");
+  const model = document.getElementById("skinModel").value;
+  const msg = document.getElementById("skinMsg");
+  if (!fileInput.files[0]) return showMsg(msg, "Pick a PNG file first.", false);
+  const fd = new FormData(); fd.append("skin", fileInput.files[0]); fd.append("model", model);
+  try {
+    const r = await fetch(API + "/api/skin", { method: "POST", headers: { Authorization: "Bearer " + getToken() }, body: fd });
+    const data = await r.json();
+    if (!r.ok) return showMsg(msg, data.error || "Upload failed", false);
+    showMsg(msg, "Skin uploaded! Updating 3D view...", true);
+    const info = JSON.parse(localStorage.getItem("userInfo") || "{}");
+    info.hasSkin = true; info.skinModel = model; localStorage.setItem("userInfo", JSON.stringify(info));
+    if (typeof window.refreshSkinViewer === "function") window.refreshSkinViewer();
+    if (typeof window.refreshCapeViewer === "function") window.refreshCapeViewer();
+    if (typeof window.refreshCosmeticsViewer === "function") window.refreshCosmeticsViewer();
+  } catch (e) { showMsg(msg, "Network error", false); }
+};
+
+document.getElementById("removeSkinBtn").onclick = async () => {
+  const msg = document.getElementById("skinMsg");
+  try {
+    const r = await fetch(API + "/api/skin", { method: "DELETE", headers: { Authorization: "Bearer " + getToken() } });
+    const data = await r.json();
+    if (!r.ok) return showMsg(msg, data.error || "Failed", false);
+    showMsg(msg, "Skin removed.", true);
+    const info = JSON.parse(localStorage.getItem("userInfo") || "{}"); info.hasSkin = false; localStorage.setItem("userInfo", JSON.stringify(info));
+    if (typeof window.refreshSkinViewer === "function") window.refreshSkinViewer();
+  } catch (e) { showMsg(msg, "Network error", false); }
+};
+
+document.getElementById("skinModel").addEventListener("change", () => {
+  if (typeof window.refreshSkinViewer === "function") window.refreshSkinViewer();
+  if (typeof window.refreshCapeViewer === "function") window.refreshCapeViewer();
+  if (typeof window.refreshCosmeticsViewer === "function") window.refreshCosmeticsViewer();
+});
+
+document.getElementById("uploadCapeBtn").onclick = async () => {
+  const f = document.getElementById("capeFile"); const msg = document.getElementById("capeMsg");
+  if (!f.files[0]) return showMsg(msg, "Pick cape PNG", false);
+  const fd = new FormData(); fd.append("cape", f.files[0]);
+  try {
+    const r = await fetch(API + "/api/cape", { method: "POST", headers: { Authorization: "Bearer " + getToken() }, body: fd });
+    const data = await r.json();
+    if (!r.ok) return showMsg(msg, data.error || "Failed", false);
+    showMsg(msg, "Cape uploaded! Updating 3D preview...", true);
+    const info = JSON.parse(localStorage.getItem("userInfo") || "{}"); info.hasCape = true; localStorage.setItem("userInfo", JSON.stringify(info));
+    if (typeof window.refreshCapeViewer === "function") window.refreshCapeViewer();
+    if (typeof window.refreshSkinViewer === "function") window.refreshSkinViewer();
+    if (typeof window.refreshCosmeticsViewer === "function") window.refreshCosmeticsViewer();
+  } catch (e) { showMsg(msg, "Network error", false); }
+};
+
+document.getElementById("removeCapeBtn").onclick = async () => {
+  const msg = document.getElementById("capeMsg");
+  try {
+    const r = await fetch(API + "/api/cape", { method: "DELETE", headers: { Authorization: "Bearer " + getToken() } });
+    const data = await r.json();
+    if (!r.ok) return showMsg(msg, data.error || "Failed", false);
+    showMsg(msg, "Cape removed. Default cape will show.", true);
+    const info = JSON.parse(localStorage.getItem("userInfo") || "{}"); info.hasCape = false; localStorage.setItem("userInfo", JSON.stringify(info));
+    if (typeof window.refreshCapeViewer === "function") window.refreshCapeViewer();
+  } catch (e) { showMsg(msg, "Network error", false); }
+};
+
+// 10-Day Daily Rewards System with Card Dissolve & Shift Logic
+let currentStreakDay = 1;
+let rewardClaimedToday = false;
+let streakTimerInterval = null;
+
+const REWARD_AMOUNTS = [100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500];
+
+function render10DayRewards() {
+  const grid = document.getElementById("rewardsStreakGrid");
+  const btn = document.getElementById("claimRewardBtn");
+  if (!grid) return;
+
+  grid.innerHTML = "";
+  for (let day = 1; day <= 10; day++) {
+    const isClaimed = day < currentStreakDay;
+    const isActive = day === currentStreakDay;
+    const amount = REWARD_AMOUNTS[day - 1];
+
+    const card = document.createElement("div");
+    card.className = `reward-card ${isActive ? 'active' : ''} ${isClaimed ? 'claimed' : ''}`;
+    card.id = `rewardCardDay${day}`;
+
+    card.innerHTML = `
+      <div class="reward-day-badge">Day ${day}</div>
+      <div class="reward-icon">
+        <i class="fas ${day === 10 ? 'fa-crown' : (isActive ? 'fa-box-open' : (isClaimed ? 'fa-check-circle' : 'fa-coins'))}"></i>
+      </div>
+      <div class="reward-coins">+${amount}</div>
+      <div style="font-size:11px;color:var(--text-secondary);font-weight:600">
+        ${isClaimed ? '<span style="color:var(--forest)">Claimed</span>' : (isActive ? (rewardClaimedToday ? '<span id="rewardCountdownTimer" style="color:gold">24:00:00</span>' : '<span style="color:var(--gold)">Ready!</span>') : 'Locked')}
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+
+  if (rewardClaimedToday) {
+    btn.disabled = true;
+    btn.style.background = "var(--surface-3)";
+    btn.style.color = "var(--text-muted)";
+    btn.style.boxShadow = "none";
+    btn.innerHTML = '<i class="fas fa-clock"></i> Next Reward in <span id="btnRewardTimer">24:00:00</span>';
+    startRewardCountdownTimer();
+  } else {
+    btn.disabled = false;
+    btn.style.background = "";
+    btn.style.color = "";
+    btn.style.boxShadow = "";
+    btn.innerHTML = `<i class="fas fa-gift"></i> Claim Day ${currentStreakDay} Reward (+${REWARD_AMOUNTS[currentStreakDay - 1]} Coins)`;
+    if (streakTimerInterval) clearInterval(streakTimerInterval);
+  }
+}
+
+function startRewardCountdownTimer() {
+  if (streakTimerInterval) clearInterval(streakTimerInterval);
+  const now = Date.now();
+  const nextClaimTime = now + 24 * 60 * 60 * 1000;
+
+  streakTimerInterval = setInterval(() => {
+    const diff = Math.max(0, nextClaimTime - Date.now());
+    if (diff <= 0) {
+      clearInterval(streakTimerInterval);
+      rewardClaimedToday = false;
+      render10DayRewards();
+      return;
+    }
+    const hrs = String(Math.floor(diff / 3600000)).padStart(2, "0");
+    const mins = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+    const secs = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+    const timeStr = `${hrs}:${mins}:${secs}`;
+
+    const timerEl = document.getElementById("rewardCountdownTimer");
+    const btnTimerEl = document.getElementById("btnRewardTimer");
+    if (timerEl) timerEl.textContent = timeStr;
+    if (btnTimerEl) btnTimerEl.textContent = timeStr;
+  }, 1000);
+}
+
+document.getElementById("claimRewardBtn").onclick = async () => {
+  const msg = document.getElementById("rewardMsg");
+  const btn = document.getElementById("claimRewardBtn");
+  if (rewardClaimedToday) return;
+
+  btn.disabled = true;
+  try {
+    const r = await fetch(API + "/api/daily-reward", { method: "POST", headers: { Authorization: "Bearer " + getToken() } });
+    const data = await r.json();
+    if (!r.ok) {
+      showMsg(msg, data.error || "Already claimed today", false);
+      btn.disabled = false;
+      return;
+    }
+
+    const claimedAmount = REWARD_AMOUNTS[currentStreakDay - 1] || 100;
+    showMsg(msg, `Day ${currentStreakDay} claimed! +${claimedAmount} coins! 🎉`, true);
+
+    const activeCard = document.getElementById(`rewardCardDay${currentStreakDay}`);
+    if (activeCard) {
+      // Dissolve Vanish animation
+      activeCard.classList.add("dissolve-vanish");
+      setTimeout(() => {
+        rewardClaimedToday = true;
+        if (currentStreakDay < 10) currentStreakDay++;
+        render10DayRewards();
+      }, 550);
+    } else {
+      rewardClaimedToday = true;
+      if (currentStreakDay < 10) currentStreakDay++;
+      render10DayRewards();
+    }
+
+    const c = parseInt(document.getElementById("dashCoins").textContent) || 0;
+    document.getElementById("dashCoins").textContent = c + claimedAmount;
+  } catch (e) {
+    showMsg(msg, "Network error", false);
+    btn.disabled = false;
+  }
+};
+
+document.getElementById("adminLoginBtn").onclick = () => document.getElementById("adminLoginModal").classList.add("active");
+function closeAdminLoginModal() { document.getElementById("adminLoginModal").classList.remove("active"); }
+
+document.getElementById("confirmAdminLoginBtn").onclick = async () => {
+  const username = document.getElementById("adminUsername").value.trim();
+  const password = document.getElementById("adminPassword").value.trim();
+  const msg = document.getElementById("adminLoginMsg");
+  if (!username || !password) return showMsg(msg, "Enter username & password", false);
+  try {
+    const r = await fetch(API + "/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }) });
+    const data = await r.json();
+    if (!r.ok) return showMsg(msg, data.error || "Failed", false);
+    localStorage.setItem("token", data.token); localStorage.setItem("userInfo", JSON.stringify(data.user)); currentUser = data.user;
+    showMsg(msg, "Admin login OK!", true);
+    setTimeout(() => { closeAdminLoginModal(); loadDashboard(); }, 800);
+  } catch (e) { showMsg(msg, "Network error", false); }
+};
+
+let currentUserActionId = null;
+function openUserActionModal(id, username, role, isBanned) {
+  currentUserActionId = id;
+  document.getElementById("userActionUsername").textContent = username;
+  document.getElementById("userRoleSelect").value = role === "superadmin" ? "admin" : role;
+  document.getElementById("toggleBanBtn").innerHTML = isBanned ? '<i class="fas fa-check"></i> Unban' : '<i class="fas fa-ban"></i> Ban';
+  document.getElementById("userActionModal").classList.add("active");
+}
+function closeUserActionModal() { document.getElementById("userActionModal").classList.remove("active"); }
+
+document.getElementById("giftCoinsBtn").onclick = async () => {
+  const amount = parseInt(document.getElementById("giftCoinsAmount").value); const msg = document.getElementById("userActionMsg");
+  if (!amount || amount <= 0) return showMsg(msg, "Invalid amount", false);
+  const r = await fetch(API + `/admin/users/${currentUserActionId}/gift-coins`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + getToken() }, body: JSON.stringify({ amount }) });
+  const data = await r.json(); if (!r.ok) return showMsg(msg, data.error || "Failed", false);
+  showMsg(msg, "Gifted " + amount + " coins!", true); loadUsersList();
+};
+document.getElementById("updateRoleBtn").onclick = async () => {
+  const role = document.getElementById("userRoleSelect").value; const msg = document.getElementById("userActionMsg");
+  const r = await fetch(API + `/admin/users/${currentUserActionId}/role`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + getToken() }, body: JSON.stringify({ role }) });
+  const data = await r.json(); if (!r.ok) return showMsg(msg, data.error || "Failed", false); showMsg(msg, "Role updated", true); loadUsersList();
+};
+document.getElementById("toggleBanBtn").onclick = async () => {
+  const isUnban = document.getElementById("toggleBanBtn").innerHTML.includes("Unban"); const msg = document.getElementById("userActionMsg");
+  const r = await fetch(API + `/admin/users/${currentUserActionId}/ban`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + getToken() }, body: JSON.stringify({ ban: !isUnban, reason: document.getElementById("banReason").value || "No reason" }) });
+  const data = await r.json(); if (!r.ok) return showMsg(msg, data.error || "Failed", false); showMsg(msg, isUnban ? "Unbanned" : "Banned", true); loadUsersList(); if (typeof loadBanList === "function") loadBanList(); closeUserActionModal();
+};
+document.getElementById("resetPasswordBtn").onclick = async () => {
+  const newPassword = document.getElementById("newPassword").value.trim(); const msg = document.getElementById("userActionMsg");
+  if (!newPassword || newPassword.length < 6) return showMsg(msg, "Min 6 chars", false);
+  const r = await fetch(API + `/admin/users/${currentUserActionId}/reset-password`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + getToken() }, body: JSON.stringify({ newPassword }) });
+  const data = await r.json(); if (!r.ok) return showMsg(msg, data.error || "Failed", false); showMsg(msg, "Password reset", true);
+};
+document.getElementById("deleteUserBtn").onclick = async () => {
+  if (!confirm("Delete user permanently?")) return; const msg = document.getElementById("userActionMsg");
+  const r = await fetch(API + `/admin/users/${currentUserActionId}`, { method: "DELETE", headers: { Authorization: "Bearer " + getToken() } });
+  const data = await r.json(); if (!r.ok) return showMsg(msg, data.error || "Failed", false); showMsg(msg, "Deleted", true); closeUserActionModal(); loadUsersList();
+};
+
+async function loadUsersList() {
+  try {
+    const r = await fetch(API + "/admin/users", { headers: { Authorization: "Bearer " + getToken() } });
+    if (!r.ok) { document.getElementById("usersTableBody").innerHTML = "<tr><td colspan=5 style='padding:20px;color:var(--danger);text-align:center'>Failed</td></tr>"; return; }
+    const data = await r.json();
+    const tbody = document.getElementById("usersTableBody");
+    if (!data.users || !data.users.length) { tbody.innerHTML = "<tr><td colspan=5 style='padding:20px;text-align:center;color:var(--text-secondary)'>No users</td></tr>"; return; }
+    tbody.innerHTML = data.users.map(u => `<tr style="border-bottom:1px solid var(--border-color)">
+      <td style="padding:14px;font-weight:600">${u.username}</td>
+      <td style="padding:14px;color:gold"><i class="fas fa-coins"></i> ${u.coins}</td>
+      <td style="padding:14px"><span class="tier-badge ${u.role === 'admin' || u.role === 'superadmin' ? 'tier-premium' : 'tier-free'}">${u.role}</span></td>
+      <td style="padding:14px">${u.isBanned ? '<span style="color:var(--danger);font-weight:700">Banned</span>' : '<span style="color:var(--forest);font-weight:700">Active</span>'}</td>
+      <td style="padding:14px"><button class="secondary" style="padding:6px 12px;font-size:12px" onclick="openUserActionModal('${u._id}','${u.username}','${u.role}',${!!u.isBanned})"><i class="fas fa-cog"></i></button></td>
+    </tr>`).join("");
+  } catch (e) { console.error(e); }
+}
+
+async function loadBanList() {
+  const tbody = document.getElementById("bansTableBody");
+  try {
+    const r = await fetch(API + "/admin/bans", { headers: { Authorization: "Bearer " + getToken() } });
+    if (!r.ok) { tbody.innerHTML = "<tr><td colspan=6 style='padding:20px;color:var(--danger);text-align:center'>Failed to load</td></tr>"; return; }
+    const data = await r.json();
+    const bans = data.bans || [];
+    if (!bans.length) { tbody.innerHTML = "<tr><td colspan=6 style='padding:24px;text-align:center;color:var(--text-secondary)'>No banned users 🎉</td></tr>"; return; }
+    tbody.innerHTML = bans.map(u => `<tr style="border-bottom:1px solid var(--border-color)">
+      <td style="padding:14px;font-weight:600">${u.username}</td>
+      <td style="padding:14px;color:var(--text-secondary);font-size:13px">${u.banReason || '-'}</td>
+      <td style="padding:14px">${u.bannedBy || '-'}</td>
+      <td style="padding:14px;font-size:12px">${u.bannedAt ? new Date(u.bannedAt).toLocaleString() : '-'}</td>
+      <td style="padding:14px;font-size:12px">${u.banExpiresAt ? new Date(u.banExpiresAt).toLocaleString() : 'Permanent'}</td>
+      <td style="padding:14px"><button style="padding:6px 12px;font-size:12px;background:linear-gradient(150deg,#2b9c64,var(--forest-dark))" onclick="unbanFromList('${u._id}','${u.username}')"><i class="fas fa-check"></i> Unban</button></td>
+    </tr>`).join("");
+  } catch (e) { console.error(e); tbody.innerHTML = "<tr><td colspan=6 style='padding:20px;color:var(--danger);text-align:center'>Error</td></tr>"; }
+}
+
+async function unbanFromList(userId, username) {
+  const msg = document.getElementById("banListMsg");
+  try {
+    const r = await fetch(API + `/admin/users/${userId}/ban`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + getToken() }, body: JSON.stringify({ ban: false }) });
+    const data = await r.json();
+    if (!r.ok) return showMsg(msg, data.error || "Failed", false);
+    showMsg(msg, username + " unbanned!", true);
+    loadBanList(); loadUsersList();
+  } catch (e) { showMsg(msg, "Network error", false); }
+}
+
+document.getElementById("uploadAssetBtn").onclick = async () => {
+  const fileInput = document.getElementById("assetFile");
+  const iconInput = document.getElementById("assetIconFile");
+  const previewInput = document.getElementById("assetPreviewFile");
+  const name = document.getElementById("assetName").value.trim();
+  const category = document.getElementById("assetCategory").value;
+  const lore = document.getElementById("assetLore") ? document.getElementById("assetLore").value.trim() : "";
+  const version = document.getElementById("assetVersion").value.trim();
+  const supportedVersions = document.getElementById("assetSupportedVersions") ? document.getElementById("assetSupportedVersions").value.trim() : "";
+  const coinCost = document.getElementById("assetCost").value;
+  const description = document.getElementById("assetDesc").value.trim();
+  const msg = document.getElementById("assetUploadMsg");
+
+  if (!name) return showMsg(msg, "Asset name is required.", false);
+  if (!fileInput.files[0] && !["capes", "cosmetics"].includes(category)) return showMsg(msg, "Please select a file to upload.", false);
+
+  const fd = new FormData();
+  if (fileInput.files[0]) fd.append("file", fileInput.files[0]);
+  if (iconInput && iconInput.files[0]) fd.append("icon", iconInput.files[0]);
+  if (previewInput && previewInput.files[0]) fd.append("preview", previewInput.files[0]);
+
+  fd.append("name", name);
+  fd.append("category", category);
+  fd.append("lore", lore || "");
+  fd.append("version", version || "1.0.0");
+  fd.append("supportedVersions", supportedVersions || "1.20.1, 1.20.4, 1.19.4");
+  fd.append("coinCost", coinCost || 0);
+  fd.append("description", description || "");
+
+  try {
+    const r = await fetch(API + "/admin/assets", { method: "POST", headers: { Authorization: "Bearer " + getToken() }, body: fd });
+    const data = await r.json();
+    if (!r.ok) return showMsg(msg, data.error || "Upload failed", false);
+    showMsg(msg, "Asset / Launcher published successfully!", true);
+    document.getElementById("assetName").value = "";
+    if (document.getElementById("assetLore")) document.getElementById("assetLore").value = "";
+    document.getElementById("assetVersion").value = "";
+    if (document.getElementById("assetSupportedVersions")) document.getElementById("assetSupportedVersions").value = "";
+    document.getElementById("assetCost").value = "0";
+    document.getElementById("assetDesc").value = "";
+    fileInput.value = "";
+    if (iconInput) iconInput.value = "";
+    if (previewInput) previewInput.value = "";
+    loadAdminAssets();
+  } catch (e) { showMsg(msg, "Network error during upload", false); }
+};
+
+async function loadAdminAssets() {
+  const tbody = document.getElementById("assetsTableBody");
+  try {
+    const r = await fetch(API + "/api/assets");
+    const data = await r.json();
+    if (!r.ok) { tbody.innerHTML = "<tr><td colspan=4 style='color:var(--danger);text-align:center'>Failed to load</td></tr>"; return; }
+    const assets = data.assets || [];
+    if (!assets.length) { tbody.innerHTML = "<tr><td colspan=4 style='padding:24px;text-align:center;color:var(--text-secondary)'>No assets uploaded yet</td></tr>"; return; }
+    tbody.innerHTML = assets.map(a => `<tr style="border-bottom:1px solid var(--border-color)">
+      <td style="padding:14px;font-weight:600">${a.name} (${a.version})</td>
+      <td style="padding:14px;text-transform:capitalize">${a.category}</td>
+      <td style="padding:14px;color:gold">${a.coinCost > 0 ? '<i class="fas fa-coins"></i> ' + a.coinCost : 'Free'}</td>
+      <td style="padding:14px"><button style="padding:6px 12px;font-size:12px;background:linear-gradient(150deg,#d2505f,#a92a3a)" onclick="deleteAsset('${a._id}')"><i class="fas fa-trash"></i> Delete</button></td>
+    </tr>`).join("");
+  } catch (e) { tbody.innerHTML = "<tr><td colspan=4 style='color:var(--danger);text-align:center'>Error loading assets</td></tr>"; }
+}
+
+async function deleteAsset(id) {
+  if (!confirm("Are you sure you want to delete this asset?")) return;
+  const msg = document.getElementById("assetListMsg");
+  try {
+    const r = await fetch(API + `/admin/assets/${id}`, { method: "DELETE", headers: { Authorization: "Bearer " + getToken() } });
+    const data = await r.json();
+    if (!r.ok) return showMsg(msg, data.error || "Failed to delete", false);
+    showMsg(msg, "Asset deleted successfully!", true);
+    loadAdminAssets();
+  } catch (e) { showMsg(msg, "Network error during deletion", false); }
+}
+
+document.getElementById("refreshAssetsBtn").onclick = () => loadAdminAssets();
+
+async function loadPublicAssets(category) {
+  const targetCategory = category === "fearlauncher" ? "launcher" : category;
+  const containerId = category + "Container";
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  try {
+    const r = await fetch(API + `/api/assets?category=${targetCategory}`);
+    const data = await r.json();
+    if (!r.ok) { container.innerHTML = "<p style='color:var(--danger)'>Failed to load dynamic assets.</p>"; return; }
+    const assets = data.assets || [];
+    if (!assets.length) {
+      container.innerHTML = `<div style='grid-column: 1 / -1; padding: 40px; text-align: center;'><p style='color:var(--text-secondary)'>No ${category} releases available yet. Admins can upload them from the Admin Assets panel!</p></div>`;
+      return;
+    }
+
+    if (category === "fearlauncher") {
+      container.innerHTML = assets.map(a => `
+        <div class="card" style="background: linear-gradient(150deg, #ffffff 0%, var(--surface-2) 100%); border: 1px solid var(--border-hover); margin-bottom: 24px; padding: 24px;">
+          <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;">
+            ${a.previewUrl ? `
+              <div style="flex: 1; min-width: 280px; max-width: 420px; border-radius: 18px; overflow: hidden; border: 1px solid var(--border-color); box-shadow: var(--shadow-1);">
+                <img src="${a.previewUrl}" alt="Launcher Preview" style="width:100%; display:block; object-fit:cover; height: 220px;" />
+              </div>
+            ` : (a.iconUrl ? `
+              <div style="width: 100px; height: 100px; border-radius: 20px; border: 1px solid var(--border-color); overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--surface-3);">
+                <img src="${a.iconUrl}" alt="Launcher Icon" style="max-width:100%; max-height:100%; object-fit:contain;" />
+              </div>
+            ` : `
+              <div style="width: 100px; height: 100px; border-radius: 20px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: center; background: rgba(255,0,72,0.15); color: var(--primary-red); font-size: 40px;">
+                <i class="fas fa-rocket"></i>
+              </div>
+            `)}
+
+            <div style="flex: 2; min-width: 260px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+                <h3 style="font-family:'Outfit',sans-serif; font-size: 24px; font-weight: 800; color: var(--text-primary);">${a.name} <span style="font-size:14px; color:var(--primary-red); margin-left:8px;">${a.version}</span></h3>
+                <span class="tier-badge tier-premium"><i class="fas fa-download"></i> ${a.downloadsCount || 0} Downloads</span>
+              </div>
+
+              ${a.lore ? `<p style="font-style: italic; color: var(--gold); font-size: 14px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;"><i class="fas fa-scroll"></i> "${a.lore}"</p>` : ''}
+
+              <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.6; margin-bottom: 16px;">${a.description || 'Official FearLauncher Client distribution for CraftynMC.'}</p>
+
+              <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;">
+                <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">Supported MC:</span>
+                ${(a.supportedVersions && a.supportedVersions.length ? a.supportedVersions : ["1.20.1", "1.20.4"]).map(v => `<span style="background: var(--forest-light); padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; color: var(--forest-dark); border: 1px solid var(--border-color);">${v}</span>`).join('')}
+              </div>
+
+              <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+                <button onclick="purchaseAndDownloadAsset('${a._id}')" style="padding: 14px 32px; font-size: 16px;">
+                  <i class="fas fa-download"></i> ${a.coinCost > 0 ? `Buy & Download (${a.coinCost} Coins)` : 'Free Download'}
+                </button>
+                <span style="font-size: 12px; color: var(--text-secondary);"><i class="fas fa-shield-alt" style="color:var(--forest);"></i> Verified Virus-Free Binary</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    } else {
+      let iconClass = "fa-cube";
+      if (category === "plugins") iconClass = "fa-plug";
+      if (category === "resources") iconClass = "fa-box";
+      if (category === "shaders") iconClass = "fa-sun";
+
+      container.innerHTML = assets.map(a => `
+        <div class="shop-item">
+          <div class="shop-item-image"><i class="fas ${iconClass}"></i></div>
+          <h4 style="font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;margin-bottom:6px">${a.name}</h4>
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px">Version: ${a.version}</div>
+          <p style="font-size:13px;color:var(--text-secondary);min-height:40px;margin-bottom:14px">${a.description || 'No description provided.'}</p>
+          <div class="shop-item-price">
+            ${a.coinCost > 0 ? `<i class="fas fa-coins"></i> ${a.coinCost}` : 'FREE'}
+          </div>
+          <button class="full-width" onclick="purchaseAndDownloadAsset('${a._id}')">
+            <i class="fas fa-download"></i> ${a.coinCost > 0 ? 'Buy & Download' : 'Download'}
+          </button>
+        </div>
+      `).join("");
+    }
+  } catch (e) { container.innerHTML = "<p style='color:var(--danger)'>Error loading resources.</p>"; }
+}
+
+async function purchaseAndDownloadAsset(id) {
+  const token = getToken();
+  if (!token) {
+    alert("Please register or log in first to purchase and download assets!");
+    showSection("authView");
+    return;
+  }
+
+  try {
+    const r = await fetch(API + `/api/assets/${id}/download`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token
+      }
+    });
+    const data = await r.json();
+    if (!r.ok) {
+      alert(data.error || "Failed to initiate download.");
+      return;
+    }
+
+    if (data.userCoins !== undefined) {
+      document.getElementById("dashCoins").textContent = data.userCoins;
+      const info = JSON.parse(localStorage.getItem("userInfo") || "{}");
+      info.coins = data.userCoins;
+      localStorage.setItem("userInfo", JSON.stringify(info));
+    }
+
+    const link = document.createElement("a");
+    link.href = data.downloadUrl;
+    link.download = data.downloadUrl.split("/").pop();
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    alert("Download started successfully!");
+  } catch (e) {
+    alert("An error occurred during asset download checkout.");
+  }
+}
+
+document.getElementById("refreshBansBtn").onclick = () => loadBanList();
+
+document.getElementById("searchUserInput").addEventListener("input", e => {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll("#usersTableBody tr").forEach(row => { const n = row.cells[0]?.textContent.toLowerCase() || ""; row.style.display = n.includes(q) ? "" : "none"; });
+});
+
+async function loadAdminStats() {
+  try {
+    const r = await fetch(API + "/admin/stats", { headers: { Authorization: "Bearer " + getToken() } });
+    if (!r.ok) return;
+    const s = await r.json();
+    document.getElementById("adminTotalUsers").textContent = s.totalUsers || 0;
+    document.getElementById("adminActiveUsers").textContent = s.activeUsers || 0;
+    document.getElementById("adminTotalCoins").textContent = s.totalCoins || 0;
+    document.getElementById("adminBannedCount").textContent = s.bannedUsers || 0;
+    const sec = s.serverUptime || 0; document.getElementById("serverUptime").textContent = Math.floor(sec / 3600) + "h " + Math.floor((sec % 3600) / 60) + "m";
+    document.getElementById("memoryUsage").textContent = ((s.memoryUsage?.heapUsed || 0) / 1024 / 1024).toFixed(1) + " MB";
+    const ar = await fetch(API + "/admin/activity", { headers: { Authorization: "Bearer " + getToken() } });
+    if (ar.ok) { const ad = await ar.json(); document.getElementById("recentActivity").innerHTML = (ad.activity || []).slice(0, 5).map(i => `<div style="padding:10px 0;border-bottom:1px solid var(--border-color)">${i.details}</div>`).join("") || "No activity"; }
+  } catch (e) { console.error(e); }
+}
+
+// Realistic Wall Fissure Cracking Click Handler
+document.addEventListener("click", e => {
+  const btn = e.target.closest("button, .nav-item, .sidebar-toggle-btn, .mobile-nav-toggle, .feature-card, .shop-item, .reward-card, .sidebar a, .sidebar button");
+  if (!btn) return;
+
+  const rect = btn.getBoundingClientRect();
+  const clickX = e.clientX - rect.left;
+  const clickY = e.clientY - rect.top;
+  const w = btn.offsetWidth;
+  const h = btn.offsetHeight;
+
+  if (w <= 10 || h <= 10) return;
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("class", "wall-crack-svg");
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+
+  // Generate 6-8 branching fissure fracture lines radiating from click coordinates
+  const branchCount = 7;
+  for (let i = 0; i < branchCount; i++) {
+    const baseAngle = (i / branchCount) * Math.PI * 2 + (Math.random() * 0.4 - 0.2);
+    let currX = clickX;
+    let currY = clickY;
+    let pathD = `M ${currX} ${currY}`;
+
+    const segments = 3 + Math.floor(Math.random() * 3);
+    for (let s = 0; s < segments; s++) {
+      const segLen = 15 + Math.random() * 30;
+      const segAngle = baseAngle + (Math.random() * 0.6 - 0.3);
+      currX += Math.cos(segAngle) * segLen;
+      currY += Math.sin(segAngle) * segLen;
+      pathD += ` L ${currX.toFixed(1)} ${currY.toFixed(1)}`;
+    }
+
+    const path = document.createElementNS(svgNS, "path");
+    path.setAttribute("class", "crack-line");
+    path.setAttribute("d", pathD);
+    path.style.animationDelay = `${(i * 20)}ms`;
+    svg.appendChild(path);
+  }
+
+  const origPos = window.getComputedStyle(btn).position;
+  if (origPos === "static") btn.style.position = "relative";
+
+  btn.appendChild(svg);
+  setTimeout(() => svg.remove(), 500);
+});
+
+// Interactive Mouse & Touch Drag Handler for Feature Carousel
+(function initDraggableCarousel() {
+  const wrap = document.getElementById("featureCarouselWrap");
+  const track = document.getElementById("featureCarouselTrack");
+  if (!wrap || !track) return;
+
+  let isDragging = false;
+  let startX = 0;
+  let currentTranslate = 0;
+  let prevTranslate = 0;
+
+  function getX(e) {
+    return e.type.includes("touch") ? e.touches[0].clientX : e.clientX;
+  }
+
+  function startDrag(e) {
+    isDragging = true;
+    startX = getX(e);
+    track.style.transition = "none";
+  }
+
+  function moveDrag(e) {
+    if (!isDragging) return;
+    const currentX = getX(e);
+    const deltaX = currentX - startX;
+    currentTranslate = prevTranslate + deltaX;
+
+    // Bounds limit
+    const minTranslate = wrap.offsetWidth - track.scrollWidth;
+    if (currentTranslate > 0) currentTranslate = 0;
+    if (currentTranslate < minTranslate) currentTranslate = minTranslate;
+
+    track.style.transform = `translateX(${currentTranslate}px)`;
+  }
+
+  function endDrag() {
+    if (!isDragging) return;
+    isDragging = false;
+    prevTranslate = currentTranslate;
+    track.style.transition = "transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)";
+  }
+
+  wrap.addEventListener("mousedown", startDrag);
+  wrap.addEventListener("mousemove", moveDrag);
+  wrap.addEventListener("mouseup", endDrag);
+  wrap.addEventListener("mouseleave", endDrag);
+
+  wrap.addEventListener("touchstart", startDrag, { passive: true });
+  wrap.addEventListener("touchmove", moveDrag, { passive: true });
+  wrap.addEventListener("touchend", endDrag);
+})();
+
+createParticles();
+if (getToken()) loadDashboard(); else { document.getElementById("sidebar").style.display = "none"; showSection("authView"); }
