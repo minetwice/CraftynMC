@@ -268,6 +268,101 @@
   }
   .sidebar svg, .sidebar i{ color: inherit !important; }
 
+
+  /* ============================================================
+     5. CARD v2 — no dark/grey cards, one clean surface, better grid
+     ============================================================ */
+
+  /* the dark grey cards from the older layer */
+  [style*="1b1e29"], [style*="1B1E29"],
+  [style*="232633"], [style*="0b0d14"], [style*="07080c"]{
+    background: #ffffff !important;
+    color: #12222b !important;
+    border-color: rgba(18,34,43,.10) !important;
+  }
+
+  .card, .stat-card, .banner-card, .carousel-card, .shop-item,
+  .project-card, .asset-card, .panel, [class*="card"]{
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding: 18px 18px 16px !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    border: 1px solid rgba(18,34,43,.10) !important;
+    border-radius: 16px !important;
+    color: #12222b !important;
+    box-shadow: 0 1px 2px rgba(18,34,43,.05) !important;
+    overflow: hidden !important;
+    min-height: 0 !important;
+  }
+  /* a 3px forest bar along the top — the only decoration a card gets */
+  .card::before, .stat-card::before, .project-card::before,
+  .asset-card::before, .panel::before, [class*="card"]::before{
+    content: "" !important;
+    position: absolute !important;
+    left: 0 !important; right: 0 !important; top: 0 !important;
+    height: 3px !important;
+    background: #3f7a2a !important;
+    opacity: .9 !important;
+    border-radius: 16px 16px 0 0 !important;
+  }
+  .card:hover, .stat-card:hover, .project-card:hover, .asset-card:hover,
+  [class*="card"]:hover{
+    border-color: rgba(63,122,42,.38) !important;
+    box-shadow: 0 2px 4px rgba(18,34,43,.06), 0 10px 22px -16px rgba(18,34,43,.28) !important;
+    background: #ffffff !important;
+  }
+
+  /* headings inside a card */
+  .card h1,.card h2,.card h3,.card h4,.card-title,[class*="card"] h3{
+    color: #12222b !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    letter-spacing: -.01em !important;
+    margin: 0 !important;
+    line-height: 1.3 !important;
+  }
+  .card p,.card small,.card .muted,.stat-label,[class*="card"] p{
+    color: rgba(18,34,43,.60) !important;
+    font-size: 12.5px !important;
+    line-height: 1.55 !important;
+    margin: 0 !important;
+  }
+  .stat-value, .card .big, [class*="card"] .value{
+    color: #12222b !important;
+    font-size: 26px !important;
+    font-weight: 800 !important;
+    letter-spacing: -.03em !important;
+    line-height: 1.1 !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+
+  /* the grids: even columns, even gaps, cards the same height */
+  .grid, .grid-2, .grid-3, .grid-4, .cards-grid, .asset-grid,
+  .project-grid, .panel-grid, .dashboard-grid, [class*="grid"]{
+    display: grid !important;
+    gap: 14px !important;
+    align-items: stretch !important;
+  }
+  .grid-2, [class*="grid-2"]{ grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important; }
+  .grid-3, [class*="grid-3"]{ grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important; }
+  .grid-4, [class*="grid-4"]{ grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)) !important; }
+  .cards-grid, .asset-grid, .project-grid, .panel-grid, .dashboard-grid, .grid{
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) !important;
+  }
+
+  @media (max-width: 900px){
+    .grid, .grid-2, .grid-3, .grid-4, .cards-grid, .asset-grid,
+    .project-grid, .panel-grid, .dashboard-grid, [class*="grid"]{
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+    }
+    .card, .stat-card, [class*="card"]{ padding: 16px !important; border-radius: 14px !important; }
+    .stat-value, .card .big{ font-size: 22px !important; }
+  }
+
   @media (prefers-reduced-motion: reduce){
     *{ animation: none !important; transition: none !important; }
   }
