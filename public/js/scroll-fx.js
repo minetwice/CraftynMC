@@ -187,12 +187,29 @@
     revealEls.forEach(function (el) { io.observe(el); });
   }
 
+  /* ---------------- wallet mirror ---------------- */
+
+  function mirrorWallet() {
+    var src = document.getElementById("dashCoins");
+    var dst = document.getElementById("coinsBalance");
+    if (!src || !dst) return;
+    var sync = function () {
+      var v = (src.textContent || "0").trim();
+      if (dst.textContent !== v) dst.textContent = v;
+    };
+    sync();
+    if ("MutationObserver" in window) {
+      new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true });
+    }
+  }
+
   /* ---------------- boot ---------------- */
 
   function boot() {
     bar = document.getElementById("scrollBar");
     measurePins();
     setupReveals();
+    mirrorWallet();
     onScroll();
 
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -211,6 +228,19 @@
     if (typeof originalShow === "function") {
       window.showSection = function (id) {
         var out = originalShow.apply(this, arguments);
+
+        /* a panel switch is not a scroll reveal: bring the panel to the top
+           and show its content immediately, even if the page was scrolled */
+        if (id !== "authView") {
+          window.scrollTo(0, 0);
+          var sec = document.getElementById(id);
+          if (sec) {
+            Array.prototype.forEach.call(sec.querySelectorAll("[data-reveal]"), function (el) {
+              el.classList.add("in");
+            });
+          }
+        }
+
         requestAnimationFrame(function () {
           setTimeout(function () { measurePins(); onScroll(); }, 60);
         });

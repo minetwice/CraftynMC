@@ -7,7 +7,7 @@
 <meta name="description" content="CraftynMC: 3D skins, capes, cosmetics, mods, shaders and daily coin rewards for the FearLauncher client." />
 <link rel="icon" href="/favicon.ico" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-06d" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-06e" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -53,6 +53,7 @@
       <div class="nav-title">Account</div>
       <a class="nav-item" data-section="profile"><i class="fas fa-user-pen"></i><span>Customize Profile</span></a>
       <a class="nav-item" data-section="daily-rewards"><i class="fas fa-gift"></i><span>Daily Rewards</span></a>
+      <a class="nav-item" data-section="coins"><i class="fas fa-coins"></i><span>Coin Wallet</span></a>
       <a class="nav-item" data-section="achievements"><i class="fas fa-trophy"></i><span>Achievements</span></a>
     </nav>
 
@@ -316,7 +317,13 @@
 
     <!-- ================= FEARLAUNCHER ================= -->
     <div id="fearlauncher" class="section">
-      <div class="card">
+      <div class="sx-head" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-rocket"></i> The client, not a wrapper</span>
+        <h1>FearLauncher client</h1>
+        <p>FearLauncher runs Minecraft: Java Edition on Android with tuned render resolution, an uncapped FPS profile and live skin sync.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>Auto-updating mods</span><span class="sx-chip"><i class="fas fa-check"></i>Shader ready</span><span class="sx-chip"><i class="fas fa-check"></i>Android build</span></div>
+      </div>
+      <div class="card" data-reveal>
         <div class="card-header">
           <div class="card-title"><i class="fas fa-rocket"></i> FearLauncher Client Hub</div>
           <span class="tier-badge tier-premium"><i class="fas fa-bolt"></i> Official client</span>
@@ -332,28 +339,52 @@
 
     <!-- ================= MODS / PLUGINS / RESOURCES / SHADERS ================= -->
     <div id="mods" class="section">
-      <div class="card">
+      <div class="sx-head sx-head--cyan" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-cube"></i> Performance you can feel</span>
+        <h1>Mods</h1>
+        <p>Every mod shows its versions, its creator and its licence. Downloads are free, forever.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>1.20.x ready</span><span class="sx-chip"><i class="fas fa-check"></i>Fabric & Forge</span><span class="sx-chip"><i class="fas fa-check"></i>Free downloads</span></div>
+      </div>
+      <div class="card" data-reveal>
         <div class="card-header"><div class="card-title"><i class="fas fa-cube"></i> Minecraft Mods</div></div>
         <div class="grid-3" id="modsContainer"><p style="color:var(--ink-2)">Loading mods...</p></div>
       </div>
     </div>
 
     <div id="plugins" class="section">
-      <div class="card">
+      <div class="sx-head sx-head--lime" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-plug"></i> What keeps the network honest</span>
+        <h1>Server plugins</h1>
+        <p>Economy, anti-cheat and event plugins running behind every CraftynMC server.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>Anti-cheat</span><span class="sx-chip"><i class="fas fa-check"></i>Economy</span><span class="sx-chip"><i class="fas fa-check"></i>Events</span></div>
+      </div>
+      <div class="card" data-reveal>
         <div class="card-header"><div class="card-title"><i class="fas fa-plug"></i> Server Plugins</div></div>
         <div class="grid-3" id="pluginsContainer"><p style="color:var(--ink-2)">Loading plugins...</p></div>
       </div>
     </div>
 
     <div id="resources" class="section">
-      <div class="card">
+      <div class="sx-head sx-head--pink" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-box"></i> Hand-picked, version-tagged</span>
+        <h1>Resource packs</h1>
+        <p>Packs are listed with the exact Minecraft versions they support, so nothing breaks after an update.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>1.19 – 1.20.4</span><span class="sx-chip"><i class="fas fa-check"></i>Creator credited</span></div>
+      </div>
+      <div class="card" data-reveal>
         <div class="card-header"><div class="card-title"><i class="fas fa-box"></i> Resource Packs</div></div>
         <div class="grid-3" id="resourcesContainer"><p style="color:var(--ink-2)">Loading resource packs...</p></div>
       </div>
     </div>
 
     <div id="shaders" class="section">
-      <div class="card">
+      <div class="sx-head" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-sun"></i> Light that behaves</span>
+        <h1>Shaders</h1>
+        <p>Iris and OptiFine ready shader packs, tuned to hold 60 fps on mid-range phones.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>Iris</span><span class="sx-chip"><i class="fas fa-check"></i>OptiFine</span><span class="sx-chip"><i class="fas fa-check"></i>60 fps target</span></div>
+      </div>
+      <div class="card" data-reveal>
         <div class="card-header"><div class="card-title"><i class="fas fa-sun"></i> Graphics Shaders</div></div>
         <div class="grid-3" id="shadersContainer"><p style="color:var(--ink-2)">Loading shaders...</p></div>
       </div>
@@ -361,6 +392,12 @@
 
     <!-- ================= SKINS ================= -->
     <div id="skins" class="section">
+      <div class="sx-head sx-head--cyan" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-shirt"></i> Your skin, rendered live</span>
+        <h1>Skin studio</h1>
+        <p>Upload a 64×64 PNG, pick classic or slim, then drag the model to check every angle before you save.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>64×64 PNG</span><span class="sx-chip"><i class="fas fa-check"></i>Classic & slim</span><span class="sx-chip"><i class="fas fa-check"></i>Saved to account</span></div>
+      </div>
       <div class="grid-2">
         <div class="card">
           <div class="card-header"><div class="card-title"><i class="fas fa-cube"></i> 3D Skin Studio</div></div>
@@ -404,6 +441,12 @@
 
     <!-- ================= CAPES ================= -->
     <div id="capes" class="section">
+      <div class="sx-head sx-head--lime" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-flag"></i> A cape that moves with you</span>
+        <h1>Capes</h1>
+        <p>Drop a 64×32 PNG and the preview rebuilds instantly. Your cape follows the account across the network.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>64×32 PNG</span><span class="sx-chip"><i class="fas fa-check"></i>Animated preview</span></div>
+      </div>
       <div class="grid-2">
         <div class="card">
           <div class="card-header"><div class="card-title"><i class="fas fa-flag"></i> 3D Cape Studio</div></div>
@@ -436,6 +479,12 @@
 
     <!-- ================= COSMETICS ================= -->
     <div id="cosmetics-shop" class="section">
+      <div class="sx-head sx-head--pink" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-crown"></i> Wardrobe, not a paywall</span>
+        <h1>Cosmetics</h1>
+        <p>Coins come from playing — daily streaks, referrals and achievements. Every cosmetic you buy stays yours.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>Crown</span><span class="sx-chip"><i class="fas fa-check"></i>Shoulder pets</span><span class="sx-chip"><i class="fas fa-check"></i>Bought with coins</span></div>
+      </div>
       <div class="grid-2">
         <div class="card">
           <div class="card-header"><div class="card-title"><i class="fas fa-crown"></i> 3D Avatar Wardrobe</div></div>
@@ -475,6 +524,12 @@
 
     <!-- ================= DAILY REWARDS ================= -->
     <div id="daily-rewards" class="section">
+      <div class="sx-head" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-gift"></i> Day 1 pays 100. Day 10 pays 1500.</span>
+        <h1>Daily rewards</h1>
+        <p>Claim once every 24 hours. The streak keeps building even when you miss a day — the card just waits for you.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>10-day streak</span><span class="sx-chip"><i class="fas fa-check"></i>Up to 1500 coins</span></div>
+      </div>
       <div class="card" style="text-align:center">
         <div style="font-size:40px;margin-bottom:8px"><i class="fas fa-box-open" style="color:var(--violet)"></i></div>
         <h2 style="font-size:24px;font-weight:900;margin-bottom:6px">10-Day Daily Rewards</h2>
@@ -489,16 +544,79 @@
       </div>
     </div>
 
+
+    <!-- ================= COINS ================= -->
+    <div id="coins" class="section">
+      <div class="sx-head sx-head--cyan" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-coins"></i> Wallet</span>
+        <h1>Coins, earned by playing</h1>
+        <p>Streaks, referrals and achievements fill this wallet. Cosmetics, a premium badge and an ad-free pass are what it buys.</p>
+        <div class="sx-head-chips">
+          <span class="sx-chip"><i class="fas fa-gift"></i>Daily streak</span>
+          <span class="sx-chip"><i class="fas fa-user-group"></i>Referrals</span>
+          <span class="sx-chip"><i class="fas fa-crown"></i>Cosmetics</span>
+        </div>
+      </div>
+
+      <div class="wallet-grid">
+        <div class="wallet-card" data-reveal>
+          <span class="wallet-label"><i class="fas fa-coins"></i> Current balance</span>
+          <div class="wallet-value" id="coinsBalance">0</div>
+          <div class="wallet-sub">Coins never expire and are never charged back.</div>
+          <div class="wallet-actions">
+            <span class="sx-chip" onclick="showSection('daily-rewards')"><i class="fas fa-gift"></i> Claim today</span>
+            <span class="sx-chip ghost" onclick="showSection('cosmetics-shop')"><i class="fas fa-store"></i> Spend coins</span>
+          </div>
+        </div>
+
+        <div class="earn-list" data-reveal="right">
+          <div class="earn-row"><i class="fas fa-fire"></i><div><b>Daily streak</b><span>One claim per day, rising payout</span></div><span class="earn-amt">+100 → +1500</span></div>
+          <div class="earn-row"><i class="fas fa-user-group"></i><div><b>Invite a friend</b><span>Paid when they join with your code</span></div><span class="earn-amt">+250</span></div>
+          <div class="earn-row"><i class="fas fa-trophy"></i><div><b>Achievements</b><span>Badges drop a one-off bonus</span></div><span class="earn-amt">+50 → +500</span></div>
+        </div>
+      </div>
+
+      <div class="card" data-reveal style="margin-top:18px">
+        <div class="card-header"><div class="card-title"><i class="fas fa-receipt"></i> What coins buy</div></div>
+        <div class="earn-list">
+          <div class="earn-row"><i class="fas fa-crown"></i><div><b>Royal Golden Crown</b><span>Jewelled 3D headwear</span></div><span class="earn-amt">500</span></div>
+          <div class="earn-row"><i class="fas fa-cat"></i><div><b>Cat shoulder pet</b><span>3D companion with whiskers</span></div><span class="earn-amt">750</span></div>
+          <div class="earn-row"><i class="fas fa-star"></i><div><b>Premium badge</b><span>Shows next to your name</span></div><span class="earn-amt">1000</span></div>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= ACHIEVEMENTS ================= -->
     <div id="achievements" class="section">
-      <div class="card">
-        <div class="card-header"><div class="card-title"><i class="fas fa-trophy"></i> Achievements &amp; Badges</div></div>
-        <p style="color:var(--ink-2);margin:0">Earn badges by playing on CraftynMC network servers.</p>
+      <div class="sx-head sx-head--cyan" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-trophy"></i> Badges you actually earn</span>
+        <h1>Achievements</h1>
+        <p>Every badge below unlocks from real activity on the network — no purchase, no shortcut.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>Play to unlock</span></div>
+      </div>
+      <div class="card" data-reveal>
+        <div class="card-header"><div class="card-title"><i class="fas fa-trophy"></i> Badges</div><span class="tier-badge tier-free"><i class="fas fa-lock-open"></i> 4 unlocked</span></div>
+        <div class="badge-grid">
+          <div class="badge"><i class="fas fa-seedling"></i><div><b>First login</b><span>Created an account</span></div></div>
+          <div class="badge"><i class="fas fa-shirt"></i><div><b>Fresh fit</b><span>Uploaded a custom skin</span></div></div>
+          <div class="badge"><i class="fas fa-flag"></i><div><b>Cape collector</b><span>Equipped a custom cape</span></div></div>
+          <div class="badge"><i class="fas fa-fire"></i><div><b>Streak keeper</b><span>Claimed 7 days in a row</span></div></div>
+          <div class="badge locked"><i class="fas fa-crown"></i><div><b>Wardrobe royal</b><span>Own 3 cosmetics</span></div></div>
+          <div class="badge locked"><i class="fas fa-user-group"></i><div><b>Recruiter</b><span>Invite 5 friends</span></div></div>
+          <div class="badge locked"><i class="fas fa-download"></i><div><b>Modded</b><span>Install 10 mods</span></div></div>
+          <div class="badge locked"><i class="fas fa-bolt"></i><div><b>Season champion</b><span>Finish top 3 in a week</span></div></div>
+        </div>
       </div>
     </div>
 
     <!-- ================= PROFILE ================= -->
     <div id="profile" class="section">
+      <div class="sx-head" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-user-pen"></i> How the network sees you</span>
+        <h1>Profile</h1>
+        <p>Display name, bio, description and a logo avatar — all of it shows up on your player card.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>Display name</span><span class="sx-chip"><i class="fas fa-check"></i>Bio</span><span class="sx-chip"><i class="fas fa-check"></i>Logo avatar</span></div>
+      </div>
       <div class="grid-2">
         <div class="card">
           <div class="card-header"><div class="card-title"><i class="fas fa-user-pen"></i> Customize Profile</div></div>
@@ -525,11 +643,17 @@
 
     <!-- ================= ADMIN ================= -->
     <div id="admin-dashboard" class="section">
+      <div class="sx-head" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-chart-line"></i> The numbers, at a glance</span>
+        <h1>Admin overview</h1>
+        <p>Live totals for accounts, activity and coins, plus server health and the latest events.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>Live counts</span><span class="sx-chip"><i class="fas fa-check"></i>Server health</span></div>
+      </div>
       <div class="grid-4" style="margin-bottom:22px">
-        <div class="stat-card"><div class="stat-value" id="adminTotalUsers">0</div><div class="stat-label">Total Users</div></div>
-        <div class="stat-card"><div class="stat-value" id="adminActiveUsers">0</div><div class="stat-label">Active Users</div></div>
-        <div class="stat-card"><div class="stat-value" id="adminTotalCoins">0</div><div class="stat-label">Circulating Coins</div></div>
-        <div class="stat-card"><div class="stat-value" id="adminBannedCount">0</div><div class="stat-label">Banned Users</div></div>
+        <div class="stat-card" data-reveal><div class="stat-value" id="adminTotalUsers">0</div><div class="stat-label">Total Users</div></div>
+        <div class="stat-card" data-reveal><div class="stat-value" id="adminActiveUsers">0</div><div class="stat-label">Active Users</div></div>
+        <div class="stat-card" data-reveal><div class="stat-value" id="adminTotalCoins">0</div><div class="stat-label">Circulating Coins</div></div>
+        <div class="stat-card" data-reveal><div class="stat-value" id="adminBannedCount">0</div><div class="stat-label">Banned Users</div></div>
       </div>
       <div class="grid-2">
         <div class="card">
@@ -549,7 +673,13 @@
     </div>
 
     <div id="admin-users" class="section">
-      <div class="card">
+      <div class="sx-head sx-head--cyan" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-users"></i> Every account, one table</span>
+        <h1>Users</h1>
+        <p>Search a player, gift coins, change a role, reset a password or remove the account.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>Search</span><span class="sx-chip"><i class="fas fa-check"></i>Roles</span><span class="sx-chip"><i class="fas fa-check"></i>Coin gifts</span></div>
+      </div>
+      <div class="card" data-reveal>
         <div class="card-header">
           <div class="card-title"><i class="fas fa-users"></i> Registered Users</div>
           <input type="text" id="searchUserInput" placeholder="Search user..." style="width:200px;margin:0;padding:10px 14px" />
@@ -566,7 +696,13 @@
     </div>
 
     <div id="admin-bans" class="section">
-      <div class="card">
+      <div class="sx-head sx-head--pink" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-ban"></i> Who is locked out, and why</span>
+        <h1>Ban list</h1>
+        <p>Every ban keeps its reason, the admin who issued it and its expiry.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>Reason kept</span><span class="sx-chip"><i class="fas fa-check"></i>Unban any time</span></div>
+      </div>
+      <div class="card" data-reveal>
         <div class="card-header">
           <div class="card-title"><i class="fas fa-ban"></i> Ban Management</div>
           <button class="secondary" id="refreshBansBtn" style="padding:8px 16px;font-size:12.5px"><i class="fas fa-rotate"></i> Refresh</button>
@@ -584,6 +720,12 @@
     </div>
 
     <div id="admin-assets" class="section">
+      <div class="sx-head sx-head--lime" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-file-archive"></i> Publish to the store</span>
+        <h1>Assets</h1>
+        <p>Upload a mod, plugin, pack, shader or a launcher build with its version, lore and price.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>5 categories</span><span class="sx-chip"><i class="fas fa-check"></i>Coins or free</span></div>
+      </div>
       <div class="grid-2">
         <div class="card">
           <div class="card-header"><div class="card-title"><i class="fas fa-upload"></i> Upload Asset</div></div>
@@ -646,13 +788,19 @@
     </div>
 
     <div id="admin-settings" class="section">
-      <div class="card">
+      <div class="sx-head" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-gear"></i> Platform configuration</span>
+        <h1>Settings</h1>
+        <p>Environment-level switches for the network. Changes here apply to every panel.</p>
+        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>Server wide</span></div>
+      </div>
+      <div class="card" data-reveal>
         <div class="card-header"><div class="card-title"><i class="fas fa-gear"></i> Settings</div></div>
         <p style="color:var(--ink-2);margin:0">Platform configuration settings.</p>
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06d</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06e</div>
   </main>
 </div>
 
@@ -713,7 +861,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-06d"></script>
-<script src="/js/scroll-fx.js?v=2026-12-06d"></script>
+<script src="/js/app-main.js?v=2026-12-06e"></script>
+<script src="/js/scroll-fx.js?v=2026-12-06e"></script>
 </body>
 </html>
