@@ -2422,21 +2422,53 @@ var tourStep = 0;
 
 function annSeenKey(id) { return "annSeen:" + id; }
 
+
+/* Built-in copy of the announcement: if /api/announcement is unreachable
+   (server not restarted, old deploy, offline) the card still shows. */
+var ANN_FALLBACK = {
+  id: "live-2026-12-07",
+  version: "v1.0",
+  title: "CraftynMC is live",
+  subtitle: "Maintenance is over. Everything is back, and a lot of it is new.",
+  body: "FearLauncher, the 3D skin studio, the store, the weekly coin races and a full messaging system are all online again.",
+  features: [
+    { icon: "fa-rocket", title: "FearLauncher, one tap away", desc: "Our Android client for Minecraft: Java Edition. One download, one login, and your skin, cape, cosmetics and mods are inside." },
+    { icon: "fa-shirt", title: "3D skin and cape studio", desc: "Paint a skin, hang a cape, and see it on a rotating 3D character before saving." },
+    { icon: "fa-cube", title: "Store with real counts", desc: "Mods, plugins, resource packs and shaders with versions, downloads and ratings straight from the database." },
+    { icon: "fa-ranking-star", title: "Weekly coin races", desc: "Top three take 1000, 500 and 100 coins every Monday, with past winners kept in the history." },
+    { icon: "fa-clock", title: "Time on FearLauncher board", desc: "A second board for players who live in the launcher. Hours reset every Monday." },
+    { icon: "fa-comment-dots", title: "Messages that feel like an app", desc: "Inbox with real heads, group chats, reactions, replies, seen ticks and coin gifting in real time." },
+    { icon: "fa-users", title: "Profiles people want to visit", desc: "A 3D character dashboard, badges from real activity, a featured project and followers." },
+    { icon: "fa-coins", title: "Coins you can actually use", desc: "Daily rewards, rewarded ads, referrals and leaderboard prizes, all in your wallet history." },
+  ],
+};
+
 async function loadAnnouncement(force) {
+  var a = null;
+
   try {
     var r = await fetch(API + "/api/announcement");
-    var d = await r.json();
-    annData = d.announcement || null;
-    if (!annData) return;
-
-    var seen = false;
-    try { seen = localStorage.getItem(annSeenKey(annData.id)) === "1"; } catch (e) {}
-
-    renderAnnouncement(annData);
-    if (!seen || force) {
-      setTimeout(function () { openAnnouncement(); }, force ? 0 : 1400);
+    if (r.ok) {
+      var d = await r.json();
+      a = (d && d.announcement) || null;
     }
-  } catch (e) { /* no announcement is fine */ }
+  } catch (e) {
+    a = null;
+  }
+
+  /* API missing (old deploy / server not restarted) -> built-in copy */
+  annData = a || ANN_FALLBACK;
+  if (!a && window.console) {
+    console.warn("[CraftynMC] /api/announcement unavailable — showing the built-in announcement.");
+  }
+
+  renderAnnouncement(annData);
+
+  var seen = false;
+  try { seen = localStorage.getItem(annSeenKey(annData.id)) === "1"; } catch (e) {}
+  if (!seen || force) {
+    setTimeout(function () { openAnnouncement(); }, force ? 0 : 1400);
+  }
 }
 
 function renderAnnouncement(a) {
@@ -2548,6 +2580,29 @@ document.addEventListener("keydown", function (e) {
   if (e.key === "ArrowRight") { tourStep++; tourRender(); }
   if (e.key === "ArrowLeft") { tourStep--; tourRender(); }
   if (e.key === "Escape") closeTour();
+});
+
+
+document.addEventListener("click", async function (e) {
+  if (!(e.target.closest && e.target.closest("#annBroadcast"))) return;
+  var btn = document.getElementById("annBroadcast");
+  var msg = document.getElementById("annBroadcastMsg");
+  var token = getToken();
+  if (!token) { if (msg) { msg.className = "msg error"; msg.textContent = "Admin login required."; } return; }
+
+  btn.disabled = true;
+  if (msg) { msg.className = "msg"; msg.textContent = "Sending..."; }
+  try {
+    var r = await fetch(API + "/admin/announce", { method: "POST", headers: { Authorization: "Bearer " + token } });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "failed");
+    if (msg) { msg.className = "msg success"; msg.textContent = "Sent to " + fmtNum(d.sent || 0) + " players."; }
+    roleToast("Announcement sent to " + fmtNum(d.sent || 0) + " players");
+  } catch (err) {
+    if (msg) { msg.className = "msg error"; msg.textContent = err.message || "Could not send."; }
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 async function loadDashboard() {
@@ -3197,5 +3252,19 @@ document.addEventListener("click", e => {
 createParticles();
 if (getToken()) loadDashboard(); else { document.getElementById("sidebar").style.display = "none"; showSection("authView"); }
 
-/* the announcement is public — new visitors see it too */
-loadAnnouncement();
+/* the announcement is public — new visitors see it too.
+   Force it any time with ?announce=1, or window.showAnnouncement() in the console. */
+window.showAnnouncement = function () {
+  if (!annData) annData = ANN_FALLBACK;
+  renderAnnouncement(annData);
+  openAnnouncement();
+};
+try {
+  if (/[?&]announce=1/.test(location.search)) {
+    annData = ANN_FALLBACK;
+    renderAnnouncement(annData);
+    openAnnouncement();
+  } else {
+    loadAnnouncement();
+  }
+} catch (e) { loadAnnouncement(); }
