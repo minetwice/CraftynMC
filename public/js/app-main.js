@@ -1515,6 +1515,7 @@ async function loadChat(username) {
     var data = await r.json();
     if (!r.ok) throw new Error(data.error || "failed");
     var msgs = data.messages || [];
+
     if (note) note.textContent = "Messages are removed " + (data.keepDays || 7) + " days after the last reply.";
     body.innerHTML = msgs.length ? msgs.map(function (m) {
       var tick = m.mine ? '<span class="tick' + (m.seen ? " seen" : "") + '">' + (m.seen ? "Seen" : "Sent") + "</span>" : "";
@@ -1926,7 +1927,10 @@ function dmTime(at) {
 
 function dmFaceHtml(p, size) {
   var src = headUrlFor(p || {});
-  return '<img alt="" src="' + src + '" onerror="this.onerror=null;this.src=\'' + STEVE_HEAD + '\'">';
+  /* skins change — always ask for a fresh copy so the current one shows */
+  if (src.indexOf("/skins/") === 0) src += (src.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now();
+  return '<img alt="" src="' + src + '" loading="lazy" ' +
+    'onerror="this.onerror=null;this.src=\'' + STEVE_HEAD + '\'">';
 }
 
 async function loadInbox() {
@@ -1991,7 +1995,7 @@ function dmRenderList() {
         '<span style="font-size:10px;color:var(--ink-3);font-weight:800">' + dmTime(c.at) + '</span></button>';
     }
     return '<button class="dm-row' + (dmActive === c.with ? " on" : "") + '" data-dm="' + c.with + '">' +
-      '<span class="dm-row-face">' + dmFaceHtml({ username: c.with }) + '</span>' +
+      '<span class="dm-row-face">' + dmFaceHtml(c) + '</span>' +
       '<span class="dm-row-meta"><b>' + c.with + '</b><span>' + (c.last || "").slice(0, 40) + '</span></span>' +
       '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">' +
         '<span style="font-size:10px;color:var(--ink-3);font-weight:800">' + dmTime(c.at) + '</span>' +
@@ -2053,6 +2057,14 @@ async function dmLoadThread(username) {
     var data = await r.json();
     if (!r.ok) throw new Error(data.error || "failed");
     var msgs = data.messages || [];
+
+    /* the API hands us the other player's current head */
+    if (data.them) {
+      var faceEl = document.getElementById("dmFace");
+      if (faceEl) faceEl.innerHTML = dmFaceHtml(data.them);
+      var nameEl = document.getElementById("dmName");
+      if (nameEl && data.them.displayName) nameEl.textContent = data.them.displayName;
+    }
 
     body.innerHTML = msgs.length ? msgs.map(dmBubbleHtml).join("") : '<div class="search-empty">No messages yet. Say hi.</div>';
     body.scrollTop = body.scrollHeight;
@@ -2380,6 +2392,27 @@ document.addEventListener("input", function (e) {
   if (e.target && e.target.id === "dmText") dmSendTyping();
 });
 
+
+/* keep inbox + thread faces current — a player may upload a new skin */
+function refreshDmFaces() {
+  if (!document.getElementById("messages")) return;
+  if (dmActive && document.getElementById("dmThread") && !document.getElementById("dmThread").hidden) {
+    var faceEl = document.getElementById("dmFace");
+    var row = null;
+    for (var i = 0; i < dmRows.length; i++) {
+      if (String(dmRows[i].with).toLowerCase() === String(dmActive).toLowerCase()) { row = dmRows[i]; break; }
+    }
+    if (faceEl && row) faceEl.innerHTML = dmFaceHtml(row);
+  }
+  dmRenderList();
+  loadOnlineFriends();
+}
+
+function startFaceRefresh() {
+  clearInterval(window.__faceTimer);
+  window.__faceTimer = setInterval(refreshDmFaces, 60000);
+}
+
 async function loadDashboard() {
   const token = getToken();
   if (!token) { showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }
@@ -2400,6 +2433,7 @@ async function loadDashboard() {
     clearInterval(window.__unreadTimer);
     window.__unreadTimer = setInterval(function () { pollUnread(true); }, 25000);
     startChatStream();
+    startFaceRefresh();
     loadPublicStats();
     loadTrending();
   } catch (e) { console.error(e); }

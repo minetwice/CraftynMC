@@ -66,6 +66,27 @@ router.get("/api/chat/stream", async (req, res, next) => {
 });
 
 /* ---------------- helpers ---------------- */
+
+/* head info for a batch of usernames, so the inbox can show real faces */
+async function headMap(names) {
+    const list = Array.from(new Set((names || []).map((n) => String(n || "").toLowerCase()).filter(Boolean)));
+    if (!list.length) return {};
+    const users = await User.find({ username: { $in: list.map((n) => new RegExp("^" + n + "$", "i")) } })
+        .select("username displayName uuid skinPngBase64")
+        .lean();
+    const out = {};
+    users.forEach((u) => {
+        out[String(u.username).toLowerCase()] = {
+            username: u.username,
+            displayName: u.displayName || u.username,
+            uuid: u.uuid,
+            hasSkin: !!u.skinPngBase64,
+            headUrl: u.skinPngBase64 ? "/skins/" + u.uuid + "_head.png" : null,
+        };
+    });
+    return out;
+}
+
 function shape(m, me) {
     const mine = String(m.from).toLowerCase() === String(me).toLowerCase();
     return {
@@ -129,6 +150,19 @@ router.get("/api/chat", requireAuth, async (req, res) => {
 
         const conversations = Object.keys(seen).map((k) => seen[k])
             .sort((a, b) => new Date(b.at) - new Date(a.at));
+
+        /* real heads for the people in the list */
+        const heads = await headMap(conversations.filter((c) => c.kind !== "group").map((c) => c.with));
+        conversations.forEach((c) => {
+            if (c.kind === "group") return;
+            const h = heads[String(c.with).toLowerCase()];
+            if (h) {
+                c.uuid = h.uuid;
+                c.hasSkin = h.hasSkin;
+                c.headUrl = h.headUrl;
+                c.displayName = h.displayName;
+            }
+        });
 
         /* groups with no messages yet still belong in the list */
         groups.forEach((g) => {
@@ -322,8 +356,10 @@ router.get("/api/chat/:username", requireAuth, async (req, res) => {
         Message.updateMany({ conversation: key, to: me, readAt: null }, { readAt: new Date() }).catch(() => {});
 
         const last = rows.length ? rows[rows.length - 1] : null;
+        const heads = await headMap([them]);
         res.json({
             with: them,
+            them: heads[String(them).toLowerCase()] || { username: them, hasSkin: false, headUrl: null },
             keepDays: KEEP_DAYS,
             expiresAt: last ? last.expireAt : null,
             messages: rows.map((m) => shape(m, me)),
