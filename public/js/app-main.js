@@ -1326,7 +1326,7 @@ function pdmEmote(kind) {
     }
   } catch (e) { /* older skinview3d builds just keep rotating */ }
 
-  document.querySelectorAll(".pdm-emote").forEach(function (b) {
+  document.querySelectorAll(".pdm-emote[data-emote]").forEach(function (b) {
     b.classList.toggle("on", b.getAttribute("data-emote") === kind);
   });
 }
@@ -1383,8 +1383,16 @@ async function openPlayerDashboard(username) {
     document.getElementById("pdmLinks").innerHTML = chips;
 
     var cape = document.getElementById("pdmCape");
-    if (p.hasCape && cape) { cape.hidden = false; cape.querySelector("img").src = "/skins/" + p.uuid + "_cape.png"; }
+    window.__pdmCapeUrl = (p.hasCape && p.uuid) ? "/skins/" + p.uuid + "_cape.png?t=" + Date.now() : null;
+    if (p.hasCape && cape) { cape.hidden = false; cape.querySelector("img").src = window.__pdmCapeUrl; }
     else if (cape) cape.hidden = true;
+
+    var capeBtn = document.getElementById("pdmCapeToggle");
+    if (capeBtn) {
+      capeBtn.style.display = p.hasCape ? "" : "none";
+      capeBtn.classList.toggle("on", !!p.hasCape);
+      capeBtn.title = p.hasCape ? "Hide cape" : "No cape";
+    }
 
     /* 3D character with an emote on open */
     if (window.skinview3d) {
@@ -1397,7 +1405,24 @@ async function openPlayerDashboard(username) {
         };
         /* with no skin uploaded, skinview3d falls back to its own Steve */
         if (p.hasSkin && p.uuid) viewerOpts.skin = "/skins/" + p.uuid + ".png?t=" + Date.now();
+        /* the cape rides on the same model */
+        if (p.hasCape && p.uuid) viewerOpts.cape = "/skins/" + p.uuid + "_cape.png?t=" + Date.now();
         pdmViewer = new skinview3d.SkinViewer(viewerOpts);
+
+        /* older builds ignore the option, so load it explicitly too.
+           loadCape returns a promise — a bad cape size must not become an
+           unhandled rejection, we just drop the cape. */
+        if (p.hasCape && p.uuid && pdmViewer.loadCape) {
+          try {
+            var cp = pdmViewer.loadCape("/skins/" + p.uuid + "_cape.png?t=" + Date.now());
+            if (cp && typeof cp.catch === "function") {
+              cp.catch(function () {
+                var b = document.getElementById("pdmCapeToggle");
+                if (b) { b.classList.remove("on"); b.title = "Cape could not be loaded"; }
+              });
+            }
+          } catch (e) {}
+        }
         pdmEmote("wave");
         setTimeout(function () { if (pdmViewer) { pdmViewer.animation = null; pdmViewer.autoRotate = true; pdmViewer.autoRotateSpeed = 0.7; } }, 2600);
       } catch (e) { /* still shows the card */ }
@@ -1511,6 +1536,27 @@ document.addEventListener("click", function (e) {
 
   var emote = e.target.closest && e.target.closest(".pdm-emote");
   if (emote) { pdmEmote(emote.getAttribute("data-emote")); return; }
+
+  var capeBtn = e.target.closest && e.target.closest("#pdmCapeToggle");
+  if (capeBtn) {
+    if (!pdmViewer) return;
+    var showing = capeBtn.classList.contains("on");
+    try {
+      /* loadCape(null) removes the cape on every skinview3d build, and passing
+         the url again puts it back — safer than poking at internals */
+      if (showing) {
+        var off = pdmViewer.loadCape(null);
+        if (off && typeof off.catch === "function") off.catch(function () {});
+        if (pdmViewer.cape) pdmViewer.cape.visible = false;
+      } else if (window.__pdmCapeUrl && pdmViewer.loadCape) {
+        var pr = pdmViewer.loadCape(window.__pdmCapeUrl);
+        if (pr && typeof pr.catch === "function") pr.catch(function () {});
+      }
+    } catch (err) { /* keep the model usable */ }
+    capeBtn.classList.toggle("on", !showing);
+    capeBtn.title = showing ? "Show cape" : "Hide cape";
+    return;
+  }
 
   var follow = e.target.closest && e.target.closest("#pdmFollow");
   if (follow) {
