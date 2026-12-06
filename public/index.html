@@ -126,7 +126,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-07l" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-07m" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -1798,11 +1798,42 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07l</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07m</div>
   </main>
 </div>
 
 <!-- ================= MODALS ================= -->
+
+<!-- hidden admin gate: nothing in the UI links here.
+     Open it with a triple click on the build stamp, Ctrl+Shift+A, or ?gate=1 -->
+<div class="modal-overlay" id="gateModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <h3><i class="fas fa-shield-halved"></i> Security code</h3>
+      <button class="modal-close" onclick="closeGate()">&times;</button>
+    </div>
+    <p style="color:var(--ink-2);margin:0 0 14px;font-size:13px">Enter the security code to unlock the admin door.</p>
+    <input id="gateCode" placeholder="Security code" autocomplete="off" />
+    <button id="gateSubmit" class="full-width"><i class="fas fa-unlock"></i> Unlock</button>
+    <div class="msg" id="gateMsg"></div>
+  </div>
+</div>
+
+<!-- admin credentials, only reachable after the gate -->
+<div class="modal-overlay" id="adminLoginModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="fas fa-user-shield"></i> Admin access</h3>
+      <button class="modal-close" onclick="closeAdminLoginModal()">&times;</button>
+    </div>
+    <p style="color:var(--ink-2);margin:0 0 16px;font-size:13px">Administrative credentials required.</p>
+    <input id="adminUsername" placeholder="Admin username" autocomplete="off" />
+    <input id="adminPassword" type="password" placeholder="Admin password" />
+    <button id="confirmAdminLoginBtn" class="full-width"><i class="fas fa-lock"></i> Authorize session</button>
+    <div class="msg" id="adminLoginMsg"></div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="userActionModal">
   <div class="modal" style="max-width:560px">
     <div class="modal-header">
@@ -1845,7 +1876,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-07l"></script>
-<script src="/js/scroll-fx.js?v=2026-12-07l"></script>
+<script src="/js/app-main.js?v=2026-12-07m"></script>
+<script src="/js/scroll-fx.js?v=2026-12-07m"></script>
 </body>
 </html>

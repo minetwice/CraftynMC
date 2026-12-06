@@ -4810,3 +4810,8 @@ html { overflow-x: hidden; }
 .fb-subject em { font-style: normal; font-size: 9.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--violet-deep); background: var(--tint-violet); padding: 2px 7px; border-radius: 999px; }
 .fb-main p { margin: 4px 0 0; font-size: 12.3px; color: var(--ink-2); line-height: 1.5; }
 .fb-main time { display: block; margin-top: 4px; font-size: 10px; color: var(--ink-3); font-weight: 700; }
+
+/* hidden security gate */
+#gateModal .modal { max-width: 420px; }
+#gateModal input { margin-bottom: 12px; letter-spacing: .18em; font-weight: 800; text-align: center; }
+#gateModal .modal-header h3 i { color: var(--violet); }

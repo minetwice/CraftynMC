@@ -3110,6 +3110,94 @@ async function markFeedbackRead() {
   } catch (e) {}
 }
 
+
+/* ============================================================
+   SECURITY GATE — hidden door to the admin credentials
+   Triggers: triple-click the build stamp, Ctrl+Shift+A, or ?gate=1
+   ============================================================ */
+function openGate() {
+  var m = document.getElementById("gateModal");
+  if (!m) return;
+  m.classList.add("active");
+  setTimeout(function () {
+    var input = document.getElementById("gateCode");
+    if (input) { input.value = ""; input.focus(); }
+    var msg = document.getElementById("gateMsg");
+    if (msg) { msg.className = "msg"; msg.textContent = ""; }
+  }, 60);
+}
+window.openGate = openGate;
+
+function closeGate() {
+  var m = document.getElementById("gateModal");
+  if (m) m.classList.remove("active");
+}
+window.closeGate = closeGate;
+
+async function submitGate() {
+  var input = document.getElementById("gateCode");
+  var msg = document.getElementById("gateMsg");
+  var btn = document.getElementById("gateSubmit");
+  var code = input ? input.value.trim() : "";
+  if (!code) { if (msg) { msg.className = "msg error"; msg.textContent = "Enter the security code."; } return; }
+
+  if (btn) btn.disabled = true;
+  try {
+    var r = await fetch(API + "/api/gate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code }),
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Wrong security code.");
+
+    if (msg) { msg.className = "msg success"; msg.textContent = "Unlocked. Enter your admin credentials."; }
+    setTimeout(function () {
+      closeGate();
+      var m = document.getElementById("adminLoginModal");
+      if (m) m.classList.add("active");
+      var u = document.getElementById("adminUsername");
+      if (u) u.focus();
+    }, 500);
+  } catch (e) {
+    if (msg) { msg.className = "msg error"; msg.textContent = e.message || "Wrong security code."; }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+(function wireGate() {
+  /* keyboard: Ctrl+Shift+A */
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey && e.shiftKey && String(e.key).toLowerCase() === "a") {
+      e.preventDefault();
+      openGate();
+    }
+    if (e.key === "Enter" && document.activeElement && document.activeElement.id === "gateCode") {
+      submitGate();
+    }
+  });
+
+  /* triple click on the footer build stamp */
+  var stamp = document.querySelector(".build-stamp");
+  if (stamp) {
+    var clicks = 0, timer = null;
+    stamp.addEventListener("click", function () {
+      clicks++;
+      clearTimeout(timer);
+      timer = setTimeout(function () { clicks = 0; }, 700);
+      if (clicks >= 3) { clicks = 0; openGate(); }
+    });
+  }
+
+  /* ?gate=1 in the URL */
+  try { if (/[?&]gate=1/.test(location.search)) setTimeout(openGate, 600); } catch (e) {}
+
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("#gateSubmit")) { submitGate(); return; }
+  });
+})();
+
 async function loadDashboard() {
   const token = getToken();
   if (!token) { showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }
