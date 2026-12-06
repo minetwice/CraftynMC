@@ -3042,3 +3042,111 @@ body.sidebar-collapsed .side-cta { justify-content: center; padding: 10px; }
   .ad-card { padding: 20px 18px; }
   .ad-reward b { font-size: 22px; }
 }
+
+/* ============================================================
+   BRAND — square logo tile + wordmark
+   ============================================================ */
+.logo { gap: 11px; }
+.brand-tile {
+  display: block;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 24px -14px rgba(109, 40, 217, .95), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.brand-tile svg { display: block; width: 100%; height: 100%; }
+.brand-word {
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.brand-word .brand-accent { color: var(--violet); }
+body.sidebar-collapsed .brand-word { display: none; }
+body.sidebar-collapsed .brand-tile { width: 40px; height: 40px; flex-basis: 40px; }
+
+/* page-top brand mark on about / legal / recover */
+.brand-mark {
+  width: 38px; height: 38px;
+  border-radius: 11px;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+}
+.brand-mark svg, .brand-mark img { display: block; width: 100%; height: 100%; }
+
+/* ============================================================
+   FEARLAUNCHER download copy — features, specs, FAQ
+   ============================================================ */
+.dl-features { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 10px; }
+.dl-features li {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-1);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.dl-features li i {
+  display: grid;
+  place-items: center;
+  width: 30px; height: 30px;
+  flex: 0 0 30px;
+  border-radius: 10px;
+  font-size: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--pa, #6d28d9), var(--pa2, #0e7490));
+}
+.dl-features li b { color: var(--ink); }
+
+.dl-specs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.dl-spec {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--violet-deep);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+}
+.dl-spec i { font-size: 11px; color: var(--violet); }
+
+.dl-side { display: grid; gap: 14px; }
+.dl-faq {
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-1);
+}
+.dl-faq > b {
+  display: block;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.dl-faq p { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-2); }
+.dl-faq p:last-child { margin-bottom: 0; }
+.dl-faq p span { display: block; font-weight: 800; color: var(--ink); font-size: 12.5px; }
+
+@media (max-width: 600px) {
+  .brand-tile { width: 38px; height: 38px; flex-basis: 38px; }
+  .brand-word { font-size: 18px; }
+}
+
+/* the sidebar is a column flex box — stop its children shrinking below content */
+.side-cta { flex: 0 0 auto; min-height: 60px; }
+.sidebar .nav-section { flex: 0 0 auto; }
+.sidebar .sidebar-footer { flex: 0 0 auto; }
+.sidebar .sidebar-header { flex: 0 0 auto; }

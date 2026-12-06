@@ -3,9 +3,72 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CraftynMC — wear it in 3D</title>
-<meta name="description" content="CraftynMC: 3D skins, capes, cosmetics, mods, shaders and daily coin rewards for the FearLauncher client." />
-<link rel="icon" href="/favicon.ico" />
+<title>CraftynMC — 3D Minecraft skins, capes, mods &amp; FearLauncher (craftyn mc)</title>
+<meta name="description" content="CraftynMC (craftyn mc) is a free Minecraft: Java Edition platform — 3D skin and cape studio, cosmetics, mods, plugins, resource packs, shaders, weekly coin leaderboards and the FearLauncher Android client." />
+<meta name="keywords" content="CraftynMC, craftyn mc, craftynmc, crafty mc, craftyn, Minecraft Java on Android, FearLauncher, Minecraft skins 3D, Minecraft capes, Minecraft mods, resource packs, shaders, Minecraft launcher, skin editor, cape editor, Minecraft cosmetics" />
+<meta name="author" content="CraftynMC" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="#6d28d9" />
+<link rel="canonical" href="https://craftynmc.onrender.com/" />
+
+<!-- social -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="CraftynMC" />
+<meta property="og:title" content="CraftynMC — 3D skins, capes and the FearLauncher client" />
+<meta property="og:description" content="Free Minecraft: Java Edition platform: 3D skin &amp; cape studio, cosmetics, mods, shaders, weekly coin leaderboards and FearLauncher for Android." />
+<meta property="og:url" content="https://craftynmc.onrender.com/" />
+<meta property="og:image" content="https://craftynmc.onrender.com/img/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:locale" content="en_IN" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="CraftynMC — 3D skins, capes and the FearLauncher client" />
+<meta name="twitter:description" content="Free Minecraft: Java Edition platform with a 3D skin studio, capes, mods, shaders and the FearLauncher Android client." />
+<meta name="twitter:image" content="https://craftynmc.onrender.com/img/og-image.png" />
+
+<!-- icons -->
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="64x64" href="/img/icon-64.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+
+<!-- structured data: makes "craftyn mc" resolve to this site -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://craftynmc.onrender.com/#website",
+      "url": "https://craftynmc.onrender.com/",
+      "name": "CraftynMC",
+      "alternateName": ["craftyn mc", "craftynmc", "crafty mc", "Craftyn MC"],
+      "description": "Free Minecraft: Java Edition platform — 3D skins, capes, cosmetics, mods, shaders and the FearLauncher Android client.",
+      "inLanguage": "en-IN",
+      "publisher": { "@id": "https://craftynmc.onrender.com/#org" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://craftynmc.onrender.com/#org",
+      "name": "CraftynMC",
+      "alternateName": ["craftyn mc", "craftynmc"],
+      "url": "https://craftynmc.onrender.com/",
+      "logo": "https://craftynmc.onrender.com/img/craftyn-mark-512.png",
+      "sameAs": ["https://github.com/minetwice/CraftynMC"]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "FearLauncher",
+      "operatingSystem": "Android 8.0+",
+      "applicationCategory": "GameApplication",
+      "description": "Android client that runs Minecraft: Java Edition with 3D skin and cape sync for the CraftynMC network.",
+      "url": "https://craftynmc.onrender.com/fearlauncher",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+      "publisher": { "@id": "https://craftynmc.onrender.com/#org" }
+    }
+  ]
+}
+</script>
 <script>
 /* ---------------------------------------------------------------
    Bloom guard: an older server build injects the legacy UI bundle
@@ -61,7 +124,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-06r" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-06s" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -76,7 +139,22 @@
 
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <div class="logo"><i class="fas fa-cube"></i><span>CraftynMC</span></div>
+      <div class="logo">
+        <span class="brand-tile">
+          <svg viewBox="0 0 64 64" role="img" aria-label="CraftynMC logo">
+            <defs><linearGradient id="cmg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#8b5cf6"/><stop offset=".52" stop-color="#6d28d9"/><stop offset="1" stop-color="#0e7490"/>
+            </linearGradient></defs>
+            <rect width="64" height="64" rx="14" fill="url(#cmg)"/>
+            <g fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M32 13.5 48.5 23v18L32 50.5 15.5 41V23z"/>
+              <path d="M32 31.5 48.5 23M32 31.5v19M32 31.5 15.5 23"/>
+            </g>
+            <circle cx="32" cy="31.5" r="3.4" fill="#fff"/>
+          </svg>
+        </span>
+        <span class="brand-word">Craftyn<span class="brand-accent">MC</span></span>
+      </div>
       <button class="sidebar-close" onclick="closeMobileSidebar()" aria-label="Close menu"><i class="fas fa-xmark"></i></button>
     </div>
 
@@ -431,16 +509,41 @@
         </div>
         <div class="dl-grid">
           <div class="dl-main">
-            <h2>Play Minecraft: Java Edition on your phone</h2>
-            <p>FearLauncher is the Android client for CraftynMC. Install it once, log in with your CraftynMC account, and your skin, cape and mods come with you.</p>
+            <h2>FearLauncher — Minecraft: Java Edition, on your phone</h2>
+            <p>FearLauncher is CraftynMC's own Android client. One install, one login, and the whole network comes with you: your 3D skin, your cape, your cosmetics and the mods you picked on the site.</p>
+
+            <ul class="dl-features">
+              <li><i class="fas fa-shirt"></i><span><b>Your look, synced.</b> The skin and cape you set on CraftynMC appear in-game — no re-uploading on every device.</span></li>
+              <li><i class="fas fa-gauge-high"></i><span><b>Tuned for phones.</b> Adjustable render distance and resolution, uncapped FPS profile, and shader support that holds 60 fps on mid-range hardware.</span></li>
+              <li><i class="fas fa-cube"></i><span><b>Mods in one tap.</b> Install Fabric or Forge builds straight from the store page — the launcher keeps them updated.</span></li>
+              <li><i class="fas fa-shield-halved"></i><span><b>Clean install.</b> No ads inside the launcher, no bundled toolbars, signed build, and your password never leaves CraftynMC.</span></li>
+            </ul>
+
+            <div class="dl-specs">
+              <span class="dl-spec"><i class="fas fa-mobile-screen"></i> Android 8.0+</span>
+              <span class="dl-spec"><i class="fas fa-microchip"></i> 3 GB RAM recommended</span>
+              <span class="dl-spec"><i class="fas fa-tag"></i> Free forever</span>
+              <span class="dl-spec"><i class="fas fa-language"></i> English &amp; Hindi</span>
+            </div>
+
             <button class="dl-btn shine" onclick="downloadLauncher()"><i class="fas fa-download"></i> Download FearLauncher</button>
-            <span class="dl-note">Free · no ads inside the launcher · works on Android 8+</span>
+            <span class="dl-note">Latest build is listed under “All releases” below · APK, virus-free</span>
           </div>
-          <ol class="dl-steps">
-            <li><b>Download</b><span>Tap the button — the APK starts downloading.</span></li>
-            <li><b>Allow install</b><span>Android asks once for "install unknown apps".</span></li>
-            <li><b>Log in</b><span>Use your CraftynMC username and password.</span></li>
-          </ol>
+
+          <div class="dl-side">
+            <ol class="dl-steps">
+              <li><b>Download the APK</b><span>Tap the button above — the latest signed build starts downloading.</span></li>
+              <li><b>Allow the install</b><span>Android asks once: “Install unknown apps” → allow for your browser or file manager.</span></li>
+              <li><b>Log in</b><span>Use the same CraftynMC username and password as the website.</span></li>
+              <li><b>Pick your look</b><span>Skin, cape and mods load automatically. Press play.</span></li>
+            </ol>
+            <div class="dl-faq">
+              <b>Common questions</b>
+              <p><span>Is it safe?</span> Signed build, no ads inside the launcher, no data resold.</p>
+              <p><span>Does it need a PC?</span> No — the launcher runs Minecraft: Java Edition on the phone itself.</p>
+              <p><span>Will my skin show?</span> Yes — skins and capes sync through your CraftynMC account.</p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1097,7 +1200,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06r</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06s</div>
   </main>
 </div>
 
@@ -1158,7 +1261,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-06r"></script>
-<script src="/js/scroll-fx.js?v=2026-12-06r"></script>
+<script src="/js/app-main.js?v=2026-12-06s"></script>
+<script src="/js/scroll-fx.js?v=2026-12-06s"></script>
 </body>
 </html>

@@ -179,9 +179,9 @@ const INDEX_HTML_PATH = path.join(__dirname, "..", "public", "index.html");
 let patchedIndexHtml = null;
 let patchedIndexMtime = 0;
 
-const SITE_TITLE = "CraftynMC - Customize Your Launcher Profile";
+const SITE_TITLE = "CraftynMC (craftyn mc) — 3D Minecraft skins, capes, mods & FearLauncher";
 const SITE_DESC =
-    "Customize your launcher profile, download Minecraft mods, plugins, resource packs and shaders, and manage your skins — all from one dashboard.";
+    "CraftynMC (craftyn mc) is a free Minecraft: Java Edition platform — 3D skin and cape studio, cosmetics, mods, plugins, resource packs, shaders, weekly coin leaderboards and the FearLauncher Android client.";
 
 // Favicon + social/link-preview tags (Open Graph / Twitter). Absolute URLs
 // are derived from the incoming request so previews work on any domain.
