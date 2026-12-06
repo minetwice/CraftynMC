@@ -4815,3 +4815,19 @@ html { overflow-x: hidden; }
 #gateModal .modal { max-width: 420px; }
 #gateModal input { margin-bottom: 12px; letter-spacing: .18em; font-weight: 800; text-align: center; }
 #gateModal .modal-header h3 i { color: var(--violet); }
+
+/* small, discreet admin lock on the login card */
+.gate-hint {
+  margin-top: 10px;
+  padding: 7px 12px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--ink-3);
+  background: transparent;
+  border: 1px dashed var(--line-strong);
+  box-shadow: none;
+  border-radius: 999px;
+}
+.gate-hint:hover { color: var(--violet-deep); border-color: var(--violet); background: var(--tint-violet); }
+.gate-hint i { font-size: 9px; }

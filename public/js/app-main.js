@@ -3120,8 +3120,12 @@ function openGate() {
   if (!m) return;
   m.classList.add("active");
   setTimeout(function () {
+    ["gateCode", "gateUser", "gatePass"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = "";
+    });
     var input = document.getElementById("gateCode");
-    if (input) { input.value = ""; input.focus(); }
+    if (input) input.focus();
     var msg = document.getElementById("gateMsg");
     if (msg) { msg.className = "msg"; msg.textContent = ""; }
   }, 60);
@@ -3135,32 +3139,58 @@ function closeGate() {
 window.closeGate = closeGate;
 
 async function submitGate() {
-  var input = document.getElementById("gateCode");
+  var codeEl = document.getElementById("gateCode");
+  var userEl = document.getElementById("gateUser");
+  var passEl = document.getElementById("gatePass");
   var msg = document.getElementById("gateMsg");
   var btn = document.getElementById("gateSubmit");
-  var code = input ? input.value.trim() : "";
+
+  var code = codeEl ? codeEl.value.trim() : "";
+  var user = userEl ? userEl.value.trim() : "";
+  var pass = passEl ? passEl.value.trim() : "";
+
   if (!code) { if (msg) { msg.className = "msg error"; msg.textContent = "Enter the security code."; } return; }
+  if (!user || !pass) { if (msg) { msg.className = "msg error"; msg.textContent = "Enter the admin username and password."; } return; }
 
   if (btn) btn.disabled = true;
+  if (msg) { msg.className = "msg"; msg.textContent = "Checking..."; }
+
   try {
-    var r = await fetch(API + "/api/gate", {
+    /* 1) the security code */
+    var gr = await fetch(API + "/api/gate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ code: code }),
     });
-    var d = await r.json();
-    if (!r.ok) throw new Error(d.error || "Wrong security code.");
+    var gd = await gr.json();
+    if (!gr.ok) throw new Error(gd.error || "Wrong security code.");
 
-    if (msg) { msg.className = "msg success"; msg.textContent = "Unlocked. Enter your admin credentials."; }
-    setTimeout(function () {
+    /* 2) the admin login itself */
+    if (msg) { msg.className = "msg"; msg.textContent = "Code accepted. Signing in..."; }
+    var lr = await fetch(API + "/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: user, password: pass }),
+    });
+    var ld = await lr.json();
+    if (!lr.ok) throw new Error(ld.error || "Admin login failed.");
+
+    localStorage.setItem("token", ld.token);
+    if (ld.user) { localStorage.setItem("userInfo", JSON.stringify(ld.user)); currentUser = ld.user; }
+
+    if (msg) { msg.className = "msg success"; msg.textContent = "Admin mode on. Opening the panel..."; }
+    roleToast("Admin mode on");
+
+    setTimeout(async function () {
       closeGate();
-      var m = document.getElementById("adminLoginModal");
-      if (m) m.classList.add("active");
-      var u = document.getElementById("adminUsername");
-      if (u) u.focus();
-    }, 500);
+      var adminModal = document.getElementById("adminLoginModal");
+      if (adminModal) adminModal.classList.remove("active");
+      /* wait for the dashboard to apply the role, then land on the admin panel */
+      try { await loadDashboard(); } catch (e) {}
+      showSection("admin-dashboard");
+    }, 700);
   } catch (e) {
-    if (msg) { msg.className = "msg error"; msg.textContent = e.message || "Wrong security code."; }
+    if (msg) { msg.className = "msg error"; msg.textContent = e.message || "Could not unlock."; }
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -3173,7 +3203,8 @@ async function submitGate() {
       e.preventDefault();
       openGate();
     }
-    if (e.key === "Enter" && document.activeElement && document.activeElement.id === "gateCode") {
+    if (e.key === "Enter" && document.activeElement &&
+        ["gateCode", "gateUser", "gatePass"].indexOf(document.activeElement.id) !== -1) {
       submitGate();
     }
   });
@@ -3195,6 +3226,7 @@ async function submitGate() {
 
   document.addEventListener("click", function (e) {
     if (e.target.closest && e.target.closest("#gateSubmit")) { submitGate(); return; }
+    if (e.target.closest && e.target.closest("#gateHint")) { openGate(); return; }
   });
 })();
 
