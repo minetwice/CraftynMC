@@ -2557,3 +2557,9 @@ html { background: var(--canvas); }
 
 /* dashboard hero follows the panel accent too */
 .section .hero { background: linear-gradient(135deg, var(--pa) 0%, var(--pa2) 62%, #0e7490 100%); }
+
+/* safety net: anything legacy that still slips through stays hidden */
+#flCleanUi, #birchUiCss, #birchFog, #fhStyles, #stStyles, #flStudioCss, #flAdsDebug,
+#flfStage, #flfTrack, #fhQ, #mrOverlay,
+.hilltop-banner, .hilltop-video, [class^="flf-"], [class*=" flf-"],
+[class^="birch-"], [class*=" birch-"] { display: none !important; }

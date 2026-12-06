@@ -177,6 +177,7 @@ const FRONTEND_SCRIPTS =
     '<script src="/js/click-popunder.js?v=2026-12-06a" defer></script>');
 const INDEX_HTML_PATH = path.join(__dirname, "..", "public", "index.html");
 let patchedIndexHtml = null;
+let patchedIndexMtime = 0;
 
 const SITE_TITLE = "CraftynMC - Customize Your Launcher Profile";
 const SITE_DESC =
@@ -358,8 +359,11 @@ function replaceTitle(html, title) {
 const BLOOM_MARKER = "/css/site.css";
 
 function getPatchedIndexHtml() {
-    if (patchedIndexHtml !== null) return patchedIndexHtml;
     try {
+        // re-read whenever the file changes on disk, not only at boot
+        const stat = fs.statSync(INDEX_HTML_PATH);
+        if (patchedIndexHtml !== null && stat.mtimeMs === patchedIndexMtime) return patchedIndexHtml;
+        patchedIndexMtime = stat.mtimeMs;
         const html = fs.readFileSync(INDEX_HTML_PATH, "utf8");
         const isBloom = html.includes(BLOOM_MARKER);
 

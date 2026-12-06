@@ -6,8 +6,62 @@
 <title>CraftynMC — wear it in 3D</title>
 <meta name="description" content="CraftynMC: 3D skins, capes, cosmetics, mods, shaders and daily coin rewards for the FearLauncher client." />
 <link rel="icon" href="/favicon.ico" />
+<script>
+/* ---------------------------------------------------------------
+   Bloom guard: an older server build injects the legacy UI bundle
+   (clean-ui, birch-ui, home, store, skin-studio, features-tour ...).
+   Those scripts add their own <style> blocks and overlay divs, which
+   repaint this page with the old design. Remove them on sight.
+   --------------------------------------------------------------- */
+(function () {
+  "use strict";
+  document.documentElement.setAttribute("data-design", "bloom");
+
+  var LEGACY_SRC = /\/js\/(clean-ui|birch-ui|home|store|features-tour|hilltop-banner|hilltop-video-slider|site-footer|site-ads|site-banners|skin-studio|asset-hub|asset-extras|deep-links|live-stats|presence|admin-presence|admin-analytics|admin-daily|earn-coins|coin-shop|referral|leaderboard|weekly-board|daily-streak|skin-head|player-lookup|cosmetics-park|project-page|profile-projects|follow|notifications|edit-assets|upload-guard|admin-login-guard|rich-desc-editor|drive-link|monetag|monetag-multi|click-popunder|click-guard|pixel-loader|hilltopads)\.js/i;
+  var LEGACY_LINK = /\/css\/(app|dashboard-3d)\.css/i;
+  var LEGACY_IDS = ["flCleanUi", "birchUiCss", "birchFog", "fhStyles", "stStyles",
+                    "flStudioCss", "flAdsDebug", "flfStage", "flfTrack", "fhQ", "mrOverlay"];
+
+  function isLegacy(node) {
+    if (!node || node.nodeType !== 1) return false;
+    var tag = node.tagName;
+    if (tag === "SCRIPT") return !!(node.src && LEGACY_SRC.test(node.src));
+    if (tag === "LINK") return !!(node.href && LEGACY_LINK.test(node.href));
+    if (node.id && LEGACY_IDS.indexOf(node.id) !== -1) return true;
+    var cls = (node.className || "").toString();
+    return /(^|\s)(flf-|hilltop-|birch-|fh-|st-)/.test(cls);
+  }
+
+  function scrub(root) {
+    if (!root || root.nodeType !== 1) return;
+    if (isLegacy(root)) { root.remove(); return; }
+    if (!root.querySelectorAll) return;
+    var hits = root.querySelectorAll("script[src],link[href],style[id],[id]");
+    for (var i = 0; i < hits.length; i++) {
+      if (isLegacy(hits[i])) hits[i].remove();
+    }
+  }
+
+  scrub(document.documentElement);
+  if ("MutationObserver" in window) {
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes;
+        for (var j = 0; j < added.length; j++) scrub(added[j]);
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  /* belt and braces: sweep a few times while late scripts land */
+  var sweeps = 0;
+  var timer = setInterval(function () {
+    scrub(document.documentElement);
+    if (++sweeps > 12) clearInterval(timer);
+  }, 400);
+})();
+</script>
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-06j" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-06k" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -957,7 +1011,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06j</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06k</div>
   </main>
 </div>
 
@@ -1018,7 +1072,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-06j"></script>
-<script src="/js/scroll-fx.js?v=2026-12-06j"></script>
+<script src="/js/app-main.js?v=2026-12-06k"></script>
+<script src="/js/scroll-fx.js?v=2026-12-06k"></script>
 </body>
 </html>
