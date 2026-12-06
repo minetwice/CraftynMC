@@ -475,6 +475,22 @@
       dust.innerHTML = bits.join("");
     }
 
+    /* ---------- butterflies ---------- */
+    var flutter = sec.querySelector("#bookFlutter");
+    if (flutter) {
+      var flies = [];
+      for (var f = 0; f < 5; f++) {
+        var left = 8 + Math.random() * 78;
+        var top = 12 + Math.random() * 62;
+        var dur = 9 + Math.random() * 7;
+        var delay = -Math.random() * 9;
+        flies.push('<span class="butterfly" style="left:' + left.toFixed(1) + '%;top:' + top.toFixed(1) +
+          '%;animation-duration:' + dur.toFixed(1) + 's;animation-delay:' + delay.toFixed(1) +
+          's"><i></i><i></i></span>');
+      }
+      flutter.innerHTML = flies.join("");
+    }
+
     /* the book stays razor sharp: no motion blur over this section */
     document.documentElement.classList.add("book-in-view");
 
@@ -485,6 +501,7 @@
     var dotEls = dots ? Array.prototype.slice.call(dots.children) : [];
 
     var top = 0, height = 0;
+    var fire = 0, lastBookTime = 0, lastBookY = 0;
 
     function measure() {
       var r = sec.getBoundingClientRect();
@@ -503,6 +520,30 @@
       /* progress for the CSS side (particles drift, glow breathes) */
       sec.style.setProperty("--bookP", p.toFixed(3));
 
+      /* the dragon breathes fire while the section is moving */
+      var now = Date.now();
+      var dt = now - (lastBookTime || now);
+      var dy = Math.abs((window.scrollY || 0) - (lastBookY || 0));
+      lastBookTime = now;
+      lastBookY = window.scrollY || 0;
+
+      var speed = dt > 0 ? dy / dt : 0;            /* px per ms */
+      var target = Math.min(1, speed * 1.4 + (p > 0.12 ? 0.12 : 0));
+      fire = fire + (target - fire) * 0.25;
+      if (fire < 0.02) fire = 0;
+      sec.style.setProperty("--fire", fire.toFixed(3));
+      /* set it on the dragon too: custom properties do not always reach a
+         transformed 3D child in every engine */
+      var dragonEl = sec.querySelector("#bookDragon");
+      if (dragonEl) dragonEl.style.setProperty("--fire", fire.toFixed(3));
+
+      /* the fire layer is HTML, so its style is reliable everywhere */
+      var fireEl = sec.querySelector("#dragonFire");
+      if (fireEl) {
+        fireEl.style.opacity = (0.05 + fire * 0.95).toFixed(3);
+        fireEl.style.transform = "scaleX(" + (0.55 + fire * 0.95).toFixed(3) + ") scaleY(" + (0.85 + fire * 0.3).toFixed(3) + ")";
+      }
+
       /* the cover swings open over the first fifth of the section */
       var open = Math.min(1, p / 0.18);
       var eased = 1 - Math.pow(1 - open, 3);
@@ -516,7 +557,15 @@
       pages.forEach(function (pg, i) {
         var at = start + (span / n) * i;
         var flipped = p >= at;
-        if (flipped !== pg.classList.contains("flipped")) pg.classList.toggle("flipped", flipped);
+        if (flipped !== pg.classList.contains("flipped")) {
+          pg.classList.toggle("flipped", flipped);
+          /* paper physics: the sheet lifts, curls and settles */
+          pg.classList.add("turning");
+          (function (el) {
+            clearTimeout(el.__t);
+            el.__t = setTimeout(function () { el.classList.remove("turning"); }, 760);
+          })(pg);
+        }
         if (p >= at) active = Math.min(n - 1, i + (p >= at + (span / n) ? 1 : 0));
       });
 

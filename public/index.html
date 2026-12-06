@@ -127,7 +127,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-07x" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-07y" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -286,6 +286,90 @@
             <div class="book" id="book">
               <div class="book-glow"></div>
               <div class="book-particles" id="bookParticles"></div>
+
+              <!-- vines that grow along the cover -->
+              <svg class="book-vines" viewBox="0 0 400 300" aria-hidden="true">
+                <path class="vine" d="M6 250 C 60 230, 70 180, 120 168 C 168 156, 190 120, 232 108" />
+                <path class="vine" d="M394 262 C 350 250, 330 214, 292 202 C 250 189, 236 158, 214 146" />
+                <path class="vine thin" d="M20 60 C 70 78, 96 66, 128 84 C 156 100, 176 92, 198 104" />
+                <g class="vine-leaf"><path d="M120 168 q 14 -20 30 -10 q -10 20 -30 10 z" /></g>
+                <g class="vine-leaf"><path d="M232 108 q 16 -18 30 -6 q -12 18 -30 6 z" /></g>
+                <g class="vine-leaf"><path d="M292 202 q -18 -14 -30 -2 q 14 16 30 2 z" /></g>
+                <g class="vine-leaf"><path d="M128 84 q 14 -18 28 -8 q -10 18 -28 8 z" /></g>
+              </svg>
+
+              <!-- butterflies -->
+              <div class="book-flutter" id="bookFlutter"></div>
+
+              <!-- the dragon, perched on the right edge -->
+              <div class="book-dragon" id="bookDragon" aria-hidden="true">
+                <svg viewBox="0 0 260 300">
+                  <defs>
+                    <linearGradient id="dragonBody" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#4c1d95"/>
+                      <stop offset=".5" stop-color="#6d28d9"/>
+                      <stop offset="1" stop-color="#1e1b4b"/>
+                    </linearGradient>
+                    <linearGradient id="dragonWing" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#a78bfa"/>
+                      <stop offset=".6" stop-color="#6d28d9"/>
+                      <stop offset="1" stop-color="#312e81"/>
+                    </linearGradient>
+                    <linearGradient id="flameGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0" stop-color="#f5d0fe"/>
+                      <stop offset=".35" stop-color="#c084fc"/>
+                      <stop offset=".7" stop-color="#a855f7"/>
+                      <stop offset="1" stop-color="#7c3aed"/>
+                    </linearGradient>
+                    <radialGradient id="eyeGlow">
+                      <stop offset="0" stop-color="#fff"/>
+                      <stop offset=".4" stop-color="#fde68a"/>
+                      <stop offset="1" stop-color="#f59e0b"/>
+                    </radialGradient>
+                  </defs>
+
+                  <!-- wing -->
+                  <path class="d-wing" fill="url(#dragonWing)" d="M120 96 C 168 44, 232 40, 250 66 C 236 78, 236 96, 246 108 C 224 108, 214 124, 220 140 C 196 128, 168 132, 150 150 Z"/>
+                  <path class="d-wing-line" d="M150 96 C 180 78, 210 74, 232 82" />
+                  <path class="d-wing-line" d="M158 116 C 186 104, 210 102, 228 110" />
+
+                  <!-- body -->
+                  <path class="d-body" fill="url(#dragonBody)" d="M96 262 C 78 214, 86 168, 108 140 C 126 116, 156 106, 172 118 C 188 130, 186 152, 172 166 C 158 180, 150 200, 154 226 C 158 250, 150 268, 140 280 Z"/>
+
+                  <!-- neck + head -->
+                  <path class="d-neck" fill="url(#dragonBody)" d="M120 152 C 104 132, 92 112, 74 100 C 60 90, 44 88, 32 96 C 20 104, 16 120, 24 132 C 32 144, 48 146, 62 142 C 80 152, 96 172, 106 190 Z"/>
+                  <path class="d-head" fill="url(#dragonBody)" d="M34 96 C 18 92, 4 100, 0 116 C -2 132, 10 146, 26 146 C 40 146, 52 136, 54 122 C 56 108, 48 100, 34 96 Z"/>
+                  <path class="d-jaw" fill="#2e1065" d="M2 122 C 14 126, 30 128, 44 124 C 46 136, 34 146, 20 146 C 8 146, 0 136, 2 122 Z"/>
+
+                  <!-- horns + spikes -->
+                  <path class="d-horn" d="M40 92 C 40 74, 50 60, 66 54 C 58 70, 58 82, 56 92 Z"/>
+                  <path class="d-horn" d="M60 96 C 66 80, 78 70, 92 68 C 82 80, 78 90, 78 100 Z"/>
+                  <path class="d-spike" d="M120 138 l 14 -22 l 6 24 z"/>
+                  <path class="d-spike" d="M140 130 l 16 -20 l 4 24 z"/>
+                  <path class="d-spike" d="M110 170 l 16 -20 l 2 26 z"/>
+
+                  <!-- eye -->
+                  <ellipse class="d-eye" cx="26" cy="112" rx="7" ry="5.5" fill="url(#eyeGlow)"/>
+                  <circle class="d-pupil" cx="26" cy="112" r="2.4" fill="#1e1b4b"/>
+
+                  <!-- teeth -->
+                  <path class="d-teeth" d="M10 128 l 4 8 l 4 -8 l 4 8 l 4 -8 l 4 8 l 4 -8" />
+
+
+                  <!-- tail -->
+                  <path class="d-tail" fill="url(#dragonBody)" d="M140 280 C 176 272, 206 282, 224 300 C 196 296, 168 296, 148 292 Z"/>
+                </svg>
+
+                <!-- purple fire from the mouth (HTML so it always renders) -->
+                <div class="dragon-fire" id="dragonFire" aria-hidden="true">
+                  <span class="fire-core"></span>
+                  <span class="fire-outer"></span>
+                  <span class="ember e1"></span>
+                  <span class="ember e2"></span>
+                  <span class="ember e3"></span>
+                  <span class="ember e4"></span>
+                </div>
+              </div>
               <div class="book-spine"></div>
               <div class="book-block"></div>
               <div class="book-edges" aria-hidden="true">
@@ -296,6 +380,7 @@
 
               <div class="book-pages" id="bookPages">
             <div class="book-page" data-page="0">
+              <span class="page-curl"></span>
               <span class="book-page-no">01</span>
               <div class="book-page-icon"><i class="fas fa-rocket"></i></div>
               <h3>FearLauncher</h3>
@@ -303,6 +388,7 @@
               <ul class="book-points"><li><i class="fas fa-check"></i>Android 8+ signed APK</li><li><i class="fas fa-check"></i>Auto-updating mods</li><li><i class="fas fa-check"></i>Built-in server list</li></ul>
             </div>
             <div class="book-page" data-page="1">
+              <span class="page-curl"></span>
               <span class="book-page-no">02</span>
               <div class="book-page-icon"><i class="fas fa-shirt"></i></div>
               <h3>3D skin &amp; cape studio</h3>
@@ -310,6 +396,7 @@
               <ul class="book-points"><li><i class="fas fa-check"></i>Live 3D preview</li><li><i class="fas fa-check"></i>Cape toggle</li><li><i class="fas fa-check"></i>1-click apply in game</li></ul>
             </div>
             <div class="book-page" data-page="2">
+              <span class="page-curl"></span>
               <span class="book-page-no">03</span>
               <div class="book-page-icon"><i class="fas fa-cube"></i></div>
               <h3>The store</h3>
@@ -317,6 +404,7 @@
               <ul class="book-points"><li><i class="fas fa-check"></i>Filters per loader</li><li><i class="fas fa-check"></i>Coin or free</li><li><i class="fas fa-check"></i>Version history</li></ul>
             </div>
             <div class="book-page" data-page="3">
+              <span class="page-curl"></span>
               <span class="book-page-no">04</span>
               <div class="book-page-icon"><i class="fas fa-ranking-star"></i></div>
               <h3>Weekly coin races</h3>
@@ -324,6 +412,7 @@
               <ul class="book-points"><li><i class="fas fa-check"></i>Resets Monday</li><li><i class="fas fa-check"></i>Past winners kept</li><li><i class="fas fa-check"></i>Launcher-time board too</li></ul>
             </div>
             <div class="book-page" data-page="4">
+              <span class="page-curl"></span>
               <span class="book-page-no">05</span>
               <div class="book-page-icon"><i class="fas fa-comment-dots"></i></div>
               <h3>Messages</h3>
@@ -331,6 +420,7 @@
               <ul class="book-points"><li><i class="fas fa-check"></i>Real-time</li><li><i class="fas fa-check"></i>7-day cleanup</li><li><i class="fas fa-check"></i>Presence in the header</li></ul>
             </div>
             <div class="book-page" data-page="5">
+              <span class="page-curl"></span>
               <span class="book-page-no">06</span>
               <div class="book-page-icon"><i class="fas fa-id-card"></i></div>
               <h3>Profiles</h3>
@@ -338,6 +428,7 @@
               <ul class="book-points"><li><i class="fas fa-check"></i>Badges from real data</li><li><i class="fas fa-check"></i>Featured project</li><li><i class="fas fa-check"></i>Follower lists</li></ul>
             </div>
             <div class="book-page book-page--login" data-page="6">
+              <span class="page-curl"></span>
               <span class="book-page-no">07</span>
               <div class="book-page-icon"><i class="fas fa-right-to-bracket"></i></div>
               <h3>Your turn</h3>
@@ -1881,7 +1972,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07x</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07y</div>
   </main>
 </div>
 
@@ -1966,8 +2057,8 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-07x"></script>
-<script src="/js/scroll-fx.js?v=2026-12-07x"></script>
-  <script src="/js/smooth.js?v=2026-12-07x" defer></script>
+<script src="/js/app-main.js?v=2026-12-07y"></script>
+<script src="/js/scroll-fx.js?v=2026-12-07y"></script>
+  <script src="/js/smooth.js?v=2026-12-07y" defer></script>
 </body>
 </html>
