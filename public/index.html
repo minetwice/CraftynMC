@@ -126,7 +126,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-07c" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-07d" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -183,6 +183,7 @@
       <a class="nav-item" data-section="cosmetics-shop"><i class="fas fa-crown"></i><span>Cosmetics</span></a>
       <a class="nav-item" data-section="profile"><i class="fas fa-user-pen"></i><span>Profile Studio</span></a>
       <a class="nav-item" data-section="player-lookup"><i class="fas fa-magnifying-glass"></i><span>Player Lookup</span></a>
+      <a class="nav-item" data-section="messages"><i class="fas fa-comment-dots"></i><span>Messages</span><i class="nav-badge" id="dmNavBadge" hidden>0</i></a>
     </nav>
 
     <nav class="nav-section">
@@ -1233,6 +1234,62 @@
       </div>
     </div>
 
+    <!-- ================= MESSAGES (Instagram-style) ================= -->
+    <div id="messages" class="section">
+      <div class="sx-head sx-head--violet" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-comment-dots"></i> Messages</span>
+        <h1>Your inbox</h1>
+        <p>Pick a conversation on the left, or start a new one from any player's profile. Threads disappear 7 days after the last reply.</p>
+        <div class="sx-head-chips">
+          <span class="sx-chip"><i class="fas fa-eye"></i>Seen receipts</span>
+          <span class="sx-chip"><i class="fas fa-clock"></i>7-day cleanup</span>
+          <span class="sx-chip"><i class="fas fa-gamepad"></i>Presence</span>
+        </div>
+      </div>
+
+      <div class="dm" id="dmWrap">
+        <aside class="dm-side">
+          <div class="dm-side-head">
+            <b><i class="fas fa-inbox"></i> Chats</b>
+            <span class="dm-unread-total" id="dmUnreadTotal" hidden>0</span>
+          </div>
+          <label class="search-field dm-search">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="dmSearch" placeholder="Search people..." autocomplete="off" />
+          </label>
+          <div class="dm-list" id="dmList"><div class="search-empty">Loading chats...</div></div>
+        </aside>
+
+        <section class="dm-main" id="dmMain">
+          <div class="dm-empty" id="dmEmpty">
+            <i class="fas fa-comment-dots"></i>
+            <b>No chat open</b>
+            <span>Pick someone from the list, or open a player and hit Chat.</span>
+          </div>
+
+          <div class="dm-thread" id="dmThread" hidden>
+            <div class="dm-thread-head">
+              <button class="dm-back" id="dmBack" aria-label="Back"><i class="fas fa-chevron-left"></i></button>
+              <div class="dm-face" id="dmFace">?</div>
+              <div class="dm-thread-meta">
+                <b id="dmName">Player</b>
+                <span id="dmPresence" class="dm-presence">offline</span>
+              </div>
+              <button class="dm-profile" id="dmOpenProfile" title="Open profile"><i class="fas fa-id-card"></i></button>
+            </div>
+
+            <div class="dm-body" id="dmBody"></div>
+
+            <div class="dm-compose">
+              <input type="text" id="dmText" placeholder="Write a message..." maxlength="500" autocomplete="off" />
+              <button id="dmSend" aria-label="Send"><i class="fas fa-paper-plane"></i></button>
+            </div>
+            <div class="msg" id="dmMsg"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
     <!-- ================= ADMIN ================= -->
     <div id="admin-dashboard" class="section">
       <div class="sx-head" data-reveal>
@@ -1462,7 +1519,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07c</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07d</div>
   </main>
 </div>
 
@@ -1523,7 +1580,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-07c"></script>
-<script src="/js/scroll-fx.js?v=2026-12-07c"></script>
+<script src="/js/app-main.js?v=2026-12-07d"></script>
+<script src="/js/scroll-fx.js?v=2026-12-07d"></script>
 </body>
 </html>

@@ -507,6 +507,7 @@ function showSection(sectionId) {
   if (sectionId === "coins") loadTransactions();
   if (sectionId === "profile") loadCustomization();
   if (sectionId === "player-lookup") loadPlayers(1, plSort);
+  if (sectionId === "messages") { loadInbox(); if (dmActive) dmLoadThread(dmActive); }
   if (sectionId === "leaderboard") loadLeaderboard();
   if (sectionId === "earn") loadEarn();
   if (sectionId === "admin-dashboard") loadAnalytics();
@@ -1540,8 +1541,8 @@ document.addEventListener("click", function (e) {
 
   if (e.target.closest && e.target.closest("#pdmClose")) { closePlayerDashboard(); return; }
   if (e.target.closest && e.target.closest("#pdmChatToggle")) {
-    var box = document.getElementById("pdmChat");
-    if (box) { box.hidden = !box.hidden; if (!box.hidden) loadChat(pdmUser); }
+    closePlayerDashboard();
+    openDm(pdmUser);
     return;
   }
   if (e.target.closest && e.target.closest("#pdmChatSend")) { sendChat(); return; }
@@ -1850,12 +1851,11 @@ async function pollUnread(announce) {
     if (total > 0) {
       var first = (d.conversations && d.conversations[0]) || null;
       var text = (total === 1 && first) ? "New message from " + first.with : "You have " + total + " new messages";
+      var navBadge = document.getElementById("dmNavBadge");
+      if (navBadge) { navBadge.hidden = false; navBadge.textContent = total > 9 ? "9+" : String(total); }
       if (announce) messageToast(text, function () {
         if (!first) return;
-        showSection("player-lookup");
-        openPlayerDashboard(first.with);
-        var box = document.getElementById("pdmChat");
-        if (box) { box.hidden = false; loadChat(first.with); }
+        openDm(first.with);
       });
     }
   } catch (e) {}
@@ -1872,6 +1872,205 @@ document.addEventListener("click", function (e) {
   if (e.target.closest && e.target.closest("#notifReadAll")) { markNotificationsRead(); return; }
   var p2 = document.getElementById("notifPanel");
   if (p2 && !p2.hidden && !e.target.closest("#notifPanel") && !e.target.closest("#notifBtn")) p2.hidden = true;
+});
+
+
+/* ============================================================
+   MESSAGES DASHBOARD — two pane inbox
+   ============================================================ */
+var dmActive = null;
+var dmRows = [];
+
+function dmTime(at) {
+  if (!at) return "";
+  var d = new Date(at);
+  var today = new Date();
+  var sameDay = d.toDateString() === today.toDateString();
+  return sameDay
+    ? d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })
+    : d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+}
+
+function dmFaceHtml(p, size) {
+  var src = headUrlFor(p || {});
+  return '<img alt="" src="' + src + '" onerror="this.onerror=null;this.src=\'' + STEVE_HEAD + '\'">';
+}
+
+async function loadInbox() {
+  var list = document.getElementById("dmList");
+  var badge = document.getElementById("dmUnreadTotal");
+  var navBadge = document.getElementById("dmNavBadge");
+  var token = getToken();
+  if (!list) return;
+  if (!token) { list.innerHTML = '<div class="search-empty">Sign in to see your messages.</div>'; return; }
+
+  try {
+    var r = await fetch(API + "/api/chat", { headers: { Authorization: "Bearer " + token } });
+    var data = await r.json();
+    dmRows = data.conversations || [];
+
+    var unread = {};
+    var total = 0;
+    try {
+      var ur = await fetch(API + "/api/chat/unread", { headers: { Authorization: "Bearer " + token } });
+      var ud = await ur.json();
+      if (ur.ok) {
+        total = ud.total || 0;
+        (ud.conversations || []).forEach(function (c) { unread[String(c.with).toLowerCase()] = c.count; });
+      }
+    } catch (e) {}
+
+    /* attach the per-conversation counts to the rows */
+    dmRows.forEach(function (c) {
+      c.unread = unread[String(c.with).toLowerCase()] || 0;
+    });
+
+    if (badge) { badge.hidden = total === 0; badge.textContent = total; }
+    if (navBadge) { navBadge.hidden = total === 0; navBadge.textContent = total > 9 ? "9+" : String(total); }
+
+    dmRenderList();
+  } catch (e) {
+    list.innerHTML = '<div class="search-empty">Could not load your chats.</div>';
+  }
+}
+
+function dmRenderList() {
+  var list = document.getElementById("dmList");
+  var q = (document.getElementById("dmSearch") || {}).value || "";
+  if (!list) return;
+
+  var rows = dmRows.filter(function (c) {
+    return !q || String(c.with).toLowerCase().indexOf(q.trim().toLowerCase()) !== -1;
+  });
+
+  if (!rows.length) {
+    list.innerHTML = '<div class="search-empty">' + (dmRows.length ? "No match." : "No chats yet. Open a player and hit Chat.") + '</div>';
+    return;
+  }
+
+  list.innerHTML = rows.map(function (c) {
+    var unread = c.unread || 0;
+    return '<button class="dm-row' + (dmActive === c.with ? " on" : "") + '" data-dm="' + c.with + '">' +
+      '<span class="dm-row-face">' + dmFaceHtml({ username: c.with }) + '</span>' +
+      '<span class="dm-row-meta"><b>' + c.with + '</b><span>' + (c.last || "").slice(0, 40) + '</span></span>' +
+      '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">' +
+        '<span style="font-size:10px;color:var(--ink-3);font-weight:800">' + dmTime(c.at) + '</span>' +
+        (unread ? '<span class="dm-row-badge">' + (unread > 9 ? "9+" : unread) + '</span>' : "") +
+      '</span></button>';
+  }).join("");
+}
+
+async function openDm(username) {
+  if (!username) return;
+  dmActive = username;
+  showSection("messages");
+
+  var wrap = document.getElementById("dmWrap");
+  if (wrap) wrap.classList.add("thread-open");
+  var thread = document.getElementById("dmThread");
+  var empty = document.getElementById("dmEmpty");
+  if (thread) thread.hidden = false;
+  if (empty) empty.hidden = true;
+
+  var nameEl = document.getElementById("dmName");
+  if (nameEl) nameEl.textContent = username;
+  var face = document.getElementById("dmFace");
+  if (face) face.innerHTML = dmFaceHtml({ username: username });
+
+  dmRenderList();
+  dmLoadPresence(username);
+  await dmLoadThread(username);
+  loadInbox();
+}
+
+async function dmLoadPresence(username) {
+  var el = document.getElementById("dmPresence");
+  if (!el) return;
+  el.className = "dm-presence";
+  el.textContent = "checking...";
+  try {
+    var r = await fetch(API + "/api/presence/" + encodeURIComponent(username));
+    var d = await r.json();
+    if (!r.ok) throw new Error("x");
+    el.className = "dm-presence " + (d.state === "launcher" ? "launcher" : d.state === "website" ? "online" : "");
+    el.textContent = d.state === "launcher" ? "in FearLauncher" : d.state === "website" ? "online" : "offline";
+  } catch (e) {
+    el.textContent = "offline";
+  }
+}
+
+async function dmLoadThread(username) {
+  var body = document.getElementById("dmBody");
+  var token = getToken();
+  if (!body) return;
+  if (!token) { body.innerHTML = '<div class="search-empty">Sign in to chat.</div>'; return; }
+  body.innerHTML = '<div class="search-empty">Loading...</div>';
+
+  try {
+    var r = await fetch(API + "/api/chat/" + encodeURIComponent(username), { headers: { Authorization: "Bearer " + token } });
+    var data = await r.json();
+    if (!r.ok) throw new Error(data.error || "failed");
+    var msgs = data.messages || [];
+
+    body.innerHTML = msgs.length ? msgs.map(function (m) {
+      var tick = m.mine ? '<span class="tick">' + (m.seen ? "Seen" : "Sent") + "</span>" : "";
+      return '<div class="dm-bubble' + (m.mine ? " mine" : "") + '">' + m.text + tick +
+        '<time>' + dmTime(m.at) + '</time></div>';
+    }).join("") : '<div class="search-empty">No messages yet. Say hi.</div>';
+    body.scrollTop = body.scrollHeight;
+  } catch (e) {
+    body.innerHTML = '<div class="search-empty">Could not load this chat.</div>';
+  }
+}
+
+async function dmSend() {
+  var input = document.getElementById("dmText");
+  var msg = document.getElementById("dmMsg");
+  var token = getToken();
+  if (!input || !token || !dmActive) return;
+  var text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  try {
+    var r = await fetch(API + "/api/chat/" + encodeURIComponent(dmActive), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ text: text }),
+    });
+    var data = await r.json();
+    if (!r.ok) throw new Error(data.error || "failed");
+    if (msg) { msg.className = "msg success"; msg.textContent = ""; }
+    dmLoadThread(dmActive);
+  } catch (e) {
+    if (msg) { msg.className = "msg error"; msg.textContent = e.message || "Message could not be sent."; }
+  }
+}
+
+
+document.addEventListener("click", function (e) {
+  var row = e.target.closest && e.target.closest("[data-dm]");
+  if (row) { openDm(row.getAttribute("data-dm")); return; }
+
+  if (e.target.closest && e.target.closest("#dmSend")) { dmSend(); return; }
+
+  if (e.target.closest && e.target.closest("#dmBack")) {
+    var wrap = document.getElementById("dmWrap");
+    if (wrap) wrap.classList.remove("thread-open");
+    return;
+  }
+
+  if (e.target.closest && e.target.closest("#dmOpenProfile")) {
+    if (dmActive) { var who = dmActive; closePlayerDashboard(); openPlayerDashboard(who); }
+    return;
+  }
+});
+
+document.addEventListener("input", function (e) {
+  if (e.target && e.target.id === "dmSearch") dmRenderList();
+});
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && e.target && e.target.id === "dmText") { e.preventDefault(); dmSend(); }
 });
 
 async function loadDashboard() {
