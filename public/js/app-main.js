@@ -248,6 +248,8 @@ function lbRenderBoard(key) {
   }).join("");
 }
 
+var lbWinnerBoard = "coins";
+
 function lbRenderWinners() {
   var box = document.getElementById("lbWinners");
   if (!box) return;
@@ -257,27 +259,31 @@ function lbRenderWinners() {
     return;
   }
 
-  box.innerHTML = seasons.slice(0, 6).map(function (season) {
+  var key = lbWinnerBoard || "coins";
+  var label = key === "online" ? "FearLauncher time" : "Coins earned";
+  var html = "";
+
+  seasons.slice(0, 6).forEach(function (season) {
     var boards = season.boards || {};
-    var blocks = ["coins", "online"].map(function (key) {
-      var winners = boards[key] || [];
-      if (!winners.length) return "";
-      var label = key === "online" ? "FearLauncher time" : "Coins earned";
-      var lines = winners.slice(0, 3).map(function (w) {
-        var g = lbGrade(w.place || 1);
-        return '<div class="winner-line"><span class="place">' + (w.place || "?") + '</span>' +
-          '<span class="name">' + (w.username || "—") + '</span>' +
-          '<span class="grade ' + g.cls + '">' + g.label + '</span>' +
-          '<span class="prize-amt">+' + fmtNum(w.prize || 0) + '</span></div>';
-      }).join("");
-      return '<div class="winners-board"><div class="bt">' + label + '</div>' + lines + '</div>';
+    var winners = boards[key] || [];
+    if (!winners.length) return;
+    var lines = winners.slice(0, 3).map(function (w) {
+      var g = lbGrade(w.place || 1);
+      var val = key === "online" ? fmtTime(w.coins || 0) : fmtNum(w.coins || 0) + " coins";
+      return '<div class="winner-line"><span class="place">' + (w.place || "?") + '</span>' +
+        '<span class="name">' + (w.username || "—") + '</span>' +
+        '<span class="grade ' + g.cls + '">' + g.label + '</span>' +
+        '<span class="prize-amt">+' + fmtNum(w.prize || 0) + ' · ' + val + '</span></div>';
     }).join("");
 
-    return '<div class="winners-season">' +
+    html += '<div class="winners-season">' +
       '<span class="when">Season ' + (season.season || "—") + '</span>' +
       '<h4>' + (season.range || season.week || "") + '</h4>' +
-      '<div class="winners-boards">' + blocks + '</div></div>';
-  }).join("");
+      '<div class="winners-boards"><div class="winners-board"><div class="bt">' + label + '</div>' +
+      lines + '</div></div></div>';
+  });
+
+  box.innerHTML = html || '<div class="search-empty">Is board pe abhi koi season complete nahi hua.</div>';
 }
 
 async function loadLeaderboard() {
@@ -307,6 +313,14 @@ async function loadLeaderboard() {
 }
 
 document.addEventListener("click", function (e) {
+  var wtab = e.target.closest && e.target.closest(".lb-winner-tab");
+  if (wtab) {
+    document.querySelectorAll(".lb-winner-tab").forEach(function (t) { t.classList.remove("on"); });
+    wtab.classList.add("on");
+    lbWinnerBoard = wtab.getAttribute("data-wboard");
+    lbRenderWinners();
+    return;
+  }
   var tab = e.target.closest && e.target.closest(".lb-tab");
   if (!tab) return;
   document.querySelectorAll(".lb-tab").forEach(function (t) { t.classList.remove("active"); });
@@ -329,14 +343,43 @@ async function loadEarn() {
     if (ar.ok) {
       if (adAmt) adAmt.textContent = "+" + fmtNum(ad.coinsPerAd) + " per ad";
       if (adText) {
-        adText.textContent = "Today " + (ad.watchedToday || 0) + "/" + (ad.dailyLimit || 0) +
-          (ad.cooldownSeconds ? " · next in " + ad.cooldownSeconds + "s" : " · ready now");
+        adText.textContent = "Har ad ke " + fmtNum(ad.coinsPerAd) + " coins — din me " +
+          (ad.dailyLimit || 0) + " ads tak.";
       }
       if (adBtn) {
         adBtn.disabled = !!ad.cooldownSeconds || (ad.watchedToday || 0) >= (ad.dailyLimit || 0) || !!ad.adFree;
         adBtn.innerHTML = ad.adFree
           ? '<i class="fas fa-check"></i> Ad-free pass active'
           : (ad.cooldownSeconds ? '<i class="fas fa-clock"></i> Wait ' + ad.cooldownSeconds + "s" : '<i class="fas fa-play"></i> Watch &amp; earn');
+      }
+
+      /* the big ad board */
+      var w = document.getElementById("adWatched");
+      var lim = document.getElementById("adLimit");
+      var cd = document.getElementById("adCooldown");
+      var st = document.getElementById("adStreak");
+      var bar = document.getElementById("adBar");
+      var bigBtn = document.getElementById("adWatchBtn");
+      var per = ad.coinsPerAd || 50;
+
+      if (w) w.textContent = ad.watchedToday || 0;
+      if (lim) lim.textContent = ad.dailyLimit || 0;
+      if (cd) cd.textContent = ad.cooldownSeconds ? "next in " + ad.cooldownSeconds + "s" : "ready now";
+      if (st) st.textContent = ad.adStreak || 0;
+      if (bar) {
+        var pct = ad.dailyLimit ? Math.min(100, ((ad.watchedToday || 0) / ad.dailyLimit) * 100) : 0;
+        bar.style.width = pct + "%";
+      }
+      if (bigBtn) {
+        var capped = (ad.watchedToday || 0) >= (ad.dailyLimit || 0);
+        bigBtn.disabled = !!ad.cooldownSeconds || capped || !!ad.adFree;
+        bigBtn.innerHTML = ad.adFree
+          ? '<i class="fas fa-check"></i> Ad-free pass active'
+          : capped
+            ? '<i class="fas fa-clock"></i> Daily limit done — kal aana'
+            : (ad.cooldownSeconds
+                ? '<i class="fas fa-hourglass-half"></i> Wait ' + ad.cooldownSeconds + "s"
+                : '<i class="fas fa-play"></i> Watch ad &amp; earn ' + fmtNum(per));
       }
     }
   } catch (e) { /* silent: panel still works for streak + referral */ }
@@ -353,10 +396,21 @@ async function loadEarn() {
   } catch (e) { /* ignore */ }
 }
 
+function coinPop(x, y, amount) {
+  var el = document.createElement("div");
+  el.className = "coin-pop";
+  el.textContent = "+" + fmtNum(amount);
+  el.style.left = Math.max(8, x - 20) + "px";
+  el.style.top = Math.max(8, y - 30) + "px";
+  document.body.appendChild(el);
+  setTimeout(function () { el.remove(); }, 1300);
+}
+
 document.addEventListener("click", async function (e) {
-  var btn = e.target.closest && e.target.closest("#earnAdBtn");
+  var btn = e.target.closest && e.target.closest("#earnAdBtn, #adWatchBtn");
   if (!btn) return;
-  var msg = document.getElementById("earnMsg");
+  var msg = document.getElementById("earnMsg") || document.getElementById("adMsg");
+  var bigMsg = document.getElementById("adMsg");
   var token = getToken();
   if (!token) return;
   btn.disabled = true;
@@ -369,7 +423,12 @@ document.addEventListener("click", async function (e) {
       var wallet = document.getElementById("coinsBalance");
       if (wallet) wallet.textContent = data.coins;
     }
-    if (msg) { msg.className = "msg success"; msg.textContent = "Coins added to your wallet."; }
+    var credited = data.coinsPerAd || data.amount || 50;
+    var r2 = btn.getBoundingClientRect();
+    coinPop(r2.left + r2.width / 2, r2.top, credited);
+
+    if (msg) { msg.className = "msg success"; msg.textContent = "+" + fmtNum(credited) + " coins added to your wallet."; }
+    if (bigMsg && bigMsg !== msg) { bigMsg.className = "msg success"; bigMsg.textContent = "+" + fmtNum(credited) + " coins added to your wallet."; }
     loadEarn();
   } catch (err) {
     if (msg) { msg.className = "msg error"; msg.textContent = err.message || "Could not credit the reward."; }

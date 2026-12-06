@@ -2901,3 +2901,144 @@ body.sidebar-collapsed .side-cta { justify-content: center; padding: 10px; }
   .side-cta { margin-bottom: 12px; }
   .dl-steps { padding: 16px 16px 16px 34px; }
 }
+
+/* ============================================================
+   SHINE — a light sweep on the primary actions
+   ============================================================ */
+.shine { position: relative; overflow: hidden; isolation: isolate; }
+.shine::after {
+  content: '';
+  position: absolute;
+  top: -60%;
+  left: -70%;
+  width: 45%;
+  height: 220%;
+  transform: rotate(18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55), transparent);
+  animation: shineSweep 4.2s cubic-bezier(.4, 0, .2, 1) infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+.shine--slow::after { animation-duration: 6.5s; animation-delay: 1.2s; }
+@keyframes shineSweep {
+  0%   { left: -70%; opacity: 0; }
+  12%  { opacity: .9; }
+  38%  { left: 130%; opacity: 0; }
+  100% { left: 130%; opacity: 0; }
+}
+
+/* shine on the coin balance so it reads as "money" */
+.coin-display.shine::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .6), transparent); }
+
+/* ============================================================
+   AD PANEL — watch an ad, get 50 coins
+   ============================================================ */
+.ad-card {
+  position: relative;
+  overflow: hidden;
+  padding: 26px 24px;
+  border-radius: 26px;
+  color: #fff;
+  background: linear-gradient(135deg, #0e7490 0%, #6d28d9 100%);
+  box-shadow: 0 26px 46px -30px rgba(14, 116, 144, .95);
+}
+.ad-card::after {
+  content: '';
+  position: absolute;
+  right: -70px; top: -90px;
+  width: 260px; height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 70%);
+}
+.ad-card > * { position: relative; z-index: 1; }
+.ad-top { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; justify-content: space-between; }
+.ad-reward {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 16px;
+  color: var(--violet-deep);
+  background: #fff;
+  box-shadow: 0 14px 24px -18px rgba(26, 17, 69, .9);
+}
+.ad-reward b { font-family: 'Outfit', sans-serif; font-size: 26px; font-weight: 900; line-height: 1; }
+.ad-reward span { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.ad-title { font-family: 'Outfit', sans-serif; font-size: clamp(19px, 2.4vw, 26px); font-weight: 900; margin: 0 0 6px; }
+.ad-sub { margin: 0; font-size: 13px; color: rgba(255, 255, 255, .92); max-width: 48ch; }
+.ad-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.ad-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fff;
+  background: rgba(255, 255, 255, .2);
+  border: 1px solid rgba(255, 255, 255, .38);
+}
+.ad-progress {
+  margin: 18px 0 4px;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .28);
+  overflow: hidden;
+}
+.ad-progress span { display: block; height: 100%; border-radius: 99px; background: #fff; transition: width 400ms ease; }
+.ad-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.ad-actions button {
+  background: #fff;
+  color: var(--violet-deep);
+  box-shadow: 0 16px 28px -18px rgba(26, 17, 69, .95);
+}
+.ad-actions button.secondary {
+  background: rgba(255, 255, 255, .16);
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, .5);
+}
+.ad-actions button:disabled { opacity: .6; }
+
+/* +50 coin pop */
+.coin-pop {
+  position: fixed;
+  z-index: 90;
+  font-family: 'Outfit', sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  color: #0f766e;
+  text-shadow: 0 2px 0 #fff;
+  pointer-events: none;
+  animation: coinPop 1200ms cubic-bezier(.22, 1, .36, 1) forwards;
+}
+@keyframes coinPop {
+  0%   { transform: translateY(0) scale(.8); opacity: 0; }
+  25%  { transform: translateY(-18px) scale(1.1); opacity: 1; }
+  100% { transform: translateY(-70px) scale(1); opacity: 0; }
+}
+
+/* winners board tabs */
+.lb-winner-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.lb-winner-tab {
+  padding: 8px 15px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--violet-deep);
+  background: #fff;
+  border: 1.5px solid var(--line);
+  box-shadow: var(--sh-1);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.lb-winner-tab.on {
+  color: #fff;
+  background: linear-gradient(135deg, var(--pa), var(--pa2));
+  border-color: transparent;
+}
+
+@media (max-width: 600px) {
+  .ad-card { padding: 20px 18px; }
+  .ad-reward b { font-size: 22px; }
+}

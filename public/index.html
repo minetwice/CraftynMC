@@ -61,7 +61,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-06q" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-06r" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -81,7 +81,7 @@
     </div>
 
     <!-- the one thing everyone comes for -->
-    <button class="side-cta" onclick="downloadLauncher()">
+    <button class="side-cta shine" onclick="downloadLauncher()">
       <span class="side-cta-ico"><i class="fas fa-rocket"></i></span>
       <span class="side-cta-text">
         <b>Download FearLauncher</b>
@@ -152,7 +152,7 @@
           <i class="fas fa-magnifying-glass"></i>
           <input type="text" id="navSearch" placeholder="Search panels..." autocomplete="off" aria-label="Search panels" />
         </label>
-        <div class="coin-display"><i class="fas fa-coins"></i><span id="dashCoins">0</span></div>
+        <div class="coin-display shine shine--slow"><i class="fas fa-coins"></i><span id="dashCoins">0</span></div>
       </div>
     </div>
 
@@ -433,7 +433,7 @@
           <div class="dl-main">
             <h2>Play Minecraft: Java Edition on your phone</h2>
             <p>FearLauncher is the Android client for CraftynMC. Install it once, log in with your CraftynMC account, and your skin, cape and mods come with you.</p>
-            <button class="dl-btn" onclick="downloadLauncher()"><i class="fas fa-download"></i> Download FearLauncher</button>
+            <button class="dl-btn shine" onclick="downloadLauncher()"><i class="fas fa-download"></i> Download FearLauncher</button>
             <span class="dl-note">Free · no ads inside the launcher · works on Android 8+</span>
           </div>
           <ol class="dl-steps">
@@ -777,6 +777,10 @@
           <div class="card-title"><i class="fas fa-trophy"></i> Past winners</div>
           <span class="tier-badge tier-free"><i class="fas fa-clock-rotate-left"></i> every season</span>
         </div>
+        <div class="lb-winner-tabs">
+          <button class="lb-winner-tab on" data-wboard="coins"><i class="fas fa-coins"></i> Coins winners</button>
+          <button class="lb-winner-tab" data-wboard="online"><i class="fas fa-clock"></i> Online winners</button>
+        </div>
         <div id="lbWinners"><div class="search-empty">Abhi koi season complete nahi hua.</div></div>
       </div>
     </div>
@@ -794,6 +798,29 @@
         </div>
       </div>
 
+      <div class="ad-card shine shine--slow" data-reveal>
+        <div class="ad-top">
+          <div>
+            <h2 class="ad-title">Watch an ad, get 50 coins</h2>
+            <p class="ad-sub">Ek chhota rewarded ad dekho aur seedha wallet me 50 coins. Din me 10 ads tak — koi paisa nahi lagta.</p>
+          </div>
+          <div class="ad-reward"><b>+50</b><span>coins per ad</span></div>
+        </div>
+
+        <div class="ad-meta">
+          <span class="ad-chip"><i class="fas fa-video"></i> <span id="adWatched">0</span> / <span id="adLimit">10</span> ads today</span>
+          <span class="ad-chip"><i class="fas fa-hourglass-half"></i> <span id="adCooldown">ready now</span></span>
+          <span class="ad-chip"><i class="fas fa-fire"></i> streak <span id="adStreak">0</span></span>
+        </div>
+        <div class="ad-progress"><span id="adBar" style="width:0%"></span></div>
+
+        <div class="ad-actions">
+          <button id="adWatchBtn"><i class="fas fa-play"></i> Watch ad &amp; earn 50</button>
+          <button class="secondary" onclick="showSection('coins')"><i class="fas fa-wallet"></i> Open wallet</button>
+        </div>
+        <div class="msg" id="adMsg" style="color:#fff"></div>
+      </div>
+
       <div class="earn-grid" data-reveal>
         <div class="earn-card">
           <i class="ico fas fa-fire"></i>
@@ -805,8 +832,8 @@
         <div class="earn-card">
           <i class="ico fas fa-video"></i>
           <b>Watch an ad</b>
-          <p id="earnAdText">Rewarded ads with a short cooldown between views.</p>
-          <span class="amt" id="earnAdAmt">-</span>
+          <p id="earnAdText">Har ad ke 50 coins — din me 10 ads tak.</p>
+          <span class="amt" id="earnAdAmt">+50 per ad</span>
           <button class="full-width" id="earnAdBtn"><i class="fas fa-play"></i> Watch &amp; earn</button>
         </div>
         <div class="earn-card">
@@ -1070,7 +1097,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06q</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06r</div>
   </main>
 </div>
 
@@ -1131,7 +1158,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-06q"></script>
-<script src="/js/scroll-fx.js?v=2026-12-06q"></script>
+<script src="/js/app-main.js?v=2026-12-06r"></script>
+<script src="/js/scroll-fx.js?v=2026-12-06r"></script>
 </body>
 </html>
