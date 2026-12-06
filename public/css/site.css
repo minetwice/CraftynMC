@@ -76,7 +76,9 @@ body {
   color: var(--ink);
   background: var(--canvas);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden would turn the other axis into auto and make
+     <body> the scroll container, which breaks window scrolling */
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4 {
@@ -5157,8 +5159,9 @@ html.is-scrolling .pl-tile {
   transform: translateZ(0);
 }
 
-/* anchor jumps glide instead of snapping */
-html { scroll-behavior: smooth; }
+/* anchor jumps are eased in JS (js/smooth.js); leaving scroll-behavior on
+   html would make every programmatic scroll animate and fight the wheel lerp */
+html { scroll-behavior: auto; }
 
 /* micro-interactions feel springy, not linear */
 .pl-tile:active,
@@ -5180,3 +5183,55 @@ html { scroll-behavior: smooth; }
     scroll-behavior: auto !important;
   }
 }
+
+/* ============================================================
+   PAGE-WIDE MOTION BLUR + PROGRESS + BACK TO TOP
+   ============================================================ */
+.main-content {
+  filter: blur(var(--mblur, 0px));
+  will-change: filter;
+}
+/* never blur while the 3D book is on screen — it would flatten preserve-3d */
+html.book-in-view .main-content { filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .main-content { filter: none !important; }
+}
+
+.scroll-progress {
+  position: fixed;
+  left: 0; top: 0;
+  width: 100%; height: 3px;
+  z-index: 90;
+  background: rgba(109, 40, 217, .10);
+  pointer-events: none;
+}
+.scroll-progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, #6d28d9, #8b5cf6 45%, #22d3ee);
+  box-shadow: 0 0 12px rgba(139, 92, 246, .7);
+  transition: width 90ms linear;
+}
+
+.to-top {
+  position: fixed;
+  left: 20px; bottom: 20px;
+  z-index: 88;
+  width: 44px; height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #6d28d9, #0e7490);
+  border: none;
+  box-shadow: 0 18px 34px -18px rgba(24, 12, 56, .9);
+  opacity: 0;
+  transform: translateY(14px) scale(.9);
+  pointer-events: none;
+  transition: opacity 260ms var(--ease-out, ease), transform 260ms var(--ease-out, ease);
+}
+.to-top.on { opacity: 1; transform: none; pointer-events: auto; }
+.to-top:hover { transform: translateY(-2px) scale(1.04); }
+@media (max-width: 600px) { .to-top { left: 12px; bottom: 12px; width: 40px; height: 40px; } }
