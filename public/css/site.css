@@ -5603,3 +5603,146 @@ html.book-in-view .main-content { filter: none !important; }
   20%  { opacity: 1; }
   100% { opacity: 0; transform: translate(-46px, -26px) scale(1.3); }
 }
+
+/* ============================================================
+   BANNER SCENE — the purple banner steps back, cards take over
+   ============================================================ */
+.banner-scene {
+  position: relative;
+  height: 340vh;
+  background: #08040f;
+}
+.banner-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 18px;
+  overflow: hidden;
+}
+
+/* the puzzle scene sits behind everything, soft and dark */
+.banner-bg {
+  position: absolute;
+  inset: -6%;
+  background: url("/img/bg-puzzle.jpg") center / cover no-repeat;
+  opacity: .34;
+  filter: blur(3px) saturate(1.05);
+  transform: scale(calc(1.04 + var(--bp, 0) * .06));
+  transition: transform 120ms linear;
+}
+.banner-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 45%, transparent 10%, rgba(8, 4, 15, .55) 62%, #08040f 88%),
+    linear-gradient(180deg, rgba(8, 4, 15, .7), transparent 30%, rgba(8, 4, 15, .8));
+}
+
+.banner-head { position: relative; text-align: center; color: #fff; max-width: 620px; z-index: 2; }
+.banner-head h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(23px, 3.2vw, 36px);
+  font-weight: 900; margin: 10px 0 6px; line-height: 1.1;
+  background: linear-gradient(120deg, #fff, #e9d5ff 50%, #7ff0ff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.banner-head p { margin: 0; font-size: 13px; color: rgba(255, 255, 255, .72); }
+
+.banner-stage {
+  position: relative;
+  width: min(900px, 94vw);
+  height: min(430px, 52vh);
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+
+/* the banner itself */
+.banner-hero {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(196, 132, 252, .45);
+  box-shadow:
+    0 40px 80px -34px rgba(0, 0, 0, .95),
+    0 0 60px rgba(139, 92, 246, .55),
+    inset 0 0 40px rgba(124, 58, 237, .35);
+  transform: scale(calc(1 - var(--bp, 0) * .18)) translateY(calc(var(--bp, 0) * -34px));
+  opacity: calc(1 - var(--bp, 0) * .75);
+  transition: transform 120ms linear, opacity 160ms linear;
+  will-change: transform, opacity;
+}
+.banner-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.banner-hero-glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(196, 132, 252, .35), transparent 62%);
+  mix-blend-mode: screen;
+  animation: bannerPulse 5s ease-in-out infinite;
+}
+@keyframes bannerPulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* feature cards stack over it */
+.banner-cards { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.banner-card {
+  position: absolute;
+  width: min(560px, 92%);
+  display: flex;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: rgba(20, 10, 38, .82);
+  border: 1px solid rgba(167, 139, 250, .32);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .95), inset 0 0 30px rgba(109, 40, 217, .22);
+  backdrop-filter: blur(10px);
+  color: #f5f0ff;
+  opacity: 0;
+  transform: translateY(26px) scale(.96);
+  transition: opacity 420ms var(--ease-out, ease), transform 520ms cubic-bezier(.34, 1.3, .64, 1);
+  pointer-events: none;
+}
+.banner-card.on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  z-index: 3;
+}
+.banner-card.past { opacity: 0; transform: translateY(-24px) scale(.96); }
+.banner-card-icon {
+  width: 44px; height: 44px; flex: 0 0 44px;
+  border-radius: 14px;
+  display: grid; place-items: center;
+  font-size: 17px; color: #fff;
+  background: linear-gradient(135deg, #7c3aed, #0e7490);
+  box-shadow: 0 14px 26px -14px rgba(124, 58, 237, .95);
+}
+.banner-card-no {
+  display: block;
+  font-size: 10px; font-weight: 900; letter-spacing: .14em;
+  color: #c4b5fd; margin-bottom: 3px;
+}
+.banner-card h3 { font-family: 'Outfit', sans-serif; font-size: 17px; font-weight: 900; margin: 0 0 6px; color: #fff; }
+.banner-card p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.55; color: rgba(245, 240, 255, .78); }
+.banner-card-points { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.banner-card-points li { display: flex; gap: 6px; align-items: center; font-size: 10.5px; font-weight: 700; color: #ddd6fe; }
+.banner-card-points i { color: #34d399; font-size: 9px; }
+.banner-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+
+.banner-dots { display: flex; gap: 7px; z-index: 2; }
+.banner-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, .25); transition: all 260ms ease; }
+.banner-dots i.on { width: 22px; border-radius: 99px; background: linear-gradient(90deg, #a78bfa, #22d3ee); }
+
+@media (max-width: 720px) {
+  .banner-stage { height: min(360px, 46vh); }
+  .banner-card { padding: 14px; gap: 10px; }
+  .banner-card h3 { font-size: 15px; }
+  .banner-card p { font-size: 11.5px; }
+  .banner-card-icon { width: 36px; height: 36px; flex-basis: 36px; font-size: 14px; }
+}

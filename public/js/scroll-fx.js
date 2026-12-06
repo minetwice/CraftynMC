@@ -445,64 +445,21 @@
   })();
 
   /* ------------------------------------------------------------
-     The handbook: a 3D book that opens as you scroll and flips one
-     feature page at a time.
+     The banner deck: the purple banner steps back while the feature
+     cards take turns as you scroll.
      ------------------------------------------------------------ */
-  (function handbook() {
-    var sec = document.querySelector("[data-book]");
+  (function bannerDeck() {
+    var sec = document.querySelector("[data-banner]");
     if (!sec) return;
 
-    var cover = sec.querySelector("#bookCover");
-    var pages = Array.prototype.slice.call(sec.querySelectorAll(".book-page"));
-    var dots = sec.querySelector("#bookDots");
-    if (!pages.length) return;
+    var cards = Array.prototype.slice.call(sec.querySelectorAll(".banner-card"));
+    var dots = sec.querySelector("#bannerDots");
+    if (!cards.length) return;
 
-    /* ---------- magic dust ---------- */
-    var dust = sec.querySelector("#bookParticles");
-    if (dust) {
-      var bits = [];
-      for (var d = 0; d < 26; d++) {
-        var size = 2 + Math.random() * 4;
-        var left = Math.random() * 100;
-        var top = 55 + Math.random() * 45;
-        var dur = 5 + Math.random() * 7;
-        var delay = -Math.random() * 8;
-        var dx = (Math.random() * 60 - 30).toFixed(0);
-        bits.push('<i style="left:' + left.toFixed(1) + '%;top:' + top.toFixed(1) + '%;width:' + size.toFixed(1) +
-          'px;height:' + size.toFixed(1) + 'px;animation-duration:' + dur.toFixed(1) + 's;animation-delay:' + delay.toFixed(1) +
-          's;--dx:' + dx + 'px"></i>');
-      }
-      dust.innerHTML = bits.join("");
-    }
-
-    /* ---------- butterflies ---------- */
-    var flutter = sec.querySelector("#bookFlutter");
-    if (flutter) {
-      var flies = [];
-      for (var f = 0; f < 5; f++) {
-        var left = 8 + Math.random() * 78;
-        var top = 12 + Math.random() * 62;
-        var dur = 9 + Math.random() * 7;
-        var delay = -Math.random() * 9;
-        flies.push('<span class="butterfly" style="left:' + left.toFixed(1) + '%;top:' + top.toFixed(1) +
-          '%;animation-duration:' + dur.toFixed(1) + 's;animation-delay:' + delay.toFixed(1) +
-          's"><i></i><i></i></span>');
-      }
-      flutter.innerHTML = flies.join("");
-    }
-
-    /* the book stays razor sharp: no motion blur over this section */
-    document.documentElement.classList.add("book-in-view");
-
-    /* the first page must sit on top of the stack */
-    pages.forEach(function (pg, i) { pg.style.zIndex = String(pages.length - i); });
-
-    if (dots) dots.innerHTML = pages.map(function () { return "<i></i>"; }).join("");
+    if (dots) dots.innerHTML = cards.map(function () { return "<i></i>"; }).join("");
     var dotEls = dots ? Array.prototype.slice.call(dots.children) : [];
 
     var top = 0, height = 0;
-    var fire = 0, lastBookTime = 0, lastBookY = 0;
-
     function measure() {
       var r = sec.getBoundingClientRect();
       top = r.top + window.scrollY;
@@ -514,62 +471,21 @@
       var vh = window.innerHeight;
       var p = (window.scrollY - top) / Math.max(1, height - vh);
       p = Math.max(0, Math.min(1, p));
-      if (Math.abs(p - lastP) < 0.0005) return;
+      if (Math.abs(p - lastP) < 0.0006) return;
       lastP = p;
 
-      /* progress for the CSS side (particles drift, glow breathes) */
-      sec.style.setProperty("--bookP", p.toFixed(3));
+      sec.style.setProperty("--bp", p.toFixed(3));
 
-      /* the dragon breathes fire while the section is moving */
-      var now = Date.now();
-      var dt = now - (lastBookTime || now);
-      var dy = Math.abs((window.scrollY || 0) - (lastBookY || 0));
-      lastBookTime = now;
-      lastBookY = window.scrollY || 0;
+      /* the first 18% is just the banner shrinking, then the cards run */
+      var deckP = Math.max(0, (p - 0.16) / 0.84);
+      var n = cards.length;
+      var idx = Math.min(n - 1, Math.floor(deckP * n));
 
-      var speed = dt > 0 ? dy / dt : 0;            /* px per ms */
-      var target = Math.min(1, speed * 1.4 + (p > 0.12 ? 0.12 : 0));
-      fire = fire + (target - fire) * 0.25;
-      if (fire < 0.02) fire = 0;
-      sec.style.setProperty("--fire", fire.toFixed(3));
-      /* set it on the dragon too: custom properties do not always reach a
-         transformed 3D child in every engine */
-      var dragonEl = sec.querySelector("#bookDragon");
-      if (dragonEl) dragonEl.style.setProperty("--fire", fire.toFixed(3));
-
-      /* the fire layer is HTML, so its style is reliable everywhere */
-      var fireEl = sec.querySelector("#dragonFire");
-      if (fireEl) {
-        fireEl.style.opacity = (0.05 + fire * 0.95).toFixed(3);
-        fireEl.style.transform = "scaleX(" + (0.55 + fire * 0.95).toFixed(3) + ") scaleY(" + (0.85 + fire * 0.3).toFixed(3) + ")";
-      }
-
-      /* the cover swings open over the first fifth of the section */
-      var open = Math.min(1, p / 0.18);
-      var eased = 1 - Math.pow(1 - open, 3);
-      if (cover) cover.style.transform = "rotateY(" + (-168 * eased).toFixed(2) + "deg)";
-
-      /* then the pages turn, one after another */
-      var n = pages.length;
-      var start = 0.16, span = 0.80;
-      var active = 0;
-
-      pages.forEach(function (pg, i) {
-        var at = start + (span / n) * i;
-        var flipped = p >= at;
-        if (flipped !== pg.classList.contains("flipped")) {
-          pg.classList.toggle("flipped", flipped);
-          /* paper physics: the sheet lifts, curls and settles */
-          pg.classList.add("turning");
-          (function (el) {
-            clearTimeout(el.__t);
-            el.__t = setTimeout(function () { el.classList.remove("turning"); }, 760);
-          })(pg);
-        }
-        if (p >= at) active = Math.min(n - 1, i + (p >= at + (span / n) ? 1 : 0));
+      cards.forEach(function (c, i) {
+        c.classList.toggle("on", i === idx);
+        c.classList.toggle("past", i < idx);
       });
-
-      dotEls.forEach(function (d, i) { d.classList.toggle("on", i === active); });
+      dotEls.forEach(function (d, i) { d.classList.toggle("on", i === idx); });
     }
 
     measure();

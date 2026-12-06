@@ -127,7 +127,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-07y" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-07z" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -274,194 +274,97 @@
       </section>
 
       <!-- pinned scene 1: skin studio -->
-      <section class="book-scene" id="bookScene" data-book>
-        <div class="book-sticky">
-          <div class="book-head">
-            <span class="book-kicker"><i class="fas fa-book-open"></i> The handbook</span>
-            <h2>Scroll to open it</h2>
-            <p>Every page is one part of CraftynMC. Keep scrolling and the pages turn by themselves.</p>
+            <section class="banner-scene" id="bannerScene" data-banner>
+        <div class="banner-sticky">
+          <div class="banner-bg" aria-hidden="true"></div>
+
+          <div class="banner-head">
+            <span class="book-kicker"><i class="fas fa-bolt"></i> The handbook</span>
+            <h2>Scroll to see it all</h2>
+            <p>The banner steps back and each part of CraftynMC takes the stage.</p>
           </div>
 
-          <div class="book-stage">
-            <div class="book" id="book">
-              <div class="book-glow"></div>
-              <div class="book-particles" id="bookParticles"></div>
+          <div class="banner-stage">
+            <figure class="banner-hero" id="bannerHero">
+              <img src="/img/banner-purple.jpg" alt="CraftynMC" />
+              <span class="banner-hero-glow" aria-hidden="true"></span>
+            </figure>
 
-              <!-- vines that grow along the cover -->
-              <svg class="book-vines" viewBox="0 0 400 300" aria-hidden="true">
-                <path class="vine" d="M6 250 C 60 230, 70 180, 120 168 C 168 156, 190 120, 232 108" />
-                <path class="vine" d="M394 262 C 350 250, 330 214, 292 202 C 250 189, 236 158, 214 146" />
-                <path class="vine thin" d="M20 60 C 70 78, 96 66, 128 84 C 156 100, 176 92, 198 104" />
-                <g class="vine-leaf"><path d="M120 168 q 14 -20 30 -10 q -10 20 -30 10 z" /></g>
-                <g class="vine-leaf"><path d="M232 108 q 16 -18 30 -6 q -12 18 -30 6 z" /></g>
-                <g class="vine-leaf"><path d="M292 202 q -18 -14 -30 -2 q 14 16 30 2 z" /></g>
-                <g class="vine-leaf"><path d="M128 84 q 14 -18 28 -8 q -10 18 -28 8 z" /></g>
-              </svg>
-
-              <!-- butterflies -->
-              <div class="book-flutter" id="bookFlutter"></div>
-
-              <!-- the dragon, perched on the right edge -->
-              <div class="book-dragon" id="bookDragon" aria-hidden="true">
-                <svg viewBox="0 0 260 300">
-                  <defs>
-                    <linearGradient id="dragonBody" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stop-color="#4c1d95"/>
-                      <stop offset=".5" stop-color="#6d28d9"/>
-                      <stop offset="1" stop-color="#1e1b4b"/>
-                    </linearGradient>
-                    <linearGradient id="dragonWing" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stop-color="#a78bfa"/>
-                      <stop offset=".6" stop-color="#6d28d9"/>
-                      <stop offset="1" stop-color="#312e81"/>
-                    </linearGradient>
-                    <linearGradient id="flameGrad" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0" stop-color="#f5d0fe"/>
-                      <stop offset=".35" stop-color="#c084fc"/>
-                      <stop offset=".7" stop-color="#a855f7"/>
-                      <stop offset="1" stop-color="#7c3aed"/>
-                    </linearGradient>
-                    <radialGradient id="eyeGlow">
-                      <stop offset="0" stop-color="#fff"/>
-                      <stop offset=".4" stop-color="#fde68a"/>
-                      <stop offset="1" stop-color="#f59e0b"/>
-                    </radialGradient>
-                  </defs>
-
-                  <!-- wing -->
-                  <path class="d-wing" fill="url(#dragonWing)" d="M120 96 C 168 44, 232 40, 250 66 C 236 78, 236 96, 246 108 C 224 108, 214 124, 220 140 C 196 128, 168 132, 150 150 Z"/>
-                  <path class="d-wing-line" d="M150 96 C 180 78, 210 74, 232 82" />
-                  <path class="d-wing-line" d="M158 116 C 186 104, 210 102, 228 110" />
-
-                  <!-- body -->
-                  <path class="d-body" fill="url(#dragonBody)" d="M96 262 C 78 214, 86 168, 108 140 C 126 116, 156 106, 172 118 C 188 130, 186 152, 172 166 C 158 180, 150 200, 154 226 C 158 250, 150 268, 140 280 Z"/>
-
-                  <!-- neck + head -->
-                  <path class="d-neck" fill="url(#dragonBody)" d="M120 152 C 104 132, 92 112, 74 100 C 60 90, 44 88, 32 96 C 20 104, 16 120, 24 132 C 32 144, 48 146, 62 142 C 80 152, 96 172, 106 190 Z"/>
-                  <path class="d-head" fill="url(#dragonBody)" d="M34 96 C 18 92, 4 100, 0 116 C -2 132, 10 146, 26 146 C 40 146, 52 136, 54 122 C 56 108, 48 100, 34 96 Z"/>
-                  <path class="d-jaw" fill="#2e1065" d="M2 122 C 14 126, 30 128, 44 124 C 46 136, 34 146, 20 146 C 8 146, 0 136, 2 122 Z"/>
-
-                  <!-- horns + spikes -->
-                  <path class="d-horn" d="M40 92 C 40 74, 50 60, 66 54 C 58 70, 58 82, 56 92 Z"/>
-                  <path class="d-horn" d="M60 96 C 66 80, 78 70, 92 68 C 82 80, 78 90, 78 100 Z"/>
-                  <path class="d-spike" d="M120 138 l 14 -22 l 6 24 z"/>
-                  <path class="d-spike" d="M140 130 l 16 -20 l 4 24 z"/>
-                  <path class="d-spike" d="M110 170 l 16 -20 l 2 26 z"/>
-
-                  <!-- eye -->
-                  <ellipse class="d-eye" cx="26" cy="112" rx="7" ry="5.5" fill="url(#eyeGlow)"/>
-                  <circle class="d-pupil" cx="26" cy="112" r="2.4" fill="#1e1b4b"/>
-
-                  <!-- teeth -->
-                  <path class="d-teeth" d="M10 128 l 4 8 l 4 -8 l 4 8 l 4 -8 l 4 8 l 4 -8" />
-
-
-                  <!-- tail -->
-                  <path class="d-tail" fill="url(#dragonBody)" d="M140 280 C 176 272, 206 282, 224 300 C 196 296, 168 296, 148 292 Z"/>
-                </svg>
-
-                <!-- purple fire from the mouth (HTML so it always renders) -->
-                <div class="dragon-fire" id="dragonFire" aria-hidden="true">
-                  <span class="fire-core"></span>
-                  <span class="fire-outer"></span>
-                  <span class="ember e1"></span>
-                  <span class="ember e2"></span>
-                  <span class="ember e3"></span>
-                  <span class="ember e4"></span>
-                </div>
-              </div>
-              <div class="book-spine"></div>
-              <div class="book-block"></div>
-              <div class="book-edges" aria-hidden="true">
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span>
-              </div>
-
-              <div class="book-pages" id="bookPages">
-            <div class="book-page" data-page="0">
-              <span class="page-curl"></span>
-              <span class="book-page-no">01</span>
-              <div class="book-page-icon"><i class="fas fa-rocket"></i></div>
+            <div class="banner-cards" id="bannerCards">
+          <article class="banner-card" data-card="0">
+            <div class="banner-card-icon"><i class="fas fa-rocket"></i></div>
+            <div class="banner-card-body">
+              <span class="banner-card-no">01</span>
               <h3>FearLauncher</h3>
-              <p>One download, one login. Your skin, cape, cosmetics and mods arrive already signed in — no launcher setup, no folder hunting.</p>
-              <ul class="book-points"><li><i class="fas fa-check"></i>Android 8+ signed APK</li><li><i class="fas fa-check"></i>Auto-updating mods</li><li><i class="fas fa-check"></i>Built-in server list</li></ul>
+              <p>One download, one login. Skin, cape, cosmetics and mods arrive already signed in.</p>
+              <ul class="banner-card-points"><li><i class="fas fa-check"></i>Android 8+ signed APK</li><li><i class="fas fa-check"></i>Auto-updating mods</li><li><i class="fas fa-check"></i>Built-in server list</li></ul>
             </div>
-            <div class="book-page" data-page="1">
-              <span class="page-curl"></span>
-              <span class="book-page-no">02</span>
-              <div class="book-page-icon"><i class="fas fa-shirt"></i></div>
-              <h3>3D skin &amp; cape studio</h3>
-              <p>Paint a 64x64 skin, hang a cape, and spin it on a real 3D model before you save. Slim and classic both supported.</p>
-              <ul class="book-points"><li><i class="fas fa-check"></i>Live 3D preview</li><li><i class="fas fa-check"></i>Cape toggle</li><li><i class="fas fa-check"></i>1-click apply in game</li></ul>
+          </article>
+          <article class="banner-card" data-card="1">
+            <div class="banner-card-icon"><i class="fas fa-shirt"></i></div>
+            <div class="banner-card-body">
+              <span class="banner-card-no">02</span>
+              <h3>3D skin & cape studio</h3>
+              <p>Paint a 64x64 skin, hang a cape, spin it on a real 3D model before saving.</p>
+              <ul class="banner-card-points"><li><i class="fas fa-check"></i>Live 3D preview</li><li><i class="fas fa-check"></i>Cape toggle</li><li><i class="fas fa-check"></i>1-click apply</li></ul>
             </div>
-            <div class="book-page" data-page="2">
-              <span class="page-curl"></span>
-              <span class="book-page-no">03</span>
-              <div class="book-page-icon"><i class="fas fa-cube"></i></div>
+          </article>
+          <article class="banner-card" data-card="2">
+            <div class="banner-card-icon"><i class="fas fa-cube"></i></div>
+            <div class="banner-card-body">
+              <span class="banner-card-no">03</span>
               <h3>The store</h3>
-              <p>Mods, plugins, resource packs and shaders with real versions, real download counts and player ratings.</p>
-              <ul class="book-points"><li><i class="fas fa-check"></i>Filters per loader</li><li><i class="fas fa-check"></i>Coin or free</li><li><i class="fas fa-check"></i>Version history</li></ul>
+              <p>Mods, plugins, packs and shaders with real versions, download counts and ratings.</p>
+              <ul class="banner-card-points"><li><i class="fas fa-check"></i>Filters per loader</li><li><i class="fas fa-check"></i>Coin or free</li><li><i class="fas fa-check"></i>Version history</li></ul>
             </div>
-            <div class="book-page" data-page="3">
-              <span class="page-curl"></span>
-              <span class="book-page-no">04</span>
-              <div class="book-page-icon"><i class="fas fa-ranking-star"></i></div>
+          </article>
+          <article class="banner-card" data-card="3">
+            <div class="banner-card-icon"><i class="fas fa-ranking-star"></i></div>
+            <div class="banner-card-body">
+              <span class="banner-card-no">04</span>
               <h3>Weekly coin races</h3>
-              <p>Earn coins during the week to climb the board. Top three take 1000, 500 and 100 coins every Monday.</p>
-              <ul class="book-points"><li><i class="fas fa-check"></i>Resets Monday</li><li><i class="fas fa-check"></i>Past winners kept</li><li><i class="fas fa-check"></i>Launcher-time board too</li></ul>
+              <p>Top three take 1000 / 500 / 100 coins every Monday, with past winners kept.</p>
+              <ul class="banner-card-points"><li><i class="fas fa-check"></i>Resets Monday</li><li><i class="fas fa-check"></i>Past winners</li><li><i class="fas fa-check"></i>Launcher-time board</li></ul>
             </div>
-            <div class="book-page" data-page="4">
-              <span class="page-curl"></span>
-              <span class="book-page-no">05</span>
-              <div class="book-page-icon"><i class="fas fa-comment-dots"></i></div>
+          </article>
+          <article class="banner-card" data-card="4">
+            <div class="banner-card-icon"><i class="fas fa-comment-dots"></i></div>
+            <div class="banner-card-body">
+              <span class="banner-card-no">05</span>
               <h3>Messages</h3>
-              <p>A real inbox: group chats, reactions, quoted replies, seen ticks, typing dots and coin gifting, live.</p>
-              <ul class="book-points"><li><i class="fas fa-check"></i>Real-time</li><li><i class="fas fa-check"></i>7-day cleanup</li><li><i class="fas fa-check"></i>Presence in the header</li></ul>
+              <p>Group chats, reactions, quoted replies, seen ticks, typing dots and coin gifting, live.</p>
+              <ul class="banner-card-points"><li><i class="fas fa-check"></i>Real-time</li><li><i class="fas fa-check"></i>7-day cleanup</li><li><i class="fas fa-check"></i>Presence in header</li></ul>
             </div>
-            <div class="book-page" data-page="5">
-              <span class="page-curl"></span>
-              <span class="book-page-no">06</span>
-              <div class="book-page-icon"><i class="fas fa-id-card"></i></div>
+          </article>
+          <article class="banner-card" data-card="5">
+            <div class="banner-card-icon"><i class="fas fa-id-card"></i></div>
+            <div class="banner-card-body">
+              <span class="banner-card-no">06</span>
               <h3>Profiles</h3>
-              <p>A 3D character dashboard with badges earned from real activity, a featured project and followers you can browse.</p>
-              <ul class="book-points"><li><i class="fas fa-check"></i>Badges from real data</li><li><i class="fas fa-check"></i>Featured project</li><li><i class="fas fa-check"></i>Follower lists</li></ul>
+              <p>A 3D character dashboard with badges from real activity, a featured project and followers.</p>
+              <ul class="banner-card-points"><li><i class="fas fa-check"></i>Badges from data</li><li><i class="fas fa-check"></i>Featured project</li><li><i class="fas fa-check"></i>Follower lists</li></ul>
             </div>
-            <div class="book-page book-page--login" data-page="6">
-              <span class="page-curl"></span>
-              <span class="book-page-no">07</span>
-              <div class="book-page-icon"><i class="fas fa-right-to-bracket"></i></div>
+          </article>
+          <article class="banner-card banner-card--login" data-card="6">
+            <div class="banner-card-icon"><i class="fas fa-right-to-bracket"></i></div>
+            <div class="banner-card-body">
+              <span class="banner-card-no">07</span>
               <h3>Your turn</h3>
-              <p>Everything above is one account away. Sign in and the launcher, skins, coins and messages are already waiting.</p>
-              <div class="book-login-actions">
+              <p>Everything above is one account away. Sign in and the launcher, skins, coins and messages are waiting.</p>
+              <div class="banner-card-actions">
                 <button class="book-login-btn" data-booklogin="login"><i class="fas fa-right-to-bracket"></i> Log in</button>
                 <button class="book-login-btn secondary" data-booklogin="register"><i class="fas fa-user-plus"></i> Create account</button>
               </div>
-              <small class="book-login-note"><i class="fas fa-shield-halved"></i> Admin accounts unlock the panel after the security code.</small>
             </div>
-              </div>
-
-              <div class="book-cover" id="bookCover">
-                <div class="book-cover-front">
-                  <span class="book-rune"></span>
-                  <span class="book-corner tl"></span>
-                  <span class="book-corner tr"></span>
-                  <span class="book-corner bl"></span>
-                  <span class="book-corner br"></span>
-                  <img src="/logo.png?v=3" alt="" class="book-cover-logo" />
-                  <b>Craftyn<span>MC</span></b>
-                  <small>FearLauncher handbook</small>
-                </div>
-                <div class="book-cover-back"></div>
-              </div>
+          </article>
             </div>
           </div>
 
-          <div class="book-dots" id="bookDots"></div>
+          <div class="banner-dots" id="bannerDots"></div>
         </div>
       </section>
 
-      <section class="sx-pin" id="scenes" data-pin data-steps="3">
+<section class="sx-pin" id="scenes" data-pin data-steps="3">
         <div class="pin-sticky">
           <div class="pin-copy">
             <span class="pin-kicker"><i class="fas fa-shirt"></i> Scene 01 — Skin studio</span>
@@ -1972,7 +1875,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07y</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07z</div>
   </main>
 </div>
 
@@ -2057,8 +1960,8 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-07y"></script>
-<script src="/js/scroll-fx.js?v=2026-12-07y"></script>
-  <script src="/js/smooth.js?v=2026-12-07y" defer></script>
+<script src="/js/app-main.js?v=2026-12-07z"></script>
+<script src="/js/scroll-fx.js?v=2026-12-07z"></script>
+  <script src="/js/smooth.js?v=2026-12-07z" defer></script>
 </body>
 </html>
