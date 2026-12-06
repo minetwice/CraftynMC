@@ -1052,6 +1052,7 @@ async function loadCustomization() {
       b.classList.toggle("on", b.getAttribute("data-banner") === custState.banner);
     });
 
+    studioExtraFill(p);
     custRenderPreview();
   } catch (e) { /* keep the form usable */ }
 }
@@ -1069,6 +1070,17 @@ async function saveCustomization() {
     favouriteMode: custVal("custMode"),
     accent: custState.accent,
     banner: custState.banner,
+    featuredProject: {
+      name: custVal("featName"),
+      category: custVal("featCat"),
+      link: custVal("featLink"),
+    },
+    notifyPrefs: {
+      messages: !!(document.getElementById("prefMessages") || {}).checked,
+      follows: !!(document.getElementById("prefFollows") || {}).checked,
+      coins: !!(document.getElementById("prefCoins") || {}).checked,
+      badges: !!(document.getElementById("prefBadges") || {}).checked,
+    },
     links: {
       youtube: custVal("linkYoutube"),
       discord: custVal("linkDiscord"),
@@ -1384,6 +1396,27 @@ async function openPlayerDashboard(username) {
     document.getElementById("pdmStats").innerHTML = stats.map(function (x) {
       return '<span><i class="fas ' + x[0] + '"></i> ' + x[1] + "</span>";
     }).join("");
+
+    var badges = p.badges || [];
+    var bEl = document.getElementById("pdmBadges");
+    if (bEl) {
+      bEl.innerHTML = badges.map(function (b) {
+        return '<span><i class="fas ' + (b.icon || "fa-award") + '"></i> ' + b.label + "</span>";
+      }).join("");
+    }
+
+    var fp = p.featuredProject || {};
+    var fEl = document.getElementById("pdmFeatured");
+    if (fEl) {
+      if (fp.name) {
+        fEl.hidden = false;
+        fEl.innerHTML = '<b><i class="fas fa-thumbtack"></i> ' + fp.name + '</b>' +
+          (fp.category ? fp.category + " · " : "") +
+          (fp.link ? '<a href="' + fp.link + '" target="_blank" rel="noopener noreferrer">open</a>' : "");
+      } else {
+        fEl.hidden = true;
+      }
+    }
 
     var links = p.links || {};
     var chips = ["youtube", "discord", "twitch", "x", "github", "website"]
@@ -1925,6 +1958,7 @@ async function loadInbox() {
       c.unread = unread[String(c.with).toLowerCase()] || 0;
     });
 
+    loadOnlineFriends();
     if (badge) { badge.hidden = total === 0; badge.textContent = total; }
     if (navBadge) { navBadge.hidden = total === 0; navBadge.textContent = total > 9 ? "9+" : String(total); }
 
@@ -1950,6 +1984,12 @@ function dmRenderList() {
 
   list.innerHTML = rows.map(function (c) {
     var unread = c.unread || 0;
+    if (c.kind === "group") {
+      return '<button class="dm-row" data-group="' + c.groupId + '" data-name="' + c.with + '">' +
+        '<span class="dm-row-face"><i class="fas fa-users"></i></span>' +
+        '<span class="dm-row-meta"><b>' + c.with + '</b><span>' + (c.last || "").slice(0, 40) + '</span></span>' +
+        '<span style="font-size:10px;color:var(--ink-3);font-weight:800">' + dmTime(c.at) + '</span></button>';
+    }
     return '<button class="dm-row' + (dmActive === c.with ? " on" : "") + '" data-dm="' + c.with + '">' +
       '<span class="dm-row-face">' + dmFaceHtml({ username: c.with }) + '</span>' +
       '<span class="dm-row-meta"><b>' + c.with + '</b><span>' + (c.last || "").slice(0, 40) + '</span></span>' +
@@ -1962,6 +2002,8 @@ function dmRenderList() {
 
 async function openDm(username) {
   if (!username) return;
+  dmKind = "dm";
+  dmGroupId = null;
   dmActive = username;
   showSection("messages");
 
@@ -2012,11 +2054,7 @@ async function dmLoadThread(username) {
     if (!r.ok) throw new Error(data.error || "failed");
     var msgs = data.messages || [];
 
-    body.innerHTML = msgs.length ? msgs.map(function (m) {
-      var tick = m.mine ? '<span class="tick">' + (m.seen ? "Seen" : "Sent") + "</span>" : "";
-      return '<div class="dm-bubble' + (m.mine ? " mine" : "") + '">' + m.text + tick +
-        '<time>' + dmTime(m.at) + '</time></div>';
-    }).join("") : '<div class="search-empty">No messages yet. Say hi.</div>';
+    body.innerHTML = msgs.length ? msgs.map(dmBubbleHtml).join("") : '<div class="search-empty">No messages yet. Say hi.</div>';
     body.scrollTop = body.scrollHeight;
   } catch (e) {
     body.innerHTML = '<div class="search-empty">Could not load this chat.</div>';
@@ -2051,7 +2089,7 @@ document.addEventListener("click", function (e) {
   var row = e.target.closest && e.target.closest("[data-dm]");
   if (row) { openDm(row.getAttribute("data-dm")); return; }
 
-  if (e.target.closest && e.target.closest("#dmSend")) { dmSend(); return; }
+  if (e.target.closest && e.target.closest("#dmSend")) { dmSendCurrent(); return; }
 
   if (e.target.closest && e.target.closest("#dmBack")) {
     var wrap = document.getElementById("dmWrap");
@@ -2070,7 +2108,276 @@ document.addEventListener("input", function (e) {
 });
 
 document.addEventListener("keydown", function (e) {
-  if (e.key === "Enter" && e.target && e.target.id === "dmText") { e.preventDefault(); dmSend(); }
+  if (e.key === "Enter" && e.target && e.target.id === "dmText") { e.preventDefault(); dmSendCurrent(); }
+});
+
+
+/* ============================================================
+   MESSAGES v2 — friends strip, groups, reactions, reply, gift, SSE
+   ============================================================ */
+var dmKind = "dm";          // "dm" | "group"
+var dmGroupId = null;
+var dmReply = null;
+var dmTypingTimer = null;
+var dmLastTyping = 0;
+
+async function loadOnlineFriends() {
+  var strip = document.getElementById("dmFriends");
+  var token = getToken();
+  if (!strip || !token) return;
+  try {
+    var r = await fetch(API + "/api/friends/online", { headers: { Authorization: "Bearer " + token } });
+    var d = await r.json();
+    var friends = d.friends || [];
+    strip.innerHTML = friends.slice(0, 14).map(function (f) {
+      return '<button class="dm-friend" data-dm="' + f.username + '" title="' + f.username + ' (' + f.state + ')">' +
+        '<span>' + dmFaceHtml(f) + '</span><small>' + f.username.slice(0, 7) + '</small></button>';
+    }).join("");
+  } catch (e) { strip.innerHTML = ""; }
+}
+
+function dmBubbleHtml(m) {
+  var quote = m.replyTo
+    ? '<div class="dm-quote"><b>' + (m.replyTo.from || "") + '</b> ' + (m.replyTo.text || "").slice(0, 90) + '</div>'
+    : "";
+  var gift = m.gift ? '<div class="dm-gift-badge"><i class="fas fa-coins"></i> ' + fmtNum(m.gift) + ' coins</div>' : "";
+  var tick = m.mine ? '<span class="tick">' + (m.seen ? "Seen" : "Sent") + "</span>" : "";
+  var reacts = (m.reactions || []).length
+    ? '<div class="dm-reactions">' + m.reactions.map(function (r) { return '<span>' + r.emoji + "</span>"; }).join("") + "</div>"
+    : "";
+  var bar = '<div class="dm-react-bar">' +
+    ["👍", "🔥", "😂", "❤️"].map(function (e) {
+      return '<button data-react="' + e + '" data-msg="' + m.id + '">' + e + "</button>";
+    }).join("") +
+    '<button data-replymsg="' + m.id + '" data-replyfrom="' + (m.from || "") + '" data-replytext="' + (m.text || "").replace(/"/g, "&quot;").slice(0, 90) + '" title="Reply">↩</button>' +
+    "</div>";
+
+  return '<div class="dm-bubble' + (m.mine ? " mine" : "") + '" data-id="' + m.id + '">' + bar + quote + gift + m.text + tick +
+    '<time>' + dmTime(m.at) + '</time>' + reacts + "</div>";
+}
+
+async function openGroup(id, name) {
+  dmKind = "group";
+  dmGroupId = id;
+  dmActive = null;
+  showSection("messages");
+  var wrap = document.getElementById("dmWrap");
+  if (wrap) wrap.classList.add("thread-open");
+  document.getElementById("dmThread").hidden = false;
+  document.getElementById("dmEmpty").hidden = true;
+  document.getElementById("dmName").textContent = name || "Group";
+  var face = document.getElementById("dmFace");
+  if (face) face.innerHTML = '<i class="fas fa-users"></i>';
+  var pres = document.getElementById("dmPresence");
+  if (pres) { pres.className = "dm-presence"; pres.textContent = "group chat"; }
+
+  var token = getToken();
+  var body = document.getElementById("dmBody");
+  body.innerHTML = '<div class="search-empty">Loading...</div>';
+  try {
+    var r = await fetch(API + "/api/chat/group/" + encodeURIComponent(id), { headers: { Authorization: "Bearer " + token } });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "failed");
+    var msgs = d.messages || [];
+    body.innerHTML = msgs.length ? msgs.map(dmBubbleHtml).join("") : '<div class="search-empty">No messages yet. Say hi.</div>';
+    body.scrollTop = body.scrollHeight;
+  } catch (e) {
+    body.innerHTML = '<div class="search-empty">Could not load this group.</div>';
+  }
+}
+
+async function dmSendCurrent() {
+  var input = document.getElementById("dmText");
+  var msg = document.getElementById("dmMsg");
+  var token = getToken();
+  if (!input || !token) return;
+  var text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+
+  var url = dmKind === "group"
+    ? API + "/api/chat/group/" + encodeURIComponent(dmGroupId)
+    : API + "/api/chat/" + encodeURIComponent(dmActive);
+
+  var payload = { text: text };
+  if (dmReply && dmKind === "dm") payload.replyTo = dmReply;
+
+  try {
+    var r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify(payload),
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "failed");
+    dmReply = null;
+    var bar = document.getElementById("dmReplyBar");
+    if (bar) bar.hidden = true;
+    if (msg) { msg.className = "msg success"; msg.textContent = ""; }
+    if (dmKind === "group") openGroup(dmGroupId, document.getElementById("dmName").textContent);
+    else dmLoadThread(dmActive);
+  } catch (e) {
+    if (msg) { msg.className = "msg error"; msg.textContent = e.message || "Message could not be sent."; }
+  }
+}
+
+function dmShowTyping(who) {
+  var el = document.getElementById("dmTyping");
+  if (!el) return;
+  el.hidden = false;
+  el.textContent = who + " is typing...";
+  clearTimeout(el.__t);
+  el.__t = setTimeout(function () { el.hidden = true; }, 2600);
+}
+
+function dmSendTyping() {
+  var token = getToken();
+  if (!token || dmKind !== "dm" || !dmActive) return;
+  var now = Date.now();
+  if (now - dmLastTyping < 2200) return;
+  dmLastTyping = now;
+  fetch(API + "/api/chat/" + encodeURIComponent(dmActive) + "/typing", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token },
+  }).catch(function () {});
+}
+
+async function dmGift() {
+  var token = getToken();
+  if (!token || dmKind !== "dm" || !dmActive) return;
+  var amount = window.prompt("How many coins do you want to send to " + dmActive + "?", "50");
+  if (!amount) return;
+  try {
+    var r = await fetch(API + "/api/chat/" + encodeURIComponent(dmActive) + "/gift", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ amount: parseInt(amount, 10) || 0 }),
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "failed");
+    messageToast("Sent " + amount + " coins to " + dmActive);
+    if (d.coins != null) { var c = document.getElementById("dashCoins"); if (c) c.textContent = fmtNum(d.coins); }
+    dmLoadThread(dmActive);
+  } catch (e) {
+    roleToast(e.message || "Could not send coins.");
+  }
+}
+
+async function dmReact(msgId, emoji) {
+  var token = getToken();
+  if (!token || !msgId) return;
+  try {
+    await fetch(API + "/api/chat/message/" + encodeURIComponent(msgId) + "/react", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ emoji: emoji }),
+    });
+    if (dmKind === "group") openGroup(dmGroupId, document.getElementById("dmName").textContent);
+    else if (dmActive) dmLoadThread(dmActive);
+  } catch (e) {}
+}
+
+function startChatStream() {
+  var token = getToken();
+  if (!token || !window.EventSource) return;
+  if (window.__chatStream) { try { window.__chatStream.close(); } catch (e) {} }
+
+  var es = new EventSource(API + "/api/chat/stream?token=" + encodeURIComponent(token));
+  es.addEventListener("message", function (ev) {
+    var d = {};
+    try { d = JSON.parse(ev.data || "{}"); } catch (e) {}
+    if (dmKind === "dm" && dmActive && d.from && String(d.from).toLowerCase() === String(dmActive).toLowerCase()) {
+      dmLoadThread(dmActive);
+    }
+    loadInbox();
+    pollUnread(true);
+  });
+  es.addEventListener("typing", function (ev) {
+    var d = {};
+    try { d = JSON.parse(ev.data || "{}"); } catch (e) {}
+    if (dmActive && d.from && String(d.from).toLowerCase() === String(dmActive).toLowerCase()) dmShowTyping(d.from);
+  });
+  window.__chatStream = es;
+}
+
+/* ---------- studio: featured project + notification prefs ---------- */
+function studioExtraFill(p) {
+  var f = p.featuredProject || {};
+  var set = function (id, v) { var el = document.getElementById(id); if (el) el.value = v || ""; };
+  set("featName", f.name);
+  set("featCat", f.category);
+  set("featLink", f.link);
+
+  var prefs = p.notifyPrefs || {};
+  var chk = function (id, v) { var el = document.getElementById(id); if (el) el.checked = v !== false; };
+  chk("prefMessages", prefs.messages);
+  chk("prefFollows", prefs.follows);
+  chk("prefCoins", prefs.coins);
+  chk("prefBadges", prefs.badges);
+}
+
+
+document.addEventListener("click", function (e) {
+  var g = e.target.closest && e.target.closest("[data-group]");
+  if (g) { openGroup(g.getAttribute("data-group"), g.getAttribute("data-name")); return; }
+
+  if (e.target.closest && e.target.closest("#dmNewGroup")) {
+    var ov = document.getElementById("groupOverlay");
+    if (ov) { ov.classList.add("open"); ov.setAttribute("aria-hidden", "false"); }
+    return;
+  }
+  if (e.target.closest && e.target.closest("#groupClose")) {
+    var ov2 = document.getElementById("groupOverlay");
+    if (ov2) { ov2.classList.remove("open"); ov2.setAttribute("aria-hidden", "true"); }
+    return;
+  }
+  if (e.target.closest && e.target.closest("#groupCreate")) {
+    var token = getToken();
+    var msg = document.getElementById("groupMsg");
+    var name = (document.getElementById("groupName") || {}).value || "";
+    var members = ((document.getElementById("groupMembers") || {}).value || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+    fetch(API + "/api/chat/groups", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ name: name, members: members }),
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.d.error || "failed");
+        if (msg) { msg.className = "msg success"; msg.textContent = "Group created."; }
+        document.getElementById("groupOverlay").classList.remove("open");
+        loadInbox();
+        openGroup(res.d.group.id, res.d.group.name);
+      })
+      .catch(function (err) { if (msg) { msg.className = "msg error"; msg.textContent = err.message; } });
+    return;
+  }
+
+  if (e.target.closest && e.target.closest("#dmGift")) { dmGift(); return; }
+
+  var react = e.target.closest && e.target.closest("[data-react]");
+  if (react) { dmReact(react.getAttribute("data-msg"), react.getAttribute("data-react")); return; }
+
+  var rep = e.target.closest && e.target.closest("[data-replymsg]");
+  if (rep) {
+    dmReply = { id: rep.getAttribute("data-replymsg"), from: rep.getAttribute("data-replyfrom"), text: rep.getAttribute("data-replytext") };
+    var bar = document.getElementById("dmReplyBar");
+    if (bar) {
+      bar.hidden = false;
+      document.getElementById("dmReplyWho").textContent = dmReply.from;
+      document.getElementById("dmReplyText").textContent = dmReply.text.slice(0, 60);
+    }
+    return;
+  }
+  if (e.target.closest && e.target.closest("#dmReplyCancel")) {
+    dmReply = null;
+    var bar2 = document.getElementById("dmReplyBar");
+    if (bar2) bar2.hidden = true;
+    return;
+  }
+});
+
+document.addEventListener("input", function (e) {
+  if (e.target && e.target.id === "dmText") dmSendTyping();
 });
 
 async function loadDashboard() {
@@ -2092,6 +2399,7 @@ async function loadDashboard() {
     pollUnread(true);
     clearInterval(window.__unreadTimer);
     window.__unreadTimer = setInterval(function () { pollUnread(true); }, 25000);
+    startChatStream();
     loadPublicStats();
     loadTrending();
   } catch (e) { console.error(e); }

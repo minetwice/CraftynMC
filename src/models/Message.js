@@ -11,6 +11,19 @@ const MessageSchema = new mongoose.Schema(
         to: { type: String, required: true, index: true },
         text: { type: String, required: true, maxlength: 500 },
         readAt: { type: Date, default: null },
+        /* emoji reactions: [{ user, emoji }] */
+        reactions: {
+            type: [{ user: String, emoji: String }],
+            default: [],
+        },
+        /* quoted message when someone replies */
+        replyTo: {
+            id: { type: String, default: null },
+            from: { type: String, default: "" },
+            text: { type: String, default: "" },
+        },
+        /* gift payload: { amount } when the message carries coins */
+        gift: { type: Number, default: 0 },
         createdAt: { type: Date, default: Date.now },
         expireAt: { type: Date, required: true },
     },

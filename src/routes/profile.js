@@ -17,6 +17,24 @@ function isPng(buffer) {
     return buffer.length > 8 && buffer.subarray(0, 8).equals(sig);
 }
 
+
+/* Badges are derived from real data — nothing is invented. */
+function badgesFor(user) {
+    const out = [];
+    const joined = user.createdAt ? new Date(user.createdAt).getTime() : Date.now();
+    const earlyCut = new Date("2026-12-15T00:00:00Z").getTime();
+
+    if (joined < earlyCut) out.push({ id: "early", label: "Early player", icon: "fa-seedling" });
+    if (user.premium) out.push({ id: "premium", label: "Premium", icon: "fa-star" });
+    if (user.role === "admin" || user.role === "superadmin") out.push({ id: "staff", label: "Staff", icon: "fa-shield-halved" });
+    else if (user.role === "moderator") out.push({ id: "mod", label: "Moderator", icon: "fa-gavel" });
+    if ((user.coins || 0) >= 10000) out.push({ id: "rich", label: "10k club", icon: "fa-coins" });
+    if ((user.profileViews || 0) >= 100) out.push({ id: "popular", label: "Popular", icon: "fa-fire" });
+    if ((user.cosmetics || []).length >= 3) out.push({ id: "collector", label: "Collector", icon: "fa-gem" });
+    if ((user.onlineSeconds || 0) >= 36000) out.push({ id: "grinder", label: "10h online", icon: "fa-clock" });
+    return out;
+}
+
 function profilePayload(user) {
     return {
         username: user.username,
@@ -51,6 +69,18 @@ function profilePayload(user) {
             website: (user.links && user.links.website) || "",
         },
         profileViews: user.profileViews || 0,
+        badges: badgesFor(user),
+        featuredProject: {
+            name: (user.featuredProject && user.featuredProject.name) || "",
+            category: (user.featuredProject && user.featuredProject.category) || "",
+            link: (user.featuredProject && user.featuredProject.link) || "",
+        },
+        notifyPrefs: {
+            messages: !(user.notifyPrefs && user.notifyPrefs.messages === false),
+            follows: !(user.notifyPrefs && user.notifyPrefs.follows === false),
+            coins: !(user.notifyPrefs && user.notifyPrefs.coins === false),
+            badges: !(user.notifyPrefs && user.notifyPrefs.badges === false),
+        },
         cosmetics: (user.cosmetics || []).filter((c) => c && c.equipped).map((c) => c.id),
         premium: !!user.premium,
     };
@@ -129,6 +159,25 @@ router.put("/api/profile", requireAuth, async (req, res) => {
             x: cleanLink(links.x !== undefined ? links.x : cur.x, 60),
             github: cleanLink(links.github !== undefined ? links.github : cur.github, 60),
             website: cleanLink(links.website !== undefined ? links.website : cur.website, 160),
+        };
+    }
+
+    const { featuredProject, notifyPrefs } = req.body || {};
+
+    if (featuredProject && typeof featuredProject === "object") {
+        req.user.featuredProject = {
+            name: String(featuredProject.name || "").slice(0, 60),
+            category: String(featuredProject.category || "").slice(0, 20),
+            link: cleanLink(featuredProject.link, 160),
+        };
+    }
+
+    if (notifyPrefs && typeof notifyPrefs === "object") {
+        req.user.notifyPrefs = {
+            messages: notifyPrefs.messages !== false,
+            follows: notifyPrefs.follows !== false,
+            coins: notifyPrefs.coins !== false,
+            badges: notifyPrefs.badges !== false,
         };
     }
 

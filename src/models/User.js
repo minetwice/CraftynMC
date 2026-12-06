@@ -37,6 +37,17 @@ const UserSchema = new mongoose.Schema(
             website: { type: String, default: "", maxlength: 160 },
         },
         profileViews: { type: Number, default: 0 },
+        featuredProject: {
+            name: { type: String, default: "", maxlength: 60 },
+            category: { type: String, default: "", maxlength: 20 },
+            link: { type: String, default: "", maxlength: 160 },
+        },
+        notifyPrefs: {
+            messages: { type: Boolean, default: true },
+            follows: { type: Boolean, default: true },
+            coins: { type: Boolean, default: true },
+            badges: { type: Boolean, default: true },
+        },
 
         // Skin data
         skinPngBase64: { type: String, default: null },

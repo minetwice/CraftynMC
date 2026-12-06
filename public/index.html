@@ -126,7 +126,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-07d" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-07e" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -1094,6 +1094,22 @@
             <button class="banner-swatch bn-midnight" data-banner="midnight">Midnight</button>
           </div>
 
+          <div class="card-header" style="margin:22px 0 12px"><div class="card-title"><i class="fas fa-thumbtack"></i> Featured project</div></div>
+          <div class="grid-2" style="gap:12px">
+            <div><label class="field-label">Project name</label><input id="featName" placeholder="My skyblock map" maxlength="60" /></div>
+            <div><label class="field-label">Category</label><input id="featCat" placeholder="mods / skins / map" maxlength="20" /></div>
+          </div>
+          <label class="field-label">Link</label>
+          <input id="featLink" placeholder="https://..." maxlength="160" />
+
+          <div class="card-header" style="margin:22px 0 12px"><div class="card-title"><i class="fas fa-bell"></i> Notifications</div></div>
+          <div class="pref-list">
+            <label class="pref"><input type="checkbox" id="prefMessages" checked /> Messages</label>
+            <label class="pref"><input type="checkbox" id="prefFollows" checked /> New followers</label>
+            <label class="pref"><input type="checkbox" id="prefCoins" checked /> Coins</label>
+            <label class="pref"><input type="checkbox" id="prefBadges" checked /> Badges</label>
+          </div>
+
           <div class="card-header" style="margin:22px 0 12px"><div class="card-title"><i class="fas fa-link"></i> Where people can find you</div></div>
           <div class="grid-2" style="gap:12px">
             <div><label class="field-label"><i class="fab fa-youtube"></i> YouTube</label><input id="linkYoutube" placeholder="https://youtube.com/@you" maxlength="120" /></div>
@@ -1199,6 +1215,8 @@
           <p class="pdm-desc" id="pdmDesc"></p>
 
           <div class="pl-stats" id="pdmStats"></div>
+          <div class="pdm-badges" id="pdmBadges"></div>
+          <div class="pdm-featured" id="pdmFeatured" hidden></div>
           <div class="pl-links" id="pdmLinks"></div>
 
           <div class="pdm-actions">
@@ -1253,6 +1271,8 @@
             <b><i class="fas fa-inbox"></i> Chats</b>
             <span class="dm-unread-total" id="dmUnreadTotal" hidden>0</span>
           </div>
+          <div class="dm-friends" id="dmFriends"></div>
+          <button class="dm-newgroup" id="dmNewGroup"><i class="fas fa-users"></i> New group</button>
           <label class="search-field dm-search">
             <i class="fas fa-magnifying-glass"></i>
             <input type="text" id="dmSearch" placeholder="Search people..." autocomplete="off" />
@@ -1275,11 +1295,17 @@
                 <b id="dmName">Player</b>
                 <span id="dmPresence" class="dm-presence">offline</span>
               </div>
+              <span class="dm-typing" id="dmTyping" hidden></span>
+              <button class="dm-profile" id="dmGift" title="Send coins"><i class="fas fa-coins"></i></button>
               <button class="dm-profile" id="dmOpenProfile" title="Open profile"><i class="fas fa-id-card"></i></button>
             </div>
 
             <div class="dm-body" id="dmBody"></div>
 
+            <div class="dm-reply" id="dmReplyBar" hidden>
+              <span><i class="fas fa-reply"></i> <b id="dmReplyWho"></b> <span id="dmReplyText"></span></span>
+              <button id="dmReplyCancel" aria-label="Cancel reply"><i class="fas fa-xmark"></i></button>
+            </div>
             <div class="dm-compose">
               <input type="text" id="dmText" placeholder="Write a message..." maxlength="500" autocomplete="off" />
               <button id="dmSend" aria-label="Send"><i class="fas fa-paper-plane"></i></button>
@@ -1287,6 +1313,21 @@
             <div class="msg" id="dmMsg"></div>
           </div>
         </section>
+      </div>
+    </div>
+
+    <!-- new group dialog -->
+    <div class="pdm-overlay" id="groupOverlay" aria-hidden="true">
+      <div class="pdm" style="grid-template-columns:1fr;max-width:520px" role="dialog" aria-label="New group">
+        <button class="pdm-close" id="groupClose" aria-label="Close"><i class="fas fa-xmark"></i></button>
+        <h2 style="font-family:'Outfit',sans-serif;font-size:20px;font-weight:900;margin:0 0 4px">New group chat</h2>
+        <p style="margin:0 0 16px;font-size:13px;color:var(--ink-2)">Name the party and add the players you want in it.</p>
+        <label class="field-label">Group name</label>
+        <input id="groupName" placeholder="Skyblock squad" maxlength="40" />
+        <label class="field-label">Members (comma separated usernames)</label>
+        <input id="groupMembers" placeholder="sikandar, twicefear" maxlength="300" />
+        <button id="groupCreate" class="full-width" style="margin-top:14px"><i class="fas fa-users"></i> Create group</button>
+        <div class="msg" id="groupMsg"></div>
       </div>
     </div>
 
@@ -1519,7 +1560,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07d</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07e</div>
   </main>
 </div>
 
@@ -1580,7 +1621,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-07d"></script>
-<script src="/js/scroll-fx.js?v=2026-12-07d"></script>
+<script src="/js/app-main.js?v=2026-12-07e"></script>
+<script src="/js/scroll-fx.js?v=2026-12-07e"></script>
 </body>
 </html>

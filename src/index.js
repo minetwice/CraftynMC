@@ -20,6 +20,7 @@ const presenceRoutes = require("./routes/presence");
 const analyticsRoutes = require("./routes/analytics");
 const recommendRoutes = require("./routes/recommend");
 const chatRoutes = require("./routes/chat");
+const friendRoutes = require("./routes/friends");
 const leaderboardRoutes = require("./routes/leaderboard");
 const followRoutes = require("./routes/follow");
 const notificationRoutes = require("./routes/notifications");
@@ -528,6 +529,7 @@ async function main() {
     app.use(express.json({ limit: "2mb" }));
     app.use(recommendRoutes);
     app.use(chatRoutes);
+    app.use(friendRoutes);
     app.use(noSqlGuard);
 
     // Per-IP limits on the sensitive endpoints.
