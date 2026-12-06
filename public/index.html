@@ -454,6 +454,16 @@
             <button id="loginBtn" class="full-width"><i class="fas fa-right-to-bracket"></i> Log In</button>
             <div class="msg" id="loginMsg"></div>
 
+            <!-- opens when the server asks for an email confirmation -->
+            <div class="gate-inline" id="emailCodeBox" hidden>
+              <p class="gate-inline-note"><i class="fas fa-envelope"></i> <span id="emailCodeNote">Enter the code we emailed you.</span></p>
+              <label class="field-label">Email code</label>
+              <input id="emailCodeInput" placeholder="6-digit code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" />
+              <button id="emailCodeBtn" class="full-width"><i class="fas fa-check"></i> Confirm and sign in</button>
+              <div class="msg" id="emailCodeMsg"></div>
+              <small class="gate-hint-text">The code expires in 10 minutes. If it is not in your inbox, check spam.</small>
+            </div>
+
             <!-- opens by itself after an admin password is confirmed -->
             <div class="gate-inline" id="gateInline" hidden>
               <p class="gate-inline-note"><i class="fas fa-shield-halved"></i> Password confirmed. Enter the security code to open the admin panel.</p>
@@ -925,7 +935,7 @@
           <div class="card-title"><i class="fas fa-arrow-right-arrow-left"></i> Transactions</div>
           <button class="secondary" id="txRefresh" style="padding:8px 16px;font-size:12.5px"><i class="fas fa-rotate"></i> Refresh</button>
         </div>
-        <div class="tx-list" id="txList"><div class="tx-empty">History load ho rahi hai...</div></div>
+        <div class="tx-list" id="txList"><div class="tx-empty">Loading history...</div></div>
       </div>
 
       <div class="card" data-reveal style="margin-top:18px">
@@ -944,7 +954,7 @@
       <div class="sx-head" data-reveal>
         <span class="sx-head-kicker"><i class="fas fa-ranking-star"></i> Weekly season</span>
         <h1>Leaderboard</h1>
-        <p>Har Monday naya season. Sirf us hafte me kamaye coins ginte hain — purana balance nahi. Top 3 ko 1000 / 500 / 100 coins, seedha wallet me.</p>
+        <p>A new season every Monday. Only coins earned that week count — older balance is ignored. The top three get 1000 / 500 / 100 coins, straight into the wallet.</p>
         <div class="sx-head-chips">
           <span class="sx-chip"><i class="fas fa-coins"></i>Coins earned</span>
           <span class="sx-chip"><i class="fas fa-clock"></i>FearLauncher time</span>
@@ -982,7 +992,7 @@
           </div>
 
           <div class="podium" id="lbPodium"></div>
-          <div id="lbList"><div class="search-empty">Standings load ho rahi hain...</div></div>
+          <div id="lbList"><div class="search-empty">Loading standings...</div></div>
         </div>
       </div>
 
@@ -995,7 +1005,7 @@
           <button class="lb-winner-tab on" data-wboard="coins"><i class="fas fa-coins"></i> Coins winners</button>
           <button class="lb-winner-tab" data-wboard="online"><i class="fas fa-clock"></i> Online winners</button>
         </div>
-        <div id="lbWinners"><div class="search-empty">Abhi koi season complete nahi hua.</div></div>
+        <div id="lbWinners"><div class="search-empty">No season has finished yet.</div></div>
       </div>
     </div>
 
@@ -1016,7 +1026,7 @@
         <div class="ad-top">
           <div>
             <h2 class="ad-title">Watch an ad, get 50 coins</h2>
-            <p class="ad-sub">Ek chhota rewarded ad dekho aur seedha wallet me 50 coins. Din me 10 ads tak — koi paisa nahi lagta.</p>
+            <p class="ad-sub">Watch one short rewarded ad for 50 coins straight into your wallet. Up to 10 ads a day, free.</p>
           </div>
           <div class="ad-reward"><b>+50</b><span>coins per ad</span></div>
         </div>
@@ -1046,7 +1056,7 @@
         <div class="earn-card">
           <i class="ico fas fa-video"></i>
           <b>Watch an ad</b>
-          <p id="earnAdText">Har ad ke 50 coins — din me 10 ads tak.</p>
+          <p id="earnAdText">50 coins per ad — up to 10 ads a day.</p>
           <span class="amt" id="earnAdAmt">+50 per ad</span>
           <button class="full-width" id="earnAdBtn"><i class="fas fa-play"></i> Watch &amp; earn</button>
         </div>
@@ -1230,7 +1240,7 @@
       <div class="sx-head sx-head--cyan" data-reveal>
         <span class="sx-head-kicker"><i class="fas fa-users"></i> Players</span>
         <h1>Find anyone on CraftynMC</h1>
-        <p>Har player yahan hai. Naam ka aadha hissa likho to suggestion aayega, ya poora grid browse karo. Kisi card pe click karo — unka profile dashboard khulega.</p>
+        <p>Every player is here. Type part of a name for suggestions, or browse the whole grid. Click any card to open that player dashboard.</p>
         <div class="sx-head-chips">
           <span class="sx-chip"><i class="fas fa-cube"></i>3D character</span>
           <span class="sx-chip"><i class="fas fa-user-plus"></i>Follow</span>
@@ -1259,7 +1269,7 @@
           <span class="tier-badge tier-free" id="plCount">loading...</span>
         </div>
 
-        <div class="pl-grid" id="plGrid"><div class="search-empty">Players load ho rahe hain...</div></div>
+        <div class="pl-grid" id="plGrid"><div class="search-empty">Loading players...</div></div>
 
         <div class="pl-pager" id="plPager"></div>
       </div>

@@ -273,7 +273,7 @@ function lbRenderBoard(key) {
   if (sub) {
     sub.textContent = key === "online"
       ? "Seconds logged in the launcher this season — play time, not balance."
-      : "Sirf is hafte me kamaye coins — purana balance nahi ginta.";
+      : "Only coins earned this week count — older balance is ignored.";
   }
 
   /* podium: 2nd, 1st, 3rd */
@@ -300,7 +300,7 @@ function lbRenderBoard(key) {
   if (!list) return;
   var rest = top.slice(3);
   if (!rest.length) {
-    list.innerHTML = '<div class="search-empty">Board khali hai — is hafte coins kamao aur jagah banao.</div>';
+    list.innerHTML = '<div class="search-empty">The board is empty — earn coins this week to take a spot.</div>';
     return;
   }
   var max = 1;
@@ -325,7 +325,7 @@ function lbRenderWinners() {
   if (!box) return;
   var seasons = (lbData && lbData.pastSeasons) || [];
   if (!seasons.length) {
-    box.innerHTML = '<div class="search-empty">Abhi koi season complete nahi hua — pehla winner is hafte ke end me.</div>';
+    box.innerHTML = '<div class="search-empty">No season has finished yet — the first winner appears at the end of this week.</div>';
     return;
   }
 
@@ -353,12 +353,12 @@ function lbRenderWinners() {
       lines + '</div></div></div>';
   });
 
-  box.innerHTML = html || '<div class="search-empty">Is board pe abhi koi season complete nahi hua.</div>';
+  box.innerHTML = html || '<div class="search-empty">No season has finished on this board yet.</div>';
 }
 
 async function loadLeaderboard() {
   var list = document.getElementById("lbList");
-  if (list && !lbData) list.innerHTML = '<div class="search-empty">Standings load ho rahi hain...</div>';
+  if (list && !lbData) list.innerHTML = '<div class="search-empty">Loading standings...</div>';
   try {
     var r = await fetch(API + "/api/leaderboard");
     var data = await r.json();
@@ -378,7 +378,7 @@ async function loadLeaderboard() {
     lbRenderBoard(lbBoard || "coins");
     lbRenderWinners();
   } catch (e) {
-    if (list) list.innerHTML = '<div class="search-empty">Board load nahi ho paya — thodi der baad try karo.</div>';
+    if (list) list.innerHTML = '<div class="search-empty">Could not load the board — try again in a moment.</div>';
   }
 }
 
@@ -413,8 +413,8 @@ async function loadEarn() {
     if (ar.ok) {
       if (adAmt) adAmt.textContent = "+" + fmtNum(ad.coinsPerAd) + " per ad";
       if (adText) {
-        adText.textContent = "Har ad ke " + fmtNum(ad.coinsPerAd) + " coins — din me " +
-          (ad.dailyLimit || 0) + " ads tak.";
+        adText.textContent = fmtNum(ad.coinsPerAd) + " coins per ad — up to " +
+          (ad.dailyLimit || 0) + " ads a day.";
       }
       if (adBtn) {
         adBtn.disabled = !!ad.cooldownSeconds || (ad.watchedToday || 0) >= (ad.dailyLimit || 0) || !!ad.adFree;
@@ -508,7 +508,7 @@ document.addEventListener("click", async function (e) {
 
 function showSection(sectionId) {
   if (!canAccessSection(sectionId)) {
-    roleToast("Ye panel sirf admins ke liye hai.");
+    roleToast("This panel is for admins only.");
     return;
   }
   document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
@@ -540,6 +540,13 @@ document.getElementById("loginBtn").onclick = async () => {
     const r = await fetch(API + "/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }) });
     const data = await r.json();
     if (!r.ok) return showMsg(msg, data.error || "Login failed", false);
+    /* the server wants an email confirmation before it hands over a session */
+    if (data.needsEmailCode) {
+      showMsg(msg, data.message || "Check your email for the confirmation code.", true);
+      showEmailCode(data);
+      return;
+    }
+
     setToken(data.token); if (data.user) { localStorage.setItem("userInfo", JSON.stringify(data.user)); currentUser = data.user; }
 
     var isAdminAccount = data.user && (data.user.role === "admin" || data.user.role === "superadmin");
@@ -683,7 +690,7 @@ async function loadTransactions() {
   var list = document.getElementById("txList");
   if (!list) return;
   var token = getToken();
-  if (!token) { list.innerHTML = '<div class="tx-empty">Login karo to history dikhegi.</div>'; return; }
+  if (!token) { list.innerHTML = '<div class="tx-empty">Sign in to see your history.</div>'; return; }
 
   try {
     var r = await fetch(API + "/api/coins/history", { headers: { Authorization: "Bearer " + token } });
@@ -691,7 +698,7 @@ async function loadTransactions() {
     if (!r.ok || !Array.isArray(rows)) throw new Error("failed");
 
     if (!rows.length) {
-      list.innerHTML = '<div class="tx-empty">Abhi koi transaction nahi — pehla reward claim karo.</div>';
+      list.innerHTML = '<div class="tx-empty">No transactions yet — claim your first reward.</div>';
       return;
     }
 
@@ -705,7 +712,7 @@ async function loadTransactions() {
         '<span class="tx-amt">' + (out ? "−" : "+") + fmtNum(Math.abs(amt)) + '</span></div>';
     }).join("");
   } catch (e) {
-    list.innerHTML = '<div class="tx-empty">History load nahi ho payi — thodi der baad try karo.</div>';
+    list.innerHTML = '<div class="tx-empty">Could not load history — try again in a moment.</div>';
   }
 }
 
@@ -728,7 +735,7 @@ async function downloadLauncher() {
   var btn = wrap.querySelector("button");
   if (!btn) {
     var empty = wrap.querySelector(".search-empty");
-    if (empty) empty.textContent = "Koi release abhi publish nahi hui — admin panel se upload karo.";
+    if (empty) empty.textContent = "No release published yet — upload one from the admin panel.";
     return;
   }
   btn.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -747,7 +754,7 @@ var anData = null;
 function anNum(n) { return fmtNum(n || 0); }
 
 function anBars(rows) {
-  if (!rows.length) return '<div class="search-empty">Data nahi hai.</div>';
+  if (!rows.length) return '<div class="search-empty">No data yet.</div>';
   var max = 1;
   rows.forEach(function (r) { if ((r.value || 0) > max) max = r.value; });
   return rows.map(function (r) {
@@ -759,7 +766,7 @@ function anBars(rows) {
 }
 
 function anList(rows) {
-  if (!rows.length) return '<div class="search-empty">Data nahi hai.</div>';
+  if (!rows.length) return '<div class="search-empty">No data yet.</div>';
   return rows.map(function (r, i) {
     return '<div class="an-list-row"><span class="an-pos">' + (i + 1) + '</span>' +
       '<span><span class="an-user">' + (r.title || "—") + '</span>' +
@@ -771,7 +778,7 @@ function anList(rows) {
 function anRenderChart(series) {
   var box = document.getElementById("anChart");
   if (!box) return;
-  if (!series.length) { box.innerHTML = '<div class="search-empty">Is range me koi daily data nahi.</div>'; return; }
+  if (!series.length) { box.innerHTML = '<div class="search-empty">No daily data in this range.</div>'; return; }
   var max = 1;
   series.forEach(function (d) {
     max = Math.max(max, d.logins || 0, d.online || 0, d.newUsers || 0);
@@ -840,7 +847,7 @@ function anRender(data) {
     tp.innerHTML = rows.length ? rows.map(function (p, i) {
       return '<tr><td>' + (i + 1) + '</td><td><b>' + p.name + '</b></td><td style="text-transform:capitalize">' + p.category +
         '</td><td>' + anNum(p.downloads) + '</td><td>' + anNum(p.views) + '</td><td>' + p.conversion + '%</td><td>' + (p.rating || 0) + '★</td></tr>';
-    }).join("") : '<tr><td colspan="7" style="padding:20px;text-align:center">Koi project nahi.</td></tr>';
+    }).join("") : '<tr><td colspan="7" style="padding:20px;text-align:center">No projects yet.</td></tr>';
   }
 
   var players = (data.topPlayers || []).map(function (u) {
@@ -874,7 +881,7 @@ async function loadAnalytics() {
     anRender(data);
   } catch (e) {
     var box = document.getElementById("anChart");
-    if (box) box.innerHTML = '<div class="search-empty">Analytics load nahi hui — admin login check karo.</div>';
+    if (box) box.innerHTML = '<div class="search-empty">Could not load analytics — check the admin login.</div>';
   }
   /* server health keeps its own endpoint */
   loadAdminStats();
@@ -904,7 +911,7 @@ async function loadTrending() {
     var data = await r.json();
     if (!r.ok) throw new Error("failed");
     var items = data.items || [];
-    if (!items.length) { box.innerHTML = '<div class="search-empty">Abhi koi project publish nahi hua.</div>'; return; }
+    if (!items.length) { box.innerHTML = '<div class="search-empty">No project published yet.</div>'; return; }
     box.innerHTML = items.map(function (a) {
       var pid = a._id || a.id || "";
       return '<div class="shop-item" data-project="' + pid + '" role="button" tabindex="0">' +
@@ -917,7 +924,7 @@ async function loadTrending() {
         (a.coinCost > 0 ? "Buy · " + fmtNum(a.coinCost) : "Free download") + '</button></div>';
     }).join("");
   } catch (e) {
-    box.innerHTML = '<div class="search-empty">Ranking load nahi hui.</div>';
+    box.innerHTML = '<div class="search-empty">Could not load the ranking.</div>';
   }
 }
 
@@ -2925,7 +2932,7 @@ async function openProject(id) {
         return '<button class="proj-rel" data-project="' + x._id + '">' +
           '<i class="fas ' + projIconFor(x.category) + '"></i>' +
           '<span><b>' + x.name + '</b><small>v' + (x.version || "1.0.0") + " · " + fmtNum(x.downloadsCount || 0) + " downloads</small></span></button>";
-      }).join("") : '<div class="search-empty">Kuch aur projects nahi.</div>';
+      }).join("") : '<div class="search-empty">No more projects.</div>';
     }
 
     /* reset to the about tab and the star picker */
@@ -3234,6 +3241,14 @@ async function submitGate() {
     var ld = await lr.json();
     if (!lr.ok) throw new Error(ld.error || "Admin login failed.");
 
+    if (ld.needsEmailCode) {
+      if (msg) { msg.className = "msg"; msg.textContent = ld.message || "Check your email for the code."; }
+      closeGate();
+      showSection("authView");
+      showEmailCode(ld);
+      return;
+    }
+
     localStorage.setItem("token", ld.token);
     if (ld.user) { localStorage.setItem("userInfo", JSON.stringify(ld.user)); currentUser = ld.user; }
     markAdminUnlocked();
@@ -3270,6 +3285,9 @@ async function submitGate() {
     if (e.key === "Enter" && document.activeElement && document.activeElement.id === "gateInlineCode") {
       unlockInline();
     }
+    if (e.key === "Enter" && document.activeElement && document.activeElement.id === "emailCodeInput") {
+      confirmEmailCode();
+    }
   });
 
   /* triple click on the footer build stamp */
@@ -3290,6 +3308,7 @@ async function submitGate() {
   document.addEventListener("click", function (e) {
     if (e.target.closest && e.target.closest("#gateSubmit")) { submitGate(); return; }
     if (e.target.closest && e.target.closest("#gateInlineBtn")) { unlockInline(); return; }
+    if (e.target.closest && e.target.closest("#emailCodeBtn")) { confirmEmailCode(); return; }
   });
 })();
 
@@ -3359,6 +3378,91 @@ document.addEventListener("click", function (e) {
     if (el) { el.focus(); el.scrollIntoView({ behavior: "smooth", block: "center" }); }
   }, 260);
 });
+
+
+/* ============================================================
+   EMAIL CONFIRMATION — the owner account must confirm by email
+   ============================================================ */
+var emailTicket = null;
+
+function showEmailCode(data) {
+  emailTicket = data.ticket || null;
+  var box = document.getElementById("emailCodeBox");
+  if (!box) return;
+  box.hidden = false;
+
+  var note = document.getElementById("emailCodeNote");
+  if (note) {
+    note.textContent = data.message || ("Enter the code we sent to " + (data.email || "your email") + ".");
+  }
+  var input = document.getElementById("emailCodeInput");
+  if (input) { input.value = ""; input.focus(); }
+  var msg = document.getElementById("emailCodeMsg");
+  if (msg) {
+    msg.className = "msg " + (data.mailReady === false ? "error" : "");
+    msg.textContent = data.mailReady === false
+      ? "Mail is not configured on the server, so no code could be sent. Ask the owner to set SMTP_HOST, SMTP_USER and SMTP_PASS."
+      : "";
+  }
+  box.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function confirmEmailCode() {
+  var input = document.getElementById("emailCodeInput");
+  var msg = document.getElementById("emailCodeMsg");
+  var btn = document.getElementById("emailCodeBtn");
+  var code = input ? input.value.trim() : "";
+
+  if (!emailTicket) { if (msg) { msg.className = "msg error"; msg.textContent = "Start the login again."; } return; }
+  if (!code) { if (msg) { msg.className = "msg error"; msg.textContent = "Enter the code from your email."; } return; }
+
+  if (btn) btn.disabled = true;
+  if (msg) { msg.className = "msg"; msg.textContent = "Checking..."; }
+
+  try {
+    var r = await fetch(API + "/auth/verify-email", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ticket: emailTicket, code: code }),
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Wrong code.");
+
+    localStorage.setItem("token", d.token);
+    if (d.user) { localStorage.setItem("userInfo", JSON.stringify(d.user)); currentUser = d.user; }
+
+    if (msg) { msg.className = "msg success"; msg.textContent = "Confirmed. Signing you in..."; }
+    roleToast("Signed in");
+
+    var isAdminAccount = d.user && (d.user.role === "admin" || d.user.role === "superadmin");
+
+    setTimeout(function () {
+      var box = document.getElementById("emailCodeBox");
+      if (box) box.hidden = true;
+
+      /* admins take one more step: the security code */
+      if (isAdminAccount) {
+        try { sessionStorage.removeItem("adminUnlocked"); } catch (e) {}
+        showSection("authView");
+        var gi = document.getElementById("gateInline");
+        if (gi) {
+          gi.hidden = false;
+          var codeEl = document.getElementById("gateInlineCode");
+          if (codeEl) { codeEl.value = ""; codeEl.focus(); }
+          var gmsg = document.getElementById("gateInlineMsg");
+          if (gmsg) { gmsg.className = "msg"; gmsg.textContent = "Email confirmed. Enter the security code."; }
+        }
+        return;
+      }
+
+      loadDashboard();
+    }, 500);
+  } catch (e) {
+    if (msg) { msg.className = "msg error"; msg.textContent = e.message || "Could not confirm the code."; }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
 
 async function loadDashboard() {
   const token = getToken();
