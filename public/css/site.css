@@ -3871,3 +3871,21 @@ body[data-role="member"] .nav-item[data-section^="admin-"] { display: none !impo
 
 /* keep the description inside the launcher card tidy */
 .dl-desc, .md { max-width: 100%; }
+
+/* gentle X-axis tilt on the big 3D character */
+@keyframes pdmTiltX {
+  0%, 100% { transform: perspective(760px) rotateX(0deg) translateY(0); }
+  50%      { transform: perspective(760px) rotateX(6.5deg) translateY(-4px); }
+}
+.pdm-viewer canvas {
+  animation: pdmTiltX 6.5s ease-in-out infinite;
+  transform-origin: 50% 88%;
+  will-change: transform;
+}
+.pl-viewer canvas {
+  animation: pdmTiltX 7.5s ease-in-out infinite;
+  transform-origin: 50% 88%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pdm-viewer canvas, .pl-viewer canvas { animation: none; }
+}

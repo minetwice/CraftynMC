@@ -1207,9 +1207,10 @@ var plSort = "new";
 var plTotalPages = 1;
 
 function plFaceHtml(p, size) {
-  var letter = String(p.displayName || p.username || "?").charAt(0).toUpperCase();
+  var letter = String(p.displayName || p.username || "?").charAt(0).toUpperCase().replace(/[^A-Z0-9]/g, "") || "?";
   if (p.hasSkin && p.uuid) {
-    return '<img alt="" src="/skins/' + p.uuid + '_head.png" onerror="this.remove()">' + letter;
+    /* head only — the initial is used solely when the skin is missing */
+    return '<img alt="" src="/skins/' + p.uuid + '_head.png" onerror="this.parentNode.textContent=\'' + letter + '\'">';
   }
   return letter;
 }
