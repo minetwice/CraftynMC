@@ -430,6 +430,50 @@ document.getElementById("logoutBtn").onclick = async () => {
   document.getElementById("adminNav").style.display = "none";
 };
 
+
+/* ============================================================
+   Real counters — dashboard tiles + landing strip.
+   Nothing is invented: if a count cannot be read, it shows "—".
+   ============================================================ */
+var publicStats = null;
+
+function paintStats(counts) {
+  var map = {
+    statMods: counts.mods,
+    statResources: counts.resources,
+    statPlugins: counts.plugins,
+    statCosmetics: counts.cosmetics,
+  };
+  Object.keys(map).forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = fmtNum(map[id] || 0);
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-stat]"), function (el) {
+    var key = el.getAttribute("data-stat");
+    el.textContent = counts[key] != null ? fmtNum(counts[key]) : "—";
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-stat-downloads]"), function (el) {
+    el.textContent = publicStats ? fmtNum(publicStats.totalDownloads || 0) : "—";
+  });
+}
+
+async function loadPublicStats() {
+  if (publicStats) { paintStats(publicStats.counts); return publicStats; }
+  try {
+    var r = await fetch(API + "/api/stats");
+    var data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Failed");
+    publicStats = data;
+    paintStats(data.counts || {});
+    return data;
+  } catch (e) {
+    /* leave the placeholders alone rather than show a made-up number */
+    return null;
+  }
+}
+
 async function loadDashboard() {
   const token = getToken();
   if (!token) { showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }
@@ -448,10 +492,7 @@ async function loadDashboard() {
     showSection("dashboard");
     if (isAdminUser(userInfo)) { document.getElementById("adminNav").style.display = "block"; document.getElementById("userRole").textContent = userInfo.role === "superadmin" ? "Super Admin" : "Administrator"; }
     else { document.getElementById("adminNav").style.display = "none"; document.getElementById("userRole").textContent = "Player"; }
-    document.getElementById("statMods").textContent = Math.floor(Math.random() * 80) + 40;
-    document.getElementById("statResources").textContent = Math.floor(Math.random() * 40) + 10;
-    document.getElementById("statPlugins").textContent = Math.floor(Math.random() * 20) + 5;
-    document.getElementById("statCosmetics").textContent = Math.floor(Math.random() * 8) + 1;
+    loadPublicStats();
   } catch (e) { console.error(e); }
 }
 

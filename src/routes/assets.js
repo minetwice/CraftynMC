@@ -153,6 +153,26 @@ router.get("/api/assets", async (req, res) => {
     }
 });
 
+// 1a. Public counters — real numbers straight from the database.
+// Used by the dashboard tiles and the landing page, so nothing is invented.
+router.get("/api/stats", async (req, res) => {
+    try {
+        const rows = await Asset.aggregate([{ $group: { _id: "$category", n: { $sum: 1 } } }]);
+        const counts = { mods: 0, plugins: 0, resources: 0, shaders: 0, cosmetics: 0, capes: 0, launcher: 0 };
+        rows.forEach((r) => {
+            if (Object.prototype.hasOwnProperty.call(counts, r._id)) counts[r._id] = r.n;
+        });
+        const dl = await Asset.aggregate([{ $group: { _id: null, total: { $sum: "$downloadsCount" } } }]);
+        res.json({
+            counts,
+            totalAssets: rows.reduce((a, r) => a + r.n, 0),
+            totalDownloads: (dl[0] && dl[0].total) || 0,
+        });
+    } catch (err) {
+        res.status(500).json({ error: "Failed to count assets" });
+    }
+});
+
 // 1b. Count a project view (public)
 router.post("/api/assets/:id/view", async (req, res) => {
     try {
