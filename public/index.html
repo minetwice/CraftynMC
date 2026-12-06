@@ -7,7 +7,7 @@
 <meta name="description" content="CraftynMC: 3D skins, capes, cosmetics, mods, shaders and daily coin rewards for the FearLauncher client." />
 <link rel="icon" href="/favicon.ico" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-06e" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-06f" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -246,11 +246,27 @@
         </div>
       </div>
 
-      <div class="grid-4" style="margin-bottom:22px">
-        <div class="stat-card" data-reveal style="--i:0"><div class="stat-value" id="statMods">0</div><div class="stat-label">Mods Available</div></div>
-        <div class="stat-card" data-reveal style="--i:1"><div class="stat-value" id="statResources">0</div><div class="stat-label">Resource Packs</div></div>
-        <div class="stat-card" data-reveal style="--i:2"><div class="stat-value" id="statPlugins">0</div><div class="stat-label">Server Plugins</div></div>
-        <div class="stat-card" data-reveal style="--i:3"><div class="stat-value" id="statCosmetics">0</div><div class="stat-label">Cosmetics</div></div>
+      <div class="bento bento--stats" style="margin-bottom:18px">
+        <div class="stat-card" data-reveal style="--i:0">
+          <div class="stat-top"><span class="stat-ico"><i class="fas fa-cube"></i></span><span class="stat-trend">library</span></div>
+          <div><div class="stat-value" id="statMods">0</div><div class="stat-label">Mods Available</div></div>
+          <div class="stat-meter"><span style="width:82%"></span></div>
+        </div>
+        <div class="stat-card" data-reveal style="--i:1">
+          <div class="stat-top"><span class="stat-ico"><i class="fas fa-box"></i></span><span class="stat-trend">library</span></div>
+          <div><div class="stat-value" id="statResources">0</div><div class="stat-label">Resource Packs</div></div>
+          <div class="stat-meter"><span style="width:64%"></span></div>
+        </div>
+        <div class="stat-card" data-reveal style="--i:2">
+          <div class="stat-top"><span class="stat-ico"><i class="fas fa-plug"></i></span><span class="stat-trend">network</span></div>
+          <div><div class="stat-value" id="statPlugins">0</div><div class="stat-label">Server Plugins</div></div>
+          <div class="stat-meter"><span style="width:48%"></span></div>
+        </div>
+        <div class="stat-card" data-reveal style="--i:3">
+          <div class="stat-top"><span class="stat-ico"><i class="fas fa-crown"></i></span><span class="stat-trend">wardrobe</span></div>
+          <div><div class="stat-value" id="statCosmetics">0</div><div class="stat-label">Cosmetics</div></div>
+          <div class="stat-meter"><span style="width:36%"></span></div>
+        </div>
       </div>
 
       <div class="card" data-reveal>
@@ -258,7 +274,7 @@
           <div class="card-title"><i class="fas fa-layer-group"></i> Quick Hub</div>
           <span class="tier-badge tier-free"><i class="fas fa-hand-pointer"></i> Tap a card</span>
         </div>
-        <div class="hub-grid">
+        <div class="hub-grid bento--hub">
           <div class="hub-card" onclick="showSection('skins')">
             <i class="fas fa-arrow-right hub-arrow"></i>
             <div class="hub-icon"><i class="fas fa-shirt"></i></div>
@@ -399,8 +415,8 @@
         <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>64×64 PNG</span><span class="sx-chip"><i class="fas fa-check"></i>Classic & slim</span><span class="sx-chip"><i class="fas fa-check"></i>Saved to account</span></div>
       </div>
       <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><div class="card-title"><i class="fas fa-cube"></i> 3D Skin Studio</div></div>
+        <div class="card panel-sticky">
+          <div class="card-header"><div class="card-title"><i class="fas fa-cube"></i> 3D Skin Studio</div><span class="tier-badge tier-free"><i class="fas fa-hand-pointer"></i> Drag to rotate</span></div>
           <div id="skin3dWrap" class="viewer3d-wrap">
             <canvas id="skin3dCanvas" width="300" height="420"></canvas>
             <div class="viewer3d-hint"><i class="fas fa-arrows-up-down-left-right"></i> Drag to rotate</div>
@@ -448,8 +464,8 @@
         <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>64×32 PNG</span><span class="sx-chip"><i class="fas fa-check"></i>Animated preview</span></div>
       </div>
       <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><div class="card-title"><i class="fas fa-flag"></i> 3D Cape Studio</div></div>
+        <div class="card panel-sticky">
+          <div class="card-header"><div class="card-title"><i class="fas fa-flag"></i> 3D Cape Studio</div><span class="tier-badge tier-free"><i class="fas fa-bolt"></i> Live</span></div>
           <div id="cape3dWrap" class="viewer3d-wrap">
             <canvas id="cape3dCanvas" width="300" height="420"></canvas>
             <div class="viewer3d-hint"><i class="fas fa-shield-alt"></i> Live animated preview</div>
@@ -486,8 +502,8 @@
         <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>Crown</span><span class="sx-chip"><i class="fas fa-check"></i>Shoulder pets</span><span class="sx-chip"><i class="fas fa-check"></i>Bought with coins</span></div>
       </div>
       <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><div class="card-title"><i class="fas fa-crown"></i> 3D Avatar Wardrobe</div></div>
+        <div class="card panel-sticky">
+          <div class="card-header"><div class="card-title"><i class="fas fa-crown"></i> 3D Avatar Wardrobe</div><span class="tier-badge tier-free"><i class="fas fa-wand-magic-sparkles"></i> Wearables</span></div>
           <div id="cosmetics3dWrap" class="viewer3d-wrap">
             <canvas id="cosmetics3dCanvas" width="300" height="420"></canvas>
             <div class="viewer3d-hint"><i class="fas fa-wand-magic-sparkles"></i> Live wearables preview</div>
@@ -498,7 +514,7 @@
           <div class="grid-2">
             <div class="shop-item">
               <div class="shop-item-image"><i class="fas fa-crown"></i></div>
-              <h4 style="font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;margin:0 0 4px">Royal Golden Crown</h4>
+              <h4 style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;margin:0 0 6px">Royal Golden Crown</h4>
               <p style="font-size:12px;color:var(--ink-2);margin:0 0 10px">Jewelled 3D headwear with ruby gems.</p>
               <div class="shop-item-price"><i class="fas fa-coins"></i> 500</div>
               <button class="full-width" id="toggleCrownBtn" onclick="toggle3DCosmetic('crown')">
@@ -507,7 +523,7 @@
             </div>
             <div class="shop-item">
               <div class="shop-item-image"><i class="fas fa-cat"></i></div>
-              <h4 style="font-family:'Outfit',sans-serif;font-size:15px;font-weight:800;margin:0 0 4px">Cat Shoulder Pet</h4>
+              <h4 style="font-family:'Outfit',sans-serif;font-size:16px;font-weight:800;margin:0 0 6px">Cat Shoulder Pet</h4>
               <p style="font-size:12px;color:var(--ink-2);margin:0 0 10px">3D shoulder companion with whiskers.</p>
               <div class="shop-item-price"><i class="fas fa-coins"></i> 750</div>
               <button class="full-width" id="togglePetBtn" onclick="toggle3DCosmetic('cat')">
@@ -649,11 +665,27 @@
         <p>Live totals for accounts, activity and coins, plus server health and the latest events.</p>
         <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>Live counts</span><span class="sx-chip"><i class="fas fa-check"></i>Server health</span></div>
       </div>
-      <div class="grid-4" style="margin-bottom:22px">
-        <div class="stat-card" data-reveal><div class="stat-value" id="adminTotalUsers">0</div><div class="stat-label">Total Users</div></div>
-        <div class="stat-card" data-reveal><div class="stat-value" id="adminActiveUsers">0</div><div class="stat-label">Active Users</div></div>
-        <div class="stat-card" data-reveal><div class="stat-value" id="adminTotalCoins">0</div><div class="stat-label">Circulating Coins</div></div>
-        <div class="stat-card" data-reveal><div class="stat-value" id="adminBannedCount">0</div><div class="stat-label">Banned Users</div></div>
+      <div class="bento bento--stats" style="margin-bottom:18px">
+        <div class="stat-card" data-reveal>
+          <div class="stat-top"><span class="stat-ico"><i class="fas fa-users"></i></span><span class="stat-trend">total</span></div>
+          <div><div class="stat-value" id="adminTotalUsers">0</div><div class="stat-label">Total Users</div></div>
+          <div class="stat-meter"><span style="width:78%"></span></div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-top"><span class="stat-ico"><i class="fas fa-signal"></i></span><span class="stat-trend">live</span></div>
+          <div><div class="stat-value" id="adminActiveUsers">0</div><div class="stat-label">Active Users</div></div>
+          <div class="stat-meter"><span style="width:42%"></span></div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-top"><span class="stat-ico"><i class="fas fa-coins"></i></span><span class="stat-trend">economy</span></div>
+          <div><div class="stat-value" id="adminTotalCoins">0</div><div class="stat-label">Circulating Coins</div></div>
+          <div class="stat-meter"><span style="width:66%"></span></div>
+        </div>
+        <div class="stat-card" data-reveal>
+          <div class="stat-top"><span class="stat-ico"><i class="fas fa-ban"></i></span><span class="stat-trend">safety</span></div>
+          <div><div class="stat-value" id="adminBannedCount">0</div><div class="stat-label">Banned Users</div></div>
+          <div class="stat-meter"><span style="width:12%"></span></div>
+        </div>
       </div>
       <div class="grid-2">
         <div class="card">
@@ -684,7 +716,7 @@
           <div class="card-title"><i class="fas fa-users"></i> Registered Users</div>
           <input type="text" id="searchUserInput" placeholder="Search user..." style="width:200px;margin:0;padding:10px 14px" />
         </div>
-        <div style="overflow-x:auto">
+        <div class="table-wrap">
           <table>
             <thead><tr><th>User</th><th>Coins</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody id="usersTableBody">
@@ -707,7 +739,7 @@
           <div class="card-title"><i class="fas fa-ban"></i> Ban Management</div>
           <button class="secondary" id="refreshBansBtn" style="padding:8px 16px;font-size:12.5px"><i class="fas fa-rotate"></i> Refresh</button>
         </div>
-        <div style="overflow-x:auto">
+        <div class="table-wrap">
           <table>
             <thead><tr><th>Username</th><th>Reason</th><th>Banned By</th><th>When</th><th>Expires</th><th>Action</th></tr></thead>
             <tbody id="bansTableBody">
@@ -774,7 +806,7 @@
             <div class="card-title"><i class="fas fa-file-archive"></i> Published Assets</div>
             <button class="secondary" id="refreshAssetsBtn" style="padding:8px 16px;font-size:12.5px"><i class="fas fa-rotate"></i> Refresh</button>
           </div>
-          <div style="overflow-x:auto">
+          <div class="table-wrap">
             <table>
               <thead><tr><th>Name</th><th>Category</th><th>Cost</th><th>Action</th></tr></thead>
               <tbody id="assetsTableBody">
@@ -800,7 +832,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06e</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06f</div>
   </main>
 </div>
 
@@ -861,7 +893,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-06e"></script>
-<script src="/js/scroll-fx.js?v=2026-12-06e"></script>
+<script src="/js/app-main.js?v=2026-12-06f"></script>
+<script src="/js/scroll-fx.js?v=2026-12-06f"></script>
 </body>
 </html>
