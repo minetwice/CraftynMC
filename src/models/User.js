@@ -22,6 +22,22 @@ const UserSchema = new mongoose.Schema(
         description: { type: String, default: "", maxlength: 500 },
         logoPngBase64: { type: String, default: null },
 
+        // Studio: how the profile card looks and where people can find you
+        status: { type: String, default: "", maxlength: 60 },
+        region: { type: String, default: "", maxlength: 24 },
+        favouriteMode: { type: String, default: "", maxlength: 24 },
+        accent: { type: String, default: "violet", maxlength: 16 },
+        banner: { type: String, default: "bloom", maxlength: 16 },
+        links: {
+            youtube: { type: String, default: "", maxlength: 120 },
+            discord: { type: String, default: "", maxlength: 60 },
+            twitch: { type: String, default: "", maxlength: 120 },
+            x: { type: String, default: "", maxlength: 60 },
+            github: { type: String, default: "", maxlength: 60 },
+            website: { type: String, default: "", maxlength: 160 },
+        },
+        profileViews: { type: Number, default: 0 },
+
         // Skin data
         skinPngBase64: { type: String, default: null },
         skinModel: { type: String, enum: ["classic", "slim"], default: "classic" },

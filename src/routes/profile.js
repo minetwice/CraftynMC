@@ -32,8 +32,39 @@ function profilePayload(user) {
         hasCape: !!user.capePngBase64,
         logoUrl: user.logoPngBase64 ? `/logos/${user.uuid}.png` : null,
         skinUrl: user.skinPngBase64 ? `/skins/${user.uuid}.png` : null,
+        headUrl: user.skinPngBase64 ? `/skins/${user.uuid}_head.png` : null,
+        capeUrl: user.capePngBase64 ? `/skins/${user.uuid}_cape.png` : null,
         createdAt: user.createdAt,
+
+        // studio fields
+        status: user.status || "",
+        region: user.region || "",
+        favouriteMode: user.favouriteMode || "",
+        accent: user.accent || "violet",
+        banner: user.banner || "bloom",
+        links: {
+            youtube: (user.links && user.links.youtube) || "",
+            discord: (user.links && user.links.discord) || "",
+            twitch: (user.links && user.links.twitch) || "",
+            x: (user.links && user.links.x) || "",
+            github: (user.links && user.links.github) || "",
+            website: (user.links && user.links.website) || "",
+        },
+        profileViews: user.profileViews || 0,
+        cosmetics: (user.cosmetics || []).filter((c) => c && c.equipped).map((c) => c.id),
+        premium: !!user.premium,
     };
+}
+
+const ACCENTS = ["violet", "cyan", "lime", "pink", "amber", "indigo"];
+const BANNERS = ["bloom", "aurora", "sunset", "mint", "midnight"];
+
+function cleanLink(v, max) {
+    const out = String(v == null ? "" : v).trim().slice(0, max);
+    if (!out) return "";
+    // only allow http(s) links, otherwise keep the bare handle
+    if (/^https?:\/\//i.test(out)) return out;
+    return out.replace(/[<>"']/g, "");
 }
 
 // Get own profile
@@ -43,10 +74,14 @@ router.get("/api/profile", requireAuth, async (req, res) => {
 
 // Public profile by username
 router.get("/api/profile/:username", async (req, res) => {
-    const user = await User.findOne({ username: req.params.username }).select(
+    const user = await User.findOne({ username: new RegExp("^" + String(req.params.username).replace(/[^A-Za-z0-9_]/g, "") + "$", "i") }).select(
         "-passwordHash -activeSessionToken"
     );
     if (!user) return res.status(404).json({ error: "User not found" });
+
+    // fire-and-forget view counter, never blocks the response
+    User.updateOne({ _id: user._id }, { $inc: { profileViews: 1 } }).catch(() => {});
+
     res.json({ profile: profilePayload(user) });
 });
 
@@ -68,6 +103,33 @@ router.put("/api/profile", requireAuth, async (req, res) => {
 
     if (description !== undefined) {
         req.user.description = String(description).slice(0, 500);
+    }
+
+    const { status, region, favouriteMode, accent, banner, links } = req.body || {};
+
+    if (status !== undefined) req.user.status = String(status).slice(0, 60);
+    if (region !== undefined) req.user.region = String(region).slice(0, 24);
+    if (favouriteMode !== undefined) req.user.favouriteMode = String(favouriteMode).slice(0, 24);
+
+    if (accent !== undefined) {
+        const a = String(accent).toLowerCase();
+        req.user.accent = ACCENTS.indexOf(a) !== -1 ? a : "violet";
+    }
+    if (banner !== undefined) {
+        const b = String(banner).toLowerCase();
+        req.user.banner = BANNERS.indexOf(b) !== -1 ? b : "bloom";
+    }
+
+    if (links && typeof links === "object") {
+        const cur = req.user.links || {};
+        req.user.links = {
+            youtube: cleanLink(links.youtube !== undefined ? links.youtube : cur.youtube, 120),
+            discord: cleanLink(links.discord !== undefined ? links.discord : cur.discord, 60),
+            twitch: cleanLink(links.twitch !== undefined ? links.twitch : cur.twitch, 120),
+            x: cleanLink(links.x !== undefined ? links.x : cur.x, 60),
+            github: cleanLink(links.github !== undefined ? links.github : cur.github, 60),
+            website: cleanLink(links.website !== undefined ? links.website : cur.website, 160),
+        };
     }
 
     await req.user.save();

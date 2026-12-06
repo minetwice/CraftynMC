@@ -124,7 +124,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-06u" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-06v" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -179,7 +179,8 @@
       <a class="nav-item" data-section="skins"><i class="fas fa-shirt"></i><span>Skins 3D</span></a>
       <a class="nav-item" data-section="capes"><i class="fas fa-flag"></i><span>Capes 3D</span></a>
       <a class="nav-item" data-section="cosmetics-shop"><i class="fas fa-crown"></i><span>Cosmetics</span></a>
-      <a class="nav-item" data-section="profile"><i class="fas fa-user-pen"></i><span>My Profile</span></a>
+      <a class="nav-item" data-section="profile"><i class="fas fa-user-pen"></i><span>Profile Studio</span></a>
+      <a class="nav-item" data-section="player-lookup"><i class="fas fa-magnifying-glass"></i><span>Player Lookup</span></a>
     </nav>
 
     <nav class="nav-section">
@@ -1000,32 +1001,137 @@
     <!-- ================= PROFILE ================= -->
     <div id="profile" class="section">
       <div class="sx-head" data-reveal>
-        <span class="sx-head-kicker"><i class="fas fa-user-pen"></i> How the network sees you</span>
-        <h1>Profile</h1>
-        <p>Display name, bio, description and a logo avatar — all of it shows up on your player card.</p>
-        <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>Display name</span><span class="sx-chip"><i class="fas fa-check"></i>Bio</span><span class="sx-chip"><i class="fas fa-check"></i>Logo avatar</span></div>
+        <span class="sx-head-kicker"><i class="fas fa-user-pen"></i> Profile studio</span>
+        <h1>Make your account look like you</h1>
+        <p>Name, status, bio, colour and the links people should find. Everything saves to your account and shows on your public profile card.</p>
+        <div class="sx-head-chips">
+          <span class="sx-chip"><i class="fas fa-palette"></i>Accent colour</span>
+          <span class="sx-chip"><i class="fas fa-link"></i>Social links</span>
+          <span class="sx-chip"><i class="fas fa-eye"></i>Live preview</span>
+        </div>
       </div>
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-header"><div class="card-title"><i class="fas fa-user-pen"></i> Customize Profile</div></div>
+
+      <div class="studio-grid">
+        <!-- live preview -->
+        <div class="card panel-sticky" data-reveal>
+          <div class="card-header"><div class="card-title"><i class="fas fa-id-card"></i> Live preview</div></div>
+          <div class="pcard" id="custPreview">
+            <div class="pcard-banner" id="custBanner"></div>
+            <div class="pcard-body">
+              <div class="pcard-head" id="custHead">S</div>
+              <div class="pcard-name" id="custName">Your name</div>
+              <div class="pcard-status" id="custStatusPreview">No status yet</div>
+              <p class="pcard-bio" id="custBioPreview">Your bio will appear here.</p>
+              <div class="pcard-meta" id="custMeta"></div>
+              <div class="pcard-links" id="custLinksPreview"></div>
+            </div>
+          </div>
+          <p style="margin:14px 0 0;font-size:11.5px;color:var(--ink-3);text-align:center">
+            <i class="fas fa-eye"></i> <span id="custViews">0</span> profile views
+          </p>
+        </div>
+
+        <!-- the form -->
+        <div class="card" data-reveal>
+          <div class="card-header"><div class="card-title"><i class="fas fa-sliders"></i> Your details</div></div>
           <p id="profileUsernameReadonly" style="color:var(--violet-deep);margin:0 0 16px;font-weight:800">@username</p>
+
           <label class="field-label">Display name</label>
           <input id="profileDisplayName" placeholder="How others see you" maxlength="32" />
-          <label class="field-label">Bio (short)</label>
-          <input id="profileBio" placeholder="One-line bio" maxlength="160" />
-          <label class="field-label">Description</label>
-          <textarea id="profileDescription" placeholder="About you..." maxlength="500"></textarea>
-          <button id="saveProfileBtn" class="full-width"><i class="fas fa-floppy-disk"></i> Save Profile</button>
+
+          <label class="field-label">Status line</label>
+          <input id="custStatus" placeholder="e.g. building a skyblock base" maxlength="60" />
+
+          <label class="field-label">Bio (short, 160)</label>
+          <input id="profileBio" placeholder="One line about you" maxlength="160" />
+
+          <label class="field-label">About you (500)</label>
+          <textarea id="profileDescription" placeholder="What you build, who you play with, what you are working on..." maxlength="500"></textarea>
+
+          <div class="grid-2" style="gap:12px">
+            <div>
+              <label class="field-label">Region</label>
+              <input id="custRegion" placeholder="e.g. India" maxlength="24" />
+            </div>
+            <div>
+              <label class="field-label">Favourite mode</label>
+              <input id="custMode" placeholder="e.g. Skyblock" maxlength="24" />
+            </div>
+          </div>
+
+          <label class="field-label">Accent colour</label>
+          <div class="swatches" id="custAccents">
+            <button class="swatch sw-violet on" data-accent="violet" title="Violet"></button>
+            <button class="swatch sw-cyan" data-accent="cyan" title="Cyan"></button>
+            <button class="swatch sw-lime" data-accent="lime" title="Lime"></button>
+            <button class="swatch sw-pink" data-accent="pink" title="Pink"></button>
+            <button class="swatch sw-amber" data-accent="amber" title="Amber"></button>
+            <button class="swatch sw-indigo" data-accent="indigo" title="Indigo"></button>
+          </div>
+
+          <label class="field-label">Banner</label>
+          <div class="swatches" id="custBanners">
+            <button class="banner-swatch bn-bloom on" data-banner="bloom">Bloom</button>
+            <button class="banner-swatch bn-aurora" data-banner="aurora">Aurora</button>
+            <button class="banner-swatch bn-sunset" data-banner="sunset">Sunset</button>
+            <button class="banner-swatch bn-mint" data-banner="mint">Mint</button>
+            <button class="banner-swatch bn-midnight" data-banner="midnight">Midnight</button>
+          </div>
+
+          <div class="card-header" style="margin:22px 0 12px"><div class="card-title"><i class="fas fa-link"></i> Where people can find you</div></div>
+          <div class="grid-2" style="gap:12px">
+            <div><label class="field-label"><i class="fab fa-youtube"></i> YouTube</label><input id="linkYoutube" placeholder="https://youtube.com/@you" maxlength="120" /></div>
+            <div><label class="field-label"><i class="fab fa-discord"></i> Discord</label><input id="linkDiscord" placeholder="yourname" maxlength="60" /></div>
+            <div><label class="field-label"><i class="fab fa-twitch"></i> Twitch</label><input id="linkTwitch" placeholder="https://twitch.tv/you" maxlength="120" /></div>
+            <div><label class="field-label"><i class="fab fa-x-twitter"></i> X / Twitter</label><input id="linkX" placeholder="yourhandle" maxlength="60" /></div>
+            <div><label class="field-label"><i class="fab fa-github"></i> GitHub</label><input id="linkGithub" placeholder="yourname" maxlength="60" /></div>
+            <div><label class="field-label"><i class="fas fa-globe"></i> Website</label><input id="linkWebsite" placeholder="https://yoursite.com" maxlength="160" /></div>
+          </div>
+
+          <button id="saveProfileBtn" class="full-width" style="margin-top:14px"><i class="fas fa-floppy-disk"></i> Save profile</button>
           <div class="msg" id="profileMsg"></div>
         </div>
-        <div class="card">
-          <div class="card-header"><div class="card-title"><i class="fas fa-image"></i> Logo / Avatar</div></div>
-          <img id="logoPreview" class="logo-preview" alt="Logo" />
-          <label class="field-label">Upload PNG logo</label>
-          <input type="file" id="logoFile" accept="image/png" />
-          <button id="uploadLogoBtn" class="full-width"><i class="fas fa-upload"></i> Upload Logo</button>
-          <button id="removeLogoBtn" class="full-width secondary" style="margin-top:10px"><i class="fas fa-trash"></i> Remove Logo</button>
+      </div>
+
+      <div class="card" data-reveal>
+        <div class="card-header"><div class="card-title"><i class="fas fa-image"></i> Logo / avatar</div><span class="tier-badge tier-free"><i class="fas fa-shirt"></i> your skin head is used first</span></div>
+        <div class="grid-2">
+          <div>
+            <img id="logoPreview" class="logo-preview" alt="Logo" />
+            <label class="field-label">Upload PNG logo</label>
+            <input type="file" id="logoFile" accept="image/png" />
+          </div>
+          <div style="display:flex;flex-direction:column;justify-content:center;gap:10px">
+            <button id="uploadLogoBtn" class="full-width"><i class="fas fa-upload"></i> Upload logo</button>
+            <button id="removeLogoBtn" class="full-width secondary"><i class="fas fa-trash"></i> Remove logo</button>
+            <p style="margin:0;font-size:12px;color:var(--ink-3)">If you have a skin, your head is shown instead of the logo.</p>
+          </div>
         </div>
+      </div>
+    </div>
+
+    <!-- ================= PLAYER LOOKUP ================= -->
+    <div id="player-lookup" class="section">
+      <div class="sx-head sx-head--cyan" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-magnifying-glass"></i> Player lookup</span>
+        <h1>Look up any player</h1>
+        <p>Type a username to see their character in 3D, their skin and cape, their badges and the links they shared.</p>
+        <div class="sx-head-chips">
+          <span class="sx-chip"><i class="fas fa-cube"></i>3D character</span>
+          <span class="sx-chip"><i class="fas fa-link"></i>Social links</span>
+          <span class="sx-chip"><i class="fas fa-medal"></i>Badges</span>
+        </div>
+      </div>
+
+      <div class="card" data-reveal>
+        <div class="pl-search">
+          <label class="search-field" style="flex:1">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="plInput" placeholder="Username, e.g. Sikandar" autocomplete="off" />
+          </label>
+          <button id="plSearchBtn"><i class="fas fa-search"></i> Look up</button>
+        </div>
+        <div id="plResult"><div class="search-empty">Search a username to see their profile card.</div></div>
       </div>
     </div>
 
@@ -1258,7 +1364,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06u</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06v</div>
   </main>
 </div>
 
@@ -1319,7 +1425,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-06u"></script>
-<script src="/js/scroll-fx.js?v=2026-12-06u"></script>
+<script src="/js/app-main.js?v=2026-12-06v"></script>
+<script src="/js/scroll-fx.js?v=2026-12-06v"></script>
 </body>
 </html>

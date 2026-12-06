@@ -505,6 +505,7 @@ function showSection(sectionId) {
   document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item.dataset.section === sectionId));
   if (sectionId === "daily-rewards") render10DayRewards();
   if (sectionId === "coins") loadTransactions();
+  if (sectionId === "profile") loadCustomization();
   if (sectionId === "leaderboard") loadLeaderboard();
   if (sectionId === "earn") loadEarn();
   if (sectionId === "admin-dashboard") loadAnalytics();
@@ -918,6 +919,283 @@ function renderAvatar(userInfo) {
   img.onerror = function () { img.onerror = null; fallbackToLogoOrLetter(); };
   av.appendChild(img);
 }
+
+
+/* ============================================================
+   PROFILE STUDIO — load, live preview, save
+   ============================================================ */
+var custState = { accent: "violet", banner: "bloom", data: null };
+
+function custVal(id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; }
+function custSet(id, v) { var el = document.getElementById(id); if (el) el.value = v == null ? "" : v; }
+
+function custLinkUrl(kind, raw) {
+  var v = String(raw || "").trim();
+  if (!v) return "";
+  if (/^https?:\/\//i.test(v)) return v;
+  if (kind === "youtube") return "https://youtube.com/@" + v.replace(/^@/, "");
+  if (kind === "twitch") return "https://twitch.tv/" + v;
+  if (kind === "x") return "https://x.com/" + v.replace(/^@/, "");
+  if (kind === "github") return "https://github.com/" + v;
+  if (kind === "discord") return "https://discord.com/users/" + v;
+  return "https://" + v;
+}
+
+function custLinkIcon(kind) {
+  return { youtube: "fa-brands fa-youtube", discord: "fa-brands fa-discord", twitch: "fa-brands fa-twitch",
+           x: "fa-brands fa-x-twitter", github: "fa-brands fa-github", website: "fas fa-globe" }[kind] || "fas fa-link";
+}
+
+function custRenderPreview() {
+  var name = custVal("profileDisplayName") || (custState.data && custState.data.username) || "Your name";
+  var status = custVal("custStatus");
+  var bio = custVal("profileBio");
+  var region = custVal("custRegion");
+  var mode = custVal("custMode");
+
+  var nEl = document.getElementById("custName");
+  if (nEl) nEl.textContent = name;
+  var sEl = document.getElementById("custStatusPreview");
+  if (sEl) sEl.textContent = status || "No status yet";
+  var bEl = document.getElementById("custBioPreview");
+  if (bEl) bEl.textContent = bio || "Your bio will appear here.";
+
+  var meta = [];
+  if (region) meta.push(region);
+  if (mode) meta.push(mode);
+  if (custState.data && custState.data.createdAt) {
+    meta.push("joined " + new Date(custState.data.createdAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" }));
+  }
+  var mEl = document.getElementById("custMeta");
+  if (mEl) mEl.innerHTML = meta.map(function (m) { return "<span>" + m + "</span>"; }).join("");
+
+  var kinds = ["youtube", "discord", "twitch", "x", "github", "website"];
+  var ids = { youtube: "linkYoutube", discord: "linkDiscord", twitch: "linkTwitch", x: "linkX", github: "linkGithub", website: "linkWebsite" };
+  var links = kinds.map(function (k) {
+    var v = custVal(ids[k]);
+    if (!v) return "";
+    return '<a href="' + custLinkUrl(k, v) + '" target="_blank" rel="noopener noreferrer"><i class="' + custLinkIcon(k) + '"></i>' + k + "</a>";
+  }).join("");
+  var lEl = document.getElementById("custLinksPreview");
+  if (lEl) lEl.innerHTML = links || '<span style="font-size:11.5px;color:var(--ink-3)">No links added yet.</span>';
+
+  var head = document.getElementById("custHead");
+  if (head) {
+    var letter = (name || "U").charAt(0).toUpperCase();
+    var uuid = custState.data && custState.data.uuid;
+    if (uuid && custState.data.hasSkin !== false) {
+      /* build the <img> by hand: setting textContent afterwards would wipe it */
+      var img = document.createElement("img");
+      img.alt = "";
+      img.src = "/skins/" + uuid + "_head.png?t=" + Date.now();
+      img.onerror = function () {
+        if (img.parentNode) img.parentNode.removeChild(img);
+        head.textContent = letter;
+      };
+      head.textContent = "";
+      head.appendChild(img);
+    } else {
+      head.textContent = letter;
+    }
+  }
+
+  var preview = document.getElementById("custPreview");
+  if (preview) preview.className = "pcard accent-" + custState.accent;
+
+  var banner = document.getElementById("custBanner");
+  if (banner) banner.className = "pcard-banner bn-" + custState.banner;
+}
+
+async function loadCustomization() {
+  var token = getToken();
+  if (!token) return;
+  try {
+    var r = await fetch(API + "/api/profile", { headers: { Authorization: "Bearer " + token } });
+    var data = await r.json();
+    if (!r.ok) return;
+    var p = data.profile || {};
+    custState.data = p;
+    custState.accent = p.accent || "violet";
+    custState.banner = p.banner || "bloom";
+
+    custSet("profileDisplayName", p.displayName || "");
+    custSet("profileBio", p.bio || "");
+    custSet("profileDescription", p.description || "");
+    custSet("custStatus", p.status || "");
+    custSet("custRegion", p.region || "");
+    custSet("custMode", p.favouriteMode || "");
+    var links = p.links || {};
+    custSet("linkYoutube", links.youtube || "");
+    custSet("linkDiscord", links.discord || "");
+    custSet("linkTwitch", links.twitch || "");
+    custSet("linkX", links.x || "");
+    custSet("linkGithub", links.github || "");
+    custSet("linkWebsite", links.website || "");
+
+    var uname = document.getElementById("profileUsernameReadonly");
+    if (uname) uname.textContent = "@" + (p.username || "username");
+    var views = document.getElementById("custViews");
+    if (views) views.textContent = fmtNum(p.profileViews || 0);
+
+    var lp = document.getElementById("logoPreview");
+    if (lp && p.logoUrl) lp.src = p.logoUrl + "?t=" + Date.now();
+
+    Array.prototype.forEach.call(document.querySelectorAll("#custAccents .swatch"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-accent") === custState.accent);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#custBanners .banner-swatch"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-banner") === custState.banner);
+    });
+
+    custRenderPreview();
+  } catch (e) { /* keep the form usable */ }
+}
+
+async function saveCustomization() {
+  var token = getToken();
+  var msg = document.getElementById("profileMsg");
+  if (!token) return;
+  var body = {
+    displayName: custVal("profileDisplayName"),
+    bio: custVal("profileBio"),
+    description: custVal("profileDescription"),
+    status: custVal("custStatus"),
+    region: custVal("custRegion"),
+    favouriteMode: custVal("custMode"),
+    accent: custState.accent,
+    banner: custState.banner,
+    links: {
+      youtube: custVal("linkYoutube"),
+      discord: custVal("linkDiscord"),
+      twitch: custVal("linkTwitch"),
+      x: custVal("linkX"),
+      github: custVal("linkGithub"),
+      website: custVal("linkWebsite"),
+    },
+  };
+  try {
+    var r = await fetch(API + "/api/profile", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify(body),
+    });
+    var data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Save failed");
+    if (msg) { msg.className = "msg success"; msg.textContent = "Profile saved."; }
+    roleToast("Profile saved");
+    var info = currentUserInfo();
+    info.displayName = body.displayName;
+    localStorage.setItem("userInfo", JSON.stringify(info));
+    loadCustomization();
+  } catch (e) {
+    if (msg) { msg.className = "msg error"; msg.textContent = e.message || "Could not save."; }
+  }
+}
+
+/* ============================================================
+   PLAYER LOOKUP — public profile with a 3D character
+   ============================================================ */
+var plViewer = null;
+
+function plLinkChip(kind, raw) {
+  var url = custLinkUrl(kind, raw);
+  if (!url) return "";
+  return '<a class="sx-chip" style="color:var(--violet-deep);background:#fff;border-color:var(--line-strong)" href="' + url + '" target="_blank" rel="noopener noreferrer"><i class="' + custLinkIcon(kind) + '"></i>' + kind + "</a>";
+}
+
+async function lookupPlayer(name) {
+  var box = document.getElementById("plResult");
+  if (!box) return;
+  var uname = String(name || custVal("plInput")).trim().replace(/^@/, "");
+  if (!uname) { box.innerHTML = '<div class="search-empty">Pehle username likho.</div>'; return; }
+  box.innerHTML = '<div class="search-empty">Looking up ' + uname + "...</div>";
+
+  try {
+    var r = await fetch(API + "/api/profile/" + encodeURIComponent(uname));
+    var data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Player not found");
+
+    var p = data.profile || {};
+    var links = p.links || {};
+    var chips = ["youtube", "discord", "twitch", "x", "github", "website"]
+      .map(function (k) { return plLinkChip(k, links[k]); }).join("");
+
+    box.innerHTML =
+      '<div class="pl-card">' +
+        '<div class="pl-viewer" id="plViewerWrap"><canvas id="plCanvas"></canvas></div>' +
+        '<div class="pl-info">' +
+          '<h2>' + (p.displayName || p.username) + '</h2>' +
+          '<div class="pl-user">@' + p.username + (p.role && p.role !== "user" ? " · " + p.role : "") + '</div>' +
+          (p.status ? '<div class="pl-status">' + p.status + '</div>' : '') +
+          (p.bio ? '<p class="pl-bio">' + p.bio + '</p>' : '') +
+          (p.description ? '<p class="pl-desc">' + p.description + '</p>' : '') +
+          '<div class="pl-stats">' +
+            '<span><i class="fas fa-eye"></i> ' + fmtNum(p.profileViews || 0) + ' views</span>' +
+            '<span><i class="fas fa-calendar"></i> joined ' + new Date(p.createdAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" }) + '</span>' +
+            (p.hasSkin ? '<span><i class="fas fa-shirt"></i> custom skin</span>' : '') +
+            (p.hasCape ? '<span><i class="fas fa-flag"></i> cape</span>' : '') +
+            (p.premium ? '<span><i class="fas fa-star"></i> premium</span>' : '') +
+            (p.region ? '<span><i class="fas fa-location-dot"></i> ' + p.region + '</span>' : '') +
+            (p.favouriteMode ? '<span><i class="fas fa-gamepad"></i> ' + p.favouriteMode + '</span>' : '') +
+          '</div>' +
+          '<div class="pl-links">' + (chips || '<span style="font-size:12px;color:var(--ink-3)">No links shared.</span>') + '</div>' +
+        '</div>' +
+      '</div>';
+
+    /* 3D character with their own skin, if the library is on the page */
+    if (window.skinview3d && p.skinUrl) {
+      try {
+        var canvas = document.getElementById("plCanvas");
+        if (plViewer && plViewer.dispose) plViewer.dispose();
+        plViewer = new skinview3d.SkinViewer({
+          canvas: canvas,
+          width: 240,
+          height: 288,
+          skin: p.skinUrl + "?t=" + Date.now(),
+          model: p.skinModel === "slim" ? "slim" : "classic",
+        });
+        plViewer.autoRotate = true;
+        plViewer.autoRotateSpeed = 0.6;
+      } catch (e) { /* the card still shows without the 3D view */ }
+    }
+  } catch (e) {
+    box.innerHTML = '<div class="search-empty">' + (e.message || "Player not found") + '</div>';
+  }
+}
+
+
+document.addEventListener("click", function (e) {
+  var sw = e.target.closest && e.target.closest("#custAccents .swatch");
+  if (sw) {
+    custState.accent = sw.getAttribute("data-accent");
+    document.querySelectorAll("#custAccents .swatch").forEach(function (b) { b.classList.remove("on"); });
+    sw.classList.add("on");
+    custRenderPreview();
+    return;
+  }
+  var bn = e.target.closest && e.target.closest("#custBanners .banner-swatch");
+  if (bn) {
+    custState.banner = bn.getAttribute("data-banner");
+    document.querySelectorAll("#custBanners .banner-swatch").forEach(function (b) { b.classList.remove("on"); });
+    bn.classList.add("on");
+    custRenderPreview();
+    return;
+  }
+  if (e.target.closest && e.target.closest("#saveProfileBtn")) { saveCustomization(); return; }
+  if (e.target.closest && e.target.closest("#plSearchBtn")) { lookupPlayer(); return; }
+});
+
+document.addEventListener("input", function (e) {
+  var id = e.target && e.target.id;
+  if (["profileDisplayName", "profileBio", "custStatus", "custRegion", "custMode",
+       "linkYoutube", "linkDiscord", "linkTwitch", "linkX", "linkGithub", "linkWebsite"].indexOf(id) !== -1) {
+    custRenderPreview();
+  }
+});
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && e.target && e.target.id === "plInput") { lookupPlayer(); }
+});
 
 async function loadDashboard() {
   const token = getToken();
