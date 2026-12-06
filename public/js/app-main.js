@@ -99,6 +99,64 @@ function toggle3DCosmetic(type) {
   }
 }
 
+
+/* ============================================================
+   Roles — members never reach an admin panel
+   ============================================================ */
+var ADMIN_SECTIONS = ["admin-dashboard", "admin-users", "admin-bans", "admin-assets", "admin-settings"];
+
+function currentUserInfo() {
+  try { return JSON.parse(localStorage.getItem("userInfo") || "{}") || {}; } catch (e) { return {}; }
+}
+
+function isAdminNow() {
+  return isAdminUser(currentUserInfo());
+}
+
+function canAccessSection(id) {
+  if (ADMIN_SECTIONS.indexOf(id) === -1) return true;
+  return isAdminNow();
+}
+
+function roleToast(text) {
+  var el = document.getElementById("roleToast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "roleToast";
+    el.className = "role-toast";
+    document.body.appendChild(el);
+  }
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(el.__t);
+  el.__t = setTimeout(function () { el.classList.remove("show"); }, 2600);
+}
+
+function applyRoleToUi() {
+  var admin = isAdminNow();
+  document.body.setAttribute("data-role", admin ? "admin" : "member");
+
+  var nav = document.getElementById("adminNav");
+  if (nav) nav.style.display = admin ? "" : "none";
+
+  var roleEl = document.getElementById("userRole");
+  if (roleEl) {
+    var info = currentUserInfo();
+    roleEl.textContent = admin
+      ? (info.role === "superadmin" ? "Super Admin" : "Administrator")
+      : "Member";
+  }
+
+  /* members cannot keep an admin panel open */
+  if (!admin) {
+    Array.prototype.forEach.call(document.querySelectorAll(".section.active[id^='admin-']"), function (sec) {
+      sec.classList.remove("active");
+      var dash = document.getElementById("dashboard");
+      if (dash) dash.classList.add("active");
+    });
+  }
+}
+
 function isAdminUser(u) { return u && (u.role === "admin" || u.role === "superadmin" || u.username === "Twicefear"); }
 function getToken() { return localStorage.getItem("token"); }
 function setToken(t) { localStorage.setItem("token", t); }
@@ -437,6 +495,10 @@ document.addEventListener("click", async function (e) {
 });
 
 function showSection(sectionId) {
+  if (!canAccessSection(sectionId)) {
+    roleToast("Ye panel sirf admins ke liye hai.");
+    return;
+  }
   document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
   const t = document.getElementById(sectionId);
   if (t) { t.classList.add("active"); currentSection = sectionId; }
@@ -488,6 +550,7 @@ document.getElementById("logoutBtn").onclick = async () => {
   document.querySelectorAll(".section:not(#authView)").forEach(s => s.classList.remove("active"));
   document.getElementById("sidebar").style.display = "none";
   document.getElementById("adminNav").style.display = "none";
+  document.body.setAttribute("data-role", "guest");
 };
 
 
@@ -760,6 +823,7 @@ function anRender(data) {
 }
 
 async function loadAnalytics() {
+  if (!isAdminNow()) return;
   var token = getToken();
   if (!token) return;
   try {
@@ -832,8 +896,7 @@ async function loadDashboard() {
     else { av.style.backgroundImage = ""; av.textContent = (userInfo.username || "U")[0].toUpperCase(); }
     document.getElementById("sidebar").style.display = "flex";
     showSection("dashboard");
-    if (isAdminUser(userInfo)) { document.getElementById("adminNav").style.display = "block"; document.getElementById("userRole").textContent = userInfo.role === "superadmin" ? "Super Admin" : "Administrator"; }
-    else { document.getElementById("adminNav").style.display = "none"; document.getElementById("userRole").textContent = "Player"; }
+    applyRoleToUi();
     loadPublicStats();
     loadTrending();
   } catch (e) { console.error(e); }
@@ -1080,6 +1143,7 @@ document.getElementById("deleteUserBtn").onclick = async () => {
 };
 
 async function loadUsersList() {
+  if (!isAdminNow()) return;
   try {
     const r = await fetch(API + "/admin/users", { headers: { Authorization: "Bearer " + getToken() } });
     if (!r.ok) { document.getElementById("usersTableBody").innerHTML = "<tr><td colspan=5 style='padding:20px;color:var(--danger);text-align:center'>Failed</td></tr>"; return; }
@@ -1097,6 +1161,7 @@ async function loadUsersList() {
 }
 
 async function loadBanList() {
+  if (!isAdminNow()) return;
   const tbody = document.getElementById("bansTableBody");
   try {
     const r = await fetch(API + "/admin/bans", { headers: { Authorization: "Bearer " + getToken() } });
@@ -1174,6 +1239,7 @@ document.getElementById("uploadAssetBtn").onclick = async () => {
 };
 
 async function loadAdminAssets() {
+  if (!isAdminNow()) return;
   const tbody = document.getElementById("assetsTableBody");
   try {
     const r = await fetch(API + "/api/assets");
@@ -1337,6 +1403,7 @@ document.getElementById("searchUserInput").addEventListener("input", e => {
 });
 
 async function loadAdminStats() {
+  if (!isAdminNow()) return;
   try {
     const r = await fetch(API + "/admin/stats", { headers: { Authorization: "Bearer " + getToken() } });
     if (!r.ok) return;
