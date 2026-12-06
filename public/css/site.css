@@ -2111,3 +2111,233 @@ tbody tr:hover { background: #fbf8ff; }
 @media (max-width: 600px) {
   .search-field--top { display: none; }
 }
+
+/* ============================================================
+   STRUCTURE PASS — board rails, ticket cards, ring stats
+   ============================================================ */
+
+/* ---------- board: panel with a vertical rail ---------- */
+.board {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: var(--sh-2);
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.board-rail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 8px;
+  background: var(--g-violet);
+  color: #fff;
+}
+.board-rail::after {
+  content: '';
+  position: absolute;
+  inset: auto -14px 24px auto;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .18);
+}
+.board-rail .rail-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.board-rail .rail-count {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--violet-deep);
+  background: #fff;
+}
+.board-rail .rail-ico {
+  display: grid;
+  place-items: center;
+  width: 36px; height: 36px;
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--violet-deep);
+  background: #fff;
+}
+
+.board--cyan .board-rail { background: var(--g-cyan); }
+.board--cyan .board-rail .rail-count,
+.board--cyan .board-rail .rail-ico { color: #0e7490; }
+.board--lime .board-rail { background: var(--g-lime); }
+.board--lime .board-rail .rail-count,
+.board--lime .board-rail .rail-ico { color: #3f6212; }
+.board--pink .board-rail { background: linear-gradient(180deg, #9d174d, #6d28d9); }
+.board--pink .board-rail .rail-count,
+.board--pink .board-rail .rail-ico { color: #9d174d; }
+
+.board-body { padding: 22px 22px 24px; min-width: 0; }
+.board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.board-head h2 { font-size: 17px; font-weight: 800; }
+.board-head p { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-2); }
+
+@media (max-width: 900px) {
+  .board { grid-template-columns: 1fr; }
+  .board-rail {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 12px 16px;
+    gap: 12px;
+  }
+  .board-rail .rail-label { writing-mode: horizontal-tb; transform: none; letter-spacing: .16em; font-size: 11px; }
+  .board-rail::after { display: none; }
+  .board-body { padding: 18px; }
+}
+
+/* ---------- ticket cards (mods, packs, shaders, cosmetics) ---------- */
+.shop-item {
+  position: relative;
+  padding: 16px 16px 18px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.shop-item::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 46px; height: 46px;
+  background: linear-gradient(225deg, var(--tint-violet) 50%, transparent 50%);
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  pointer-events: none;
+}
+.shop-item::after {
+  content: '';
+  position: absolute;
+  left: 16px; right: 16px; bottom: 74px;
+  border-top: 2px dashed var(--line-strong);
+  pointer-events: none;
+  opacity: .9;
+}
+.shop-item .shop-item-image {
+  border-radius: 14px;
+  height: 104px;
+  margin-bottom: 14px;
+}
+.shop-item h4 { margin-bottom: 4px !important; padding-right: 34px; }
+.shop-item p { margin-bottom: 0 !important; }
+.shop-item .shop-item-price {
+  position: static;
+  margin: 14px 0 12px;
+  align-self: flex-start;
+}
+.shop-item .full-width { margin-top: 0; }
+.shop-item { display: flex; flex-direction: column; }
+.shop-item p { margin-bottom: auto !important; }
+
+/* ---------- stat ring ---------- */
+.stat-card { overflow: hidden; }
+.stat-card .stat-ring {
+  position: absolute;
+  right: 14px; bottom: 14px;
+  width: 50px; height: 50px;
+  border-radius: 50%;
+  background: conic-gradient(rgba(255, 255, 255, .95) calc(var(--p, 60) * 1%), rgba(255, 255, 255, .26) 0);
+  display: grid;
+  place-items: center;
+}
+.stat-card .stat-ring::before {
+  content: '';
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: rgba(26, 17, 69, .28);
+  backdrop-filter: blur(2px);
+}
+.stat-card .stat-value { position: relative; z-index: 1; }
+
+/* ---------- rewards deck ---------- */
+.rewards-streak-grid { align-items: end; }
+.reward-card { position: relative; }
+.reward-card.active {
+  transform: translateY(-8px);
+  border: 2px solid #ffffff;
+  outline: 3px solid rgba(139, 92, 246, .35);
+  outline-offset: 2px;
+}
+.reward-card.active::before {
+  content: 'today';
+  position: absolute;
+  top: -13px; left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--violet-deep);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+}
+
+/* ---------- framed badges ---------- */
+.badge {
+  position: relative;
+  border-radius: 6px 20px 6px 20px;
+}
+.badge::before, .badge::after {
+  content: '';
+  position: absolute;
+  width: 14px; height: 14px;
+  border: 2px solid var(--violet);
+  opacity: .55;
+}
+.badge::before { top: 8px; left: 8px; border-right: none; border-bottom: none; border-radius: 4px 0 0 0; }
+.badge::after { bottom: 8px; right: 8px; border-left: none; border-top: none; border-radius: 0 0 4px 0; }
+.badge.locked::before, .badge.locked::after { border-color: var(--line-strong); }
+
+/* ---------- wallet split ---------- */
+.wallet-card { border-radius: 8px 30px 8px 30px; }
+.wallet-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #fbbf24, #f472b6, #a78bfa);
+}
+
+/* ---------- panel cards: floating tab ---------- */
+.card { border-radius: 8px 26px 26px 26px; }
+.card-title i { border-radius: 10px 14px 10px 14px; }
+
+
+/* ring + label collisions on small screens */
+@media (max-width: 900px) {
+  .stat-card .stat-ring { display: none; }
+  .stat-card .stat-label { letter-spacing: .06em; }
+}
+@media (max-width: 600px) {
+  .shop-item::after { bottom: 70px; }
+  .shop-item .shop-item-price { margin: 12px 0 10px; }
+}
