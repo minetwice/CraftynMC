@@ -2432,14 +2432,14 @@ var ANN_FALLBACK = {
   subtitle: "Maintenance is over. Everything is back, and a lot of it is new.",
   body: "FearLauncher, the 3D skin studio, the store, the weekly coin races and a full messaging system are all online again.",
   features: [
-    { icon: "fa-rocket", title: "FearLauncher, one tap away", desc: "Our Android client for Minecraft: Java Edition. One download, one login, and your skin, cape, cosmetics and mods are inside." },
-    { icon: "fa-shirt", title: "3D skin and cape studio", desc: "Paint a skin, hang a cape, and see it on a rotating 3D character before saving." },
-    { icon: "fa-cube", title: "Store with real counts", desc: "Mods, plugins, resource packs and shaders with versions, downloads and ratings straight from the database." },
-    { icon: "fa-ranking-star", title: "Weekly coin races", desc: "Top three take 1000, 500 and 100 coins every Monday, with past winners kept in the history." },
-    { icon: "fa-clock", title: "Time on FearLauncher board", desc: "A second board for players who live in the launcher. Hours reset every Monday." },
-    { icon: "fa-comment-dots", title: "Messages that feel like an app", desc: "Inbox with real heads, group chats, reactions, replies, seen ticks and coin gifting in real time." },
-    { icon: "fa-users", title: "Profiles people want to visit", desc: "A 3D character dashboard, badges from real activity, a featured project and followers." },
-    { icon: "fa-coins", title: "Coins you can actually use", desc: "Daily rewards, rewarded ads, referrals and leaderboard prizes, all in your wallet history." },
+    { icon: "fa-rocket", demo: "launcher", title: "FearLauncher, one tap away", desc: "Our Android client for Minecraft: Java Edition. One download, one login, and your skin, cape, cosmetics and mods are inside." },
+    { icon: "fa-shirt", demo: "studio", title: "3D skin and cape studio", desc: "Paint a skin, hang a cape, and see it on a rotating 3D character before saving." },
+    { icon: "fa-cube", demo: "store", title: "Store with real counts", desc: "Mods, plugins, resource packs and shaders with versions, downloads and ratings straight from the database." },
+    { icon: "fa-ranking-star", demo: "leaderboard", title: "Weekly coin races", desc: "Top three take 1000, 500 and 100 coins every Monday, with past winners kept in the history." },
+    { icon: "fa-clock", demo: "clock", title: "Time on FearLauncher board", desc: "A second board for players who live in the launcher. Hours reset every Monday." },
+    { icon: "fa-comment-dots", demo: "chat", title: "Messages that feel like an app", desc: "Inbox with real heads, group chats, reactions, replies, seen ticks and coin gifting in real time." },
+    { icon: "fa-users", demo: "profile", title: "Profiles people want to visit", desc: "A 3D character dashboard, badges from real activity, a featured project and followers." },
+    { icon: "fa-coins", demo: "coins", title: "Coins you can actually use", desc: "Daily rewards, rewarded ads, referrals and leaderboard prizes, all in your wallet history." },
   ],
 };
 
@@ -2504,37 +2504,95 @@ function closeAnnouncement(markSeen) {
   }
 }
 
+/* what each demo teaches, three short bullets per feature */
+var TOUR_POINTS = {
+  launcher: ["One APK, no extra downloads", "Sign in with your CraftynMC account", "Skin, cape and mods arrive automatically"],
+  studio: ["Paint on a 64x64 skin canvas", "Slim (Alex) and classic (Steve) both supported", "See it on a rotating 3D model before saving"],
+  store: ["Versions, downloads and ratings per project", "Free or coin-priced, your choice", "Counts come straight from the database"],
+  leaderboard: ["Coins earned this week only", "Top three take 1000 / 500 / 100", "Past winners stay in the history"],
+  clock: ["Counted while the launcher is open", "Resets every Monday", "Runs next to the coin board"],
+  chat: ["Real-time messages with seen ticks", "Groups, reactions and quoted replies", "Threads clean up 7 days after the last reply"],
+  profile: ["3D character on your dashboard", "Badges earned from real activity", "Followers, featured project and links"],
+  coins: ["Daily rewards and rewarded ads", "Referrals and leaderboard prizes", "Every credit and debit in your history"],
+};
+
+function tourDemoHtml(kind) {
+  switch (kind) {
+    case "launcher":
+      return '<div class="d-phone"><div class="d-phone-screen"><i class="fas fa-rocket"></i>' +
+        '<b>FearLauncher</b><small>Android 8+ · signed APK</small>' +
+        '<div class="d-progress"><span></span></div></div></div>';
+    case "studio":
+      return '<div class="d-skin"><span></span><span></span><span></span></div>' +
+        '<div class="d-swatches"><i></i><i></i><i></i><i></i></div>';
+    case "store":
+      return '<div class="d-store">' +
+        '<div class="d-item"><i class="fas fa-cube"></i><div><b>OptiFine HD</b><br><small>1.20.4 · 4.5★</small></div><em>820</em></div>' +
+        '<div class="d-item"><i class="fas fa-sun"></i><div><b>Iris Shaders</b><br><small>1.20.1 · 4.7★</small></div><em>640</em></div>' +
+        '<div class="d-item"><i class="fas fa-plug"></i><div><b>EssentialsX</b><br><small>1.19.4 · 4.2★</small></div><em>410</em></div></div>';
+    case "leaderboard":
+      return '<div class="d-board"><div class="d-bar"><b>2</b></div><div class="d-bar"><b>1</b></div><div class="d-bar"><b>3</b></div></div>';
+    case "clock":
+      return '<div class="d-clock"><div class="d-hand"></div></div>';
+    case "chat":
+      return '<div class="d-chat"><div class="d-bub them">nice base!</div>' +
+        '<div class="d-bub me">thanks, join the party</div>' +
+        '<div class="d-bub them">on my way</div>' +
+        '<div class="d-typing"><i></i><i></i><i></i></div></div>';
+    case "profile":
+      return '<div class="d-profile"><div class="d-ava">S</div>' +
+        '<div class="d-badges"><span>Early player</span><span>10k club</span><span>Popular</span></div></div>';
+    default:
+      return '<div class="d-wallet"><div class="d-coin-stack"><div class="d-coin">C</div><div class="d-coin">C</div><div class="d-coin">C</div></div>' +
+        '<div class="d-plus">+50</div></div>';
+  }
+}
+
 function tourRender() {
   if (!annData || !annData.features) return;
   var list = annData.features;
   tourStep = Math.max(0, Math.min(list.length - 1, tourStep));
   var f = list[tourStep];
+  var kind = f.demo || "coins";
 
-  var stage = document.getElementById("tourStage");
-  var icon = document.getElementById("tourIcon");
   var title = document.getElementById("tourTitle");
   var desc = document.getElementById("tourDesc");
+  var kicker = document.getElementById("tourKicker");
   var count = document.getElementById("tourCount");
   var bar = document.getElementById("tourBar");
-  var dots = document.getElementById("tourDots");
+  var chapters = document.getElementById("tourChapters");
+  var points = document.getElementById("tourPoints");
+  var demo = document.getElementById("tourDemo");
   var prev = document.getElementById("tourPrev");
   var next = document.getElementById("tourNext");
 
-  if (icon) { icon.className = "tour-icon"; icon.innerHTML = '<i class="fas ' + (f.icon || "fa-star") + '"></i>'; }
+  if (kicker) kicker.textContent = String(tourStep + 1).padStart(2, "0") + " — " + (f.title || "").split(",")[0];
   if (title) title.textContent = f.title;
   if (desc) desc.textContent = f.desc;
   if (count) count.textContent = (tourStep + 1) + " / " + list.length;
   if (bar) bar.style.width = Math.round(((tourStep + 1) / list.length) * 100) + "%";
 
-  if (stage) {
-    stage.classList.remove("slide-in");
-    void stage.offsetWidth;
-    stage.classList.add("slide-in");
+  var text = document.getElementById("tourText");
+  if (text) {
+    text.classList.remove("slide-in");
+    void text.offsetWidth;
+    text.classList.add("slide-in");
   }
 
-  if (dots) {
-    dots.innerHTML = list.map(function (_, i) {
-      return '<i class="' + (i === tourStep ? "on" : "") + '"></i>';
+  if (points) {
+    var bullets = TOUR_POINTS[kind] || [];
+    points.innerHTML = bullets.map(function (b, i) {
+      return '<li style="animation-delay:' + (90 + i * 90) + 'ms"><i class="fas fa-check"></i>' + b + "</li>";
+    }).join("");
+  }
+
+  if (demo) demo.innerHTML = tourDemoHtml(kind);
+
+  if (chapters) {
+    chapters.innerHTML = list.map(function (x, i) {
+      return '<li><button data-chapter="' + i + '" class="' + (i === tourStep ? "on" : "") + '">' +
+        '<i class="fas ' + (x.icon || "fa-star") + '"></i>' + (x.title || "Feature").split(",")[0] +
+        '<em>' + String(i + 1).padStart(2, "0") + "</em></button></li>";
     }).join("");
   }
 
@@ -2542,17 +2600,47 @@ function tourRender() {
   if (next) next.innerHTML = tourStep === list.length - 1
     ? 'Finish <i class="fas fa-check"></i>'
     : 'Next <i class="fas fa-chevron-right"></i>';
+
+  if (tourAuto) scheduleAuto();
+}
+
+/* ---- autoplay ---- */
+var tourAuto = false;
+var tourAutoTimer = null;
+
+function scheduleAuto() {
+  clearTimeout(tourAutoTimer);
+  var btn = document.getElementById("tourAuto");
+  if (btn) {
+    btn.classList.toggle("on", tourAuto);
+    btn.innerHTML = tourAuto ? '<i class="fas fa-pause"></i> Pause demo' : '<i class="fas fa-play"></i> Auto demo';
+  }
+  if (!tourAuto || !annData) return;
+  tourAutoTimer = setTimeout(function () {
+    if (!annData) return;
+    if (tourStep >= annData.features.length - 1) { tourAuto = false; scheduleAuto(); return; }
+    tourStep++;
+    tourRender();
+  }, 8000);
+}
+
+function tourGo(step) {
+  tourStep = step;
+  tourRender();
 }
 
 function startTour() {
   closeAnnouncement(true);
   tourStep = 0;
+  tourAuto = false;
   var ov = document.getElementById("tourOverlay");
   if (ov) { ov.classList.add("open"); ov.setAttribute("aria-hidden", "false"); }
   tourRender();
 }
 
 function closeTour() {
+  tourAuto = false;
+  clearTimeout(tourAutoTimer);
   var ov = document.getElementById("tourOverlay");
   if (ov) { ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); }
   if (annData) { try { localStorage.setItem(annSeenKey(annData.id), "1"); } catch (e) {} }
@@ -2602,6 +2690,18 @@ document.addEventListener("click", async function (e) {
     if (msg) { msg.className = "msg error"; msg.textContent = err.message || "Could not send."; }
   } finally {
     btn.disabled = false;
+  }
+});
+
+
+document.addEventListener("click", function (e) {
+  var ch = e.target.closest && e.target.closest("[data-chapter]");
+  if (ch) { tourGo(parseInt(ch.getAttribute("data-chapter"), 10) || 0); return; }
+
+  if (e.target.closest && e.target.closest("#tourAuto")) {
+    tourAuto = !tourAuto;
+    scheduleAuto();
+    return;
   }
 });
 

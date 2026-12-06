@@ -126,7 +126,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-07h" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-07i" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -1275,6 +1275,77 @@
       </div>
     </div>
 
+    <!-- ================= FEATURE TOUR (demo player) ================= -->
+    <div class="tour-overlay" id="tourOverlay" aria-hidden="true">
+      <div class="tour2" role="dialog" aria-label="Feature tour">
+        <button class="tour2-close" id="tourSkip" aria-label="Close tour"><i class="fas fa-xmark"></i></button>
+
+        <aside class="tour2-rail">
+          <div class="tour2-brand">
+            <span class="brand-tile">
+              <svg viewBox="0 0 64 64" aria-hidden="true">
+                <defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#8b5cf6"/><stop offset=".52" stop-color="#6d28d9"/><stop offset="1" stop-color="#0e7490"/>
+                </linearGradient></defs>
+                <rect width="64" height="64" rx="14" fill="url(#tg)"/>
+                <g fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+                  <path d="M32 13.5 48.5 23v18L32 50.5 15.5 41V23z"/>
+                  <path d="M32 31.5 48.5 23M32 31.5v19M32 31.5 15.5 23"/>
+                </g>
+                <circle cx="32" cy="31.5" r="3.4" fill="#fff"/>
+              </svg>
+            </span>
+            <div><b>Feature tour</b><small id="tourCount">1 / 8</small></div>
+          </div>
+          <ol class="tour2-chapters" id="tourChapters"></ol>
+        </aside>
+
+        <main class="tour2-main">
+          <div class="tour2-bar"><span id="tourBar"></span></div>
+
+          <div class="tour2-body">
+            <div class="tour2-text" id="tourText">
+              <span class="tour2-kicker" id="tourKicker">01</span>
+              <h2 id="tourTitle">Feature</h2>
+              <p id="tourDesc">Description</p>
+              <ul class="tour2-points" id="tourPoints"></ul>
+
+              <div class="tour2-actions">
+                <button id="tourPrev" class="secondary"><i class="fas fa-chevron-left"></i> Back</button>
+                <button id="tourNext">Next <i class="fas fa-chevron-right"></i></button>
+                <button id="tourAuto" class="tour2-auto"><i class="fas fa-play"></i> Auto demo</button>
+              </div>
+            </div>
+
+            <div class="tour2-demo" id="tourDemo"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ================= ANNOUNCEMENT ================= -->
+    <div class="ann-overlay" id="annOverlay" aria-hidden="true">
+      <div class="ann" role="dialog" aria-label="Announcement">
+        <button class="ann-close" id="annClose" aria-label="Close"><i class="fas fa-xmark"></i></button>
+
+        <div class="ann-hero">
+          <span class="ann-badge"><i class="fas fa-bolt"></i> Maintenance over</span>
+          <h2 id="annTitle">CraftynMC is live</h2>
+          <p id="annSub">Everything is back, and a lot of it is new.</p>
+        </div>
+
+        <div class="ann-body">
+          <p id="annText"></p>
+          <div class="ann-grid" id="annGrid"></div>
+        </div>
+
+        <div class="ann-actions">
+          <button id="annTour" class="shine"><i class="fas fa-wand-magic-sparkles"></i> Show me what's new</button>
+          <button id="annLater" class="secondary">Later</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= FEATURE TOUR ================= -->
     <div class="tour-overlay" id="tourOverlay" aria-hidden="true">
       <div class="tour" role="dialog" aria-label="Feature tour">
@@ -1617,7 +1688,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07h</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07i</div>
   </main>
 </div>
 
@@ -1678,7 +1749,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-07h"></script>
-<script src="/js/scroll-fx.js?v=2026-12-07h"></script>
+<script src="/js/app-main.js?v=2026-12-07i"></script>
+<script src="/js/scroll-fx.js?v=2026-12-07i"></script>
 </body>
 </html>
