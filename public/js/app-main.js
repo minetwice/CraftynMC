@@ -2413,6 +2413,143 @@ function startFaceRefresh() {
   window.__faceTimer = setInterval(refreshDmFaces, 60000);
 }
 
+
+/* ============================================================
+   ANNOUNCEMENT + FEATURE TOUR
+   ============================================================ */
+var annData = null;
+var tourStep = 0;
+
+function annSeenKey(id) { return "annSeen:" + id; }
+
+async function loadAnnouncement(force) {
+  try {
+    var r = await fetch(API + "/api/announcement");
+    var d = await r.json();
+    annData = d.announcement || null;
+    if (!annData) return;
+
+    var seen = false;
+    try { seen = localStorage.getItem(annSeenKey(annData.id)) === "1"; } catch (e) {}
+
+    renderAnnouncement(annData);
+    if (!seen || force) {
+      setTimeout(function () { openAnnouncement(); }, force ? 0 : 1400);
+    }
+  } catch (e) { /* no announcement is fine */ }
+}
+
+function renderAnnouncement(a) {
+  var t = document.getElementById("annTitle");
+  var sub = document.getElementById("annSub");
+  var txt = document.getElementById("annText");
+  var grid = document.getElementById("annGrid");
+  if (t) t.textContent = a.title || "CraftynMC is live";
+  if (sub) sub.textContent = a.subtitle || "";
+  if (txt) txt.textContent = a.body || "";
+
+  if (grid) {
+    grid.innerHTML = (a.features || []).slice(0, 4).map(function (f, i) {
+      return '<div class="ann-card" style="animation-delay:' + (80 + i * 70) + 'ms">' +
+        '<i class="fas ' + (f.icon || "fa-star") + '"></i>' +
+        '<div><b>' + f.title + '</b><span>' + f.desc + '</span></div></div>';
+    }).join("");
+  }
+}
+
+function openAnnouncement() {
+  var ov = document.getElementById("annOverlay");
+  if (!ov) return;
+  ov.classList.add("open");
+  ov.setAttribute("aria-hidden", "false");
+}
+
+function closeAnnouncement(markSeen) {
+  var ov = document.getElementById("annOverlay");
+  if (ov) { ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); }
+  if (markSeen && annData) {
+    try { localStorage.setItem(annSeenKey(annData.id), "1"); } catch (e) {}
+  }
+}
+
+function tourRender() {
+  if (!annData || !annData.features) return;
+  var list = annData.features;
+  tourStep = Math.max(0, Math.min(list.length - 1, tourStep));
+  var f = list[tourStep];
+
+  var stage = document.getElementById("tourStage");
+  var icon = document.getElementById("tourIcon");
+  var title = document.getElementById("tourTitle");
+  var desc = document.getElementById("tourDesc");
+  var count = document.getElementById("tourCount");
+  var bar = document.getElementById("tourBar");
+  var dots = document.getElementById("tourDots");
+  var prev = document.getElementById("tourPrev");
+  var next = document.getElementById("tourNext");
+
+  if (icon) { icon.className = "tour-icon"; icon.innerHTML = '<i class="fas ' + (f.icon || "fa-star") + '"></i>'; }
+  if (title) title.textContent = f.title;
+  if (desc) desc.textContent = f.desc;
+  if (count) count.textContent = (tourStep + 1) + " / " + list.length;
+  if (bar) bar.style.width = Math.round(((tourStep + 1) / list.length) * 100) + "%";
+
+  if (stage) {
+    stage.classList.remove("slide-in");
+    void stage.offsetWidth;
+    stage.classList.add("slide-in");
+  }
+
+  if (dots) {
+    dots.innerHTML = list.map(function (_, i) {
+      return '<i class="' + (i === tourStep ? "on" : "") + '"></i>';
+    }).join("");
+  }
+
+  if (prev) prev.disabled = tourStep === 0;
+  if (next) next.innerHTML = tourStep === list.length - 1
+    ? 'Finish <i class="fas fa-check"></i>'
+    : 'Next <i class="fas fa-chevron-right"></i>';
+}
+
+function startTour() {
+  closeAnnouncement(true);
+  tourStep = 0;
+  var ov = document.getElementById("tourOverlay");
+  if (ov) { ov.classList.add("open"); ov.setAttribute("aria-hidden", "false"); }
+  tourRender();
+}
+
+function closeTour() {
+  var ov = document.getElementById("tourOverlay");
+  if (ov) { ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); }
+  if (annData) { try { localStorage.setItem(annSeenKey(annData.id), "1"); } catch (e) {} }
+}
+
+
+document.addEventListener("click", function (e) {
+  if (e.target.closest && e.target.closest("#annClose")) { closeAnnouncement(true); return; }
+  if (e.target.closest && e.target.closest("#annLater")) { closeAnnouncement(true); return; }
+  if (e.target.closest && e.target.closest("#annTour")) { startTour(); return; }
+
+  if (e.target.closest && e.target.closest("#tourSkip")) { closeTour(); return; }
+  if (e.target.closest && e.target.closest("#tourPrev")) { tourStep--; tourRender(); return; }
+  if (e.target.closest && e.target.closest("#tourNext")) {
+    if (!annData) return;
+    if (tourStep >= annData.features.length - 1) { closeTour(); }
+    else { tourStep++; tourRender(); }
+    return;
+  }
+});
+
+document.addEventListener("keydown", function (e) {
+  var tourOpen = document.getElementById("tourOverlay") && document.getElementById("tourOverlay").classList.contains("open");
+  if (!tourOpen) return;
+  if (e.key === "ArrowRight") { tourStep++; tourRender(); }
+  if (e.key === "ArrowLeft") { tourStep--; tourRender(); }
+  if (e.key === "Escape") closeTour();
+});
+
 async function loadDashboard() {
   const token = getToken();
   if (!token) { showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }
@@ -3059,3 +3196,6 @@ document.addEventListener("click", e => {
 
 createParticles();
 if (getToken()) loadDashboard(); else { document.getElementById("sidebar").style.display = "none"; showSection("authView"); }
+
+/* the announcement is public — new visitors see it too */
+loadAnnouncement();

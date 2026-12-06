@@ -126,7 +126,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-07f" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-07g" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -1252,6 +1252,52 @@
       </div>
     </div>
 
+    <!-- ================= ANNOUNCEMENT ================= -->
+    <div class="ann-overlay" id="annOverlay" aria-hidden="true">
+      <div class="ann" role="dialog" aria-label="Announcement">
+        <button class="ann-close" id="annClose" aria-label="Close"><i class="fas fa-xmark"></i></button>
+
+        <div class="ann-hero">
+          <span class="ann-badge"><i class="fas fa-bolt"></i> Maintenance over</span>
+          <h2 id="annTitle">CraftynMC is live</h2>
+          <p id="annSub">Everything is back, and a lot of it is new.</p>
+        </div>
+
+        <div class="ann-body">
+          <p id="annText"></p>
+          <div class="ann-grid" id="annGrid"></div>
+        </div>
+
+        <div class="ann-actions">
+          <button id="annTour" class="shine"><i class="fas fa-wand-magic-sparkles"></i> Show me what's new</button>
+          <button id="annLater" class="secondary">Later</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= FEATURE TOUR ================= -->
+    <div class="tour-overlay" id="tourOverlay" aria-hidden="true">
+      <div class="tour" role="dialog" aria-label="Feature tour">
+        <button class="tour-skip" id="tourSkip">Skip <i class="fas fa-xmark"></i></button>
+
+        <div class="tour-progress"><span id="tourBar"></span></div>
+
+        <div class="tour-stage" id="tourStage">
+          <div class="tour-icon" id="tourIcon"><i class="fas fa-rocket"></i></div>
+          <span class="tour-count" id="tourCount">1 / 8</span>
+          <h2 id="tourTitle">Feature</h2>
+          <p id="tourDesc">Description</p>
+        </div>
+
+        <div class="tour-dots" id="tourDots"></div>
+
+        <div class="tour-actions">
+          <button id="tourPrev" class="secondary"><i class="fas fa-chevron-left"></i> Back</button>
+          <button id="tourNext">Next <i class="fas fa-chevron-right"></i></button>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= MESSAGES (Instagram-style) ================= -->
     <div id="messages" class="section">
       <div class="sx-head sx-head--violet" data-reveal>
@@ -1560,7 +1606,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07f</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07g</div>
   </main>
 </div>
 
@@ -1621,7 +1667,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-07f"></script>
-<script src="/js/scroll-fx.js?v=2026-12-07f"></script>
+<script src="/js/app-main.js?v=2026-12-07g"></script>
+<script src="/js/scroll-fx.js?v=2026-12-07g"></script>
 </body>
 </html>
