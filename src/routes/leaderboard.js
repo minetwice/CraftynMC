@@ -15,7 +15,7 @@ router.use(express.json());
 //   coins  — coins EARNED this week (a real weekly race, not a bank balance)
 //   online — seconds spent online this week
 // Staff (admin / owner / moderator) never appear and can never win a prize.
-const PRIZES = [2000, 1000, 500];
+const PRIZES = [1000, 500, 100];
 const BOARDS = ["coins", "online"];
 const BOARD_META = {
     coins: { title: "Most coins earned", unit: "coins" },

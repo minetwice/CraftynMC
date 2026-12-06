@@ -145,61 +145,174 @@ function fmtTime(sec) {
   return s + "s";
 }
 
-async function loadLeaderboard() {
+var lbData = null;
+var lbBoard = "coins";
+var lbTimer = null;
+
+function lbGrade(place) {
+  if (place === 1) return { cls: "gold", label: "Gold" };
+  if (place === 2) return { cls: "silver", label: "Silver" };
+  if (place === 3) return { cls: "bronze", label: "Bronze" };
+  if (place <= 10) return { cls: "elite", label: "Elite" };
+  if (place <= 25) return { cls: "rising", label: "Rising" };
+  return { cls: "steady", label: "Steady" };
+}
+
+function lbValue(value, unit) {
+  return unit === "seconds" ? fmtTime(value) : fmtNum(value) + " coins";
+}
+
+function lbPrizeFor(place) {
+  var prizes = (lbData && lbData.prizes) || [1000, 500, 100];
+  return prizes[place - 1] || 0;
+}
+
+function lbStartCountdown() {
+  if (lbTimer) clearInterval(lbTimer);
+  var el = document.getElementById("lbReset");
+  if (!el || !lbData || !lbData.seasonEndsAt) return;
+
+  function tick() {
+    var left = new Date(lbData.seasonEndsAt).getTime() - Date.now();
+    if (left <= 0) { el.innerHTML = '<i class="fas fa-rotate"></i> resetting...'; return; }
+    var d = Math.floor(left / 86400000);
+    var h = Math.floor((left % 86400000) / 3600000);
+    var m = Math.floor((left % 3600000) / 60000);
+    el.innerHTML = '<i class="fas fa-hourglass-half"></i> resets in ' +
+      (d ? d + "d " : "") + h + "h " + m + "m";
+  }
+  tick();
+  lbTimer = setInterval(tick, 30000);
+}
+
+function lbRenderBoard(key) {
+  lbBoard = key;
+  if (!lbData) return;
+
+  var boards = lbData.boards || [];
+  var board = null;
+  for (var i = 0; i < boards.length; i++) if (boards[i].board === key) board = boards[i];
+  if (!board && boards.length) board = boards[0];
+
+  var unit = board && board.unit === "seconds" ? "seconds" : "coins";
+  var top = (board && board.top) || [];
+
+  var title = document.getElementById("lbTitle");
+  var sub = document.getElementById("lbSub");
+  if (title) title.textContent = key === "online" ? "Most time on FearLauncher" : "Most coins earned";
+  if (sub) {
+    sub.textContent = key === "online"
+      ? "Seconds logged in the launcher this season — play time, not balance."
+      : "Sirf is hafte me kamaye coins — purana balance nahi ginta.";
+  }
+
+  /* podium: 2nd, 1st, 3rd */
   var podium = document.getElementById("lbPodium");
+  if (podium) {
+    var order = [1, 0, 2];
+    podium.innerHTML = order.map(function (i) {
+      var p = top[i];
+      var place = i + 1;
+      var g = lbGrade(place);
+      var prize = lbPrizeFor(place);
+      return '<div class="podium-card' + (place === 1 ? " first" : "") + '">' +
+        '<span class="rank">' + place + '</span>' +
+        '<span class="who">' + (p ? (p.displayName || p.username) : "—") + '</span>' +
+        '<span class="val">' + (p ? lbValue(p.value, unit) : "0") + '</span>' +
+        '<span class="grade ' + g.cls + '">' + g.label + '</span>' +
+        '<span class="prize">' + (prize ? "+" + fmtNum(prize) + " coins" : "no prize") + '</span>' +
+        '</div>';
+    }).join("");
+  }
+
+  /* rows 4+ */
   var list = document.getElementById("lbList");
-  if (!podium || !list) return;
+  if (!list) return;
+  var rest = top.slice(3);
+  if (!rest.length) {
+    list.innerHTML = '<div class="search-empty">Board khali hai — is hafte coins kamao aur jagah banao.</div>';
+    return;
+  }
+  var max = 1;
+  top.forEach(function (t) { if ((t.value || 0) > max) max = t.value; });
+
+  list.innerHTML = rest.map(function (p, i) {
+    var place = i + 4;
+    var g = lbGrade(place);
+    var pct = Math.round(((p.value || 0) / max) * 100);
+    return '<div class="lb-row">' +
+      '<span class="pos">' + place + '</span>' +
+      '<span class="who">' + (p.displayName || p.username) + '<span class="grade ' + g.cls + '">' + g.label + '</span></span>' +
+      '<span class="bar"><span style="width:' + pct + '%"></span></span>' +
+      '<span class="val">' + lbValue(p.value, unit) + '</span></div>';
+  }).join("");
+}
+
+function lbRenderWinners() {
+  var box = document.getElementById("lbWinners");
+  if (!box) return;
+  var seasons = (lbData && lbData.pastSeasons) || [];
+  if (!seasons.length) {
+    box.innerHTML = '<div class="search-empty">Abhi koi season complete nahi hua — pehla winner is hafte ke end me.</div>';
+    return;
+  }
+
+  box.innerHTML = seasons.slice(0, 6).map(function (season) {
+    var boards = season.boards || {};
+    var blocks = ["coins", "online"].map(function (key) {
+      var winners = boards[key] || [];
+      if (!winners.length) return "";
+      var label = key === "online" ? "FearLauncher time" : "Coins earned";
+      var lines = winners.slice(0, 3).map(function (w) {
+        var g = lbGrade(w.place || 1);
+        return '<div class="winner-line"><span class="place">' + (w.place || "?") + '</span>' +
+          '<span class="name">' + (w.username || "—") + '</span>' +
+          '<span class="grade ' + g.cls + '">' + g.label + '</span>' +
+          '<span class="prize-amt">+' + fmtNum(w.prize || 0) + '</span></div>';
+      }).join("");
+      return '<div class="winners-board"><div class="bt">' + label + '</div>' + lines + '</div>';
+    }).join("");
+
+    return '<div class="winners-season">' +
+      '<span class="when">Season ' + (season.season || "—") + '</span>' +
+      '<h4>' + (season.range || season.week || "") + '</h4>' +
+      '<div class="winners-boards">' + blocks + '</div></div>';
+  }).join("");
+}
+
+async function loadLeaderboard() {
+  var list = document.getElementById("lbList");
+  if (list && !lbData) list.innerHTML = '<div class="search-empty">Standings load ho rahi hain...</div>';
   try {
     var r = await fetch(API + "/api/leaderboard");
     var data = await r.json();
     if (!r.ok) throw new Error(data.error || "Failed");
+    lbData = data;
 
-    var board = (data.boards && data.boards[0]) || null;
-    var top = (board && board.top) || data.top || [];
-    var unit = board && board.unit === "seconds" ? "time" : "coins";
-
-    if (board) {
-      document.getElementById("lbTitle").textContent = board.title || "Leaderboard";
-    }
     var seasonEl = document.getElementById("lbSeason");
-    if (seasonEl && data.season) seasonEl.innerHTML = '<i class="fas fa-calendar"></i> ' + data.season;
+    if (seasonEl && data.season) seasonEl.innerHTML = '<i class="fas fa-calendar"></i> season ' + data.season;
+
     var weekEl = document.getElementById("lbWeek");
     if (weekEl && data.weekStart) {
       var d = new Date(data.weekStart);
       weekEl.textContent = d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
     }
-    var sub = document.getElementById("lbSub");
-    if (sub && data.seasonRange) sub.textContent = data.seasonRange + " · prizes paid every week";
 
-    var rows = top.slice(0, 3);
-    var order = [1, 0, 2]; /* 2nd, 1st, 3rd for the podium shape */
-    podium.innerHTML = order.map(function (i) {
-      var p = rows[i];
-      var place = i + 1;
-      var val = p ? (unit === "time" ? fmtTime(p.value) : fmtNum(p.value) + " coins") : "0";
-      return '<div class="podium-card' + (place === 1 ? " first" : "") + '">' +
-        '<span class="rank">' + place + '</span>' +
-        '<span class="who">' + (p ? (p.displayName || p.username) : "—") + '</span>' +
-        '<span class="val">' + val + '</span></div>';
-    }).join("");
-
-    var rest = top.slice(3);
-    if (!rest.length) {
-      list.innerHTML = '<div class="search-empty">The board is wide open — earn coins this week to take it.</div>';
-    } else {
-      var max = Math.max.apply(null, top.map(function (t) { return t.value || 0; })) || 1;
-      list.innerHTML = rest.map(function (p, i) {
-        var pct = Math.round(((p.value || 0) / max) * 100);
-        return '<div class="lb-row"><span class="pos">' + (i + 4) + '</span>' +
-          '<span class="who">' + (p.displayName || p.username) + '</span>' +
-          '<span class="bar"><span style="width:' + pct + '%"></span></span>' +
-          '<span class="val">' + (unit === "time" ? fmtTime(p.value) : fmtNum(p.value)) + '</span></div>';
-      }).join("");
-    }
+    lbStartCountdown();
+    lbRenderBoard(lbBoard || "coins");
+    lbRenderWinners();
   } catch (e) {
-    list.innerHTML = '<div class="search-empty">Could not load the board right now.</div>';
+    if (list) list.innerHTML = '<div class="search-empty">Board load nahi ho paya — thodi der baad try karo.</div>';
   }
 }
+
+document.addEventListener("click", function (e) {
+  var tab = e.target.closest && e.target.closest(".lb-tab");
+  if (!tab) return;
+  document.querySelectorAll(".lb-tab").forEach(function (t) { t.classList.remove("active"); });
+  tab.classList.add("active");
+  lbRenderBoard(tab.getAttribute("data-board"));
+});
 
 async function loadEarn() {
   var token = getToken();

@@ -61,7 +61,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-06k" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-06m" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -688,20 +688,25 @@
     <!-- ================= LEADERBOARD ================= -->
     <div id="leaderboard" class="section">
       <div class="sx-head" data-reveal>
-        <span class="sx-head-kicker"><i class="fas fa-ranking-star"></i> Season board</span>
+        <span class="sx-head-kicker"><i class="fas fa-ranking-star"></i> Weekly season</span>
         <h1>Leaderboard</h1>
-        <p>Two boards run every week: coins earned and time online. Staff never compete, and prizes are paid automatically.</p>
+        <p>Har Monday naya season. Sirf us hafte me kamaye coins ginte hain — purana balance nahi. Top 3 ko 1000 / 500 / 100 coins, seedha wallet me.</p>
         <div class="sx-head-chips">
           <span class="sx-chip"><i class="fas fa-coins"></i>Coins earned</span>
-          <span class="sx-chip"><i class="fas fa-clock"></i>Time online</span>
-          <span class="sx-chip"><i class="fas fa-trophy"></i>Weekly prizes</span>
+          <span class="sx-chip"><i class="fas fa-clock"></i>FearLauncher time</span>
+          <span class="sx-chip"><i class="fas fa-rotate"></i>Resets Monday</span>
         </div>
+      </div>
+
+      <div class="lb-tabs" role="tablist">
+        <button class="lb-tab active" data-board="coins"><i class="fas fa-coins"></i> Coins earned this week</button>
+        <button class="lb-tab" data-board="online"><i class="fas fa-clock"></i> Time on FearLauncher</button>
       </div>
 
       <div class="board" data-reveal>
         <div class="board-rail">
           <span class="rail-ico"><i class="fas fa-ranking-star"></i></span>
-          <span class="rail-label">This week</span>
+          <span class="rail-label" id="lbRailLabel">This week</span>
           <span class="rail-count" id="lbWeek">-</span>
         </div>
         <div class="board-body">
@@ -710,15 +715,29 @@
               <h2 id="lbTitle">Most coins earned</h2>
               <p id="lbSub">Season standings update as players earn.</p>
             </div>
-            <span class="tier-badge tier-free" id="lbSeason"><i class="fas fa-calendar"></i> season</span>
+            <div class="lb-head-right">
+              <span class="tier-badge tier-free" id="lbSeason"><i class="fas fa-calendar"></i> season</span>
+              <span class="tier-badge tier-premium" id="lbReset"><i class="fas fa-hourglass-half"></i> resets in -</span>
+            </div>
           </div>
-          <div class="podium" id="lbPodium">
-            <div class="podium-card"><span class="rank">2</span><span class="who">-</span><span class="val">0</span></div>
-            <div class="podium-card first"><span class="rank">1</span><span class="who">-</span><span class="val">0</span></div>
-            <div class="podium-card"><span class="rank">3</span><span class="who">-</span><span class="val">0</span></div>
+
+          <div class="prize-legend" id="lbPrizes">
+            <div class="prize-chip gold"><b>1st</b><span>1000 coins</span></div>
+            <div class="prize-chip silver"><b>2nd</b><span>500 coins</span></div>
+            <div class="prize-chip bronze"><b>3rd</b><span>100 coins</span></div>
           </div>
-          <div id="lbList"><div class="search-empty">Loading standings...</div></div>
+
+          <div class="podium" id="lbPodium"></div>
+          <div id="lbList"><div class="search-empty">Standings load ho rahi hain...</div></div>
         </div>
+      </div>
+
+      <div class="card" data-reveal>
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-trophy"></i> Past winners</div>
+          <span class="tier-badge tier-free"><i class="fas fa-clock-rotate-left"></i> every season</span>
+        </div>
+        <div id="lbWinners"><div class="search-empty">Abhi koi season complete nahi hua.</div></div>
       </div>
     </div>
 
@@ -1011,7 +1030,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06k</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06m</div>
   </main>
 </div>
 
@@ -1072,7 +1091,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-06k"></script>
-<script src="/js/scroll-fx.js?v=2026-12-06k"></script>
+<script src="/js/app-main.js?v=2026-12-06m"></script>
+<script src="/js/scroll-fx.js?v=2026-12-06m"></script>
 </body>
 </html>
