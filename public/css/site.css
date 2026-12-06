@@ -5259,3 +5259,147 @@ html.book-in-view .main-content { filter: none; }
   color: var(--ink-3);
 }
 .gate-hint-text b { color: var(--violet-deep); }
+
+/* ============================================================
+   THE HANDBOOK v2 — thick, magical, particles on scroll
+   ============================================================ */
+.book { transform-style: preserve-3d; }
+
+/* ambient magic behind the book */
+.book-glow {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 120%; height: 150%;
+  transform: translate(-50%, -50%) translateZ(-60px);
+  background:
+    radial-gradient(circle at 40% 45%, rgba(167, 139, 250, .55), transparent 60%),
+    radial-gradient(circle at 65% 60%, rgba(34, 211, 238, .38), transparent 62%);
+  filter: blur(38px);
+  opacity: .85;
+  pointer-events: none;
+  animation: bookGlowPulse 6s ease-in-out infinite;
+}
+@keyframes bookGlowPulse { 0%,100% { opacity: .7; transform: translate(-50%, -50%) translateZ(-60px) scale(1); } 50% { opacity: 1; transform: translate(-50%, -50%) translateZ(-60px) scale(1.06); } }
+
+/* floating particles */
+.book-particles { position: absolute; inset: -18%; pointer-events: none; transform: translateZ(30px); }
+.book-particles i {
+  position: absolute;
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, #a78bfa 60%, transparent 70%);
+  box-shadow: 0 0 10px rgba(167, 139, 250, .9);
+  opacity: 0;
+  animation: bookDust linear infinite;
+}
+@keyframes bookDust {
+  0%   { opacity: 0; transform: translate3d(0, 20px, 0) scale(.6); }
+  15%  { opacity: .95; }
+  85%  { opacity: .7; }
+  100% { opacity: 0; transform: translate3d(var(--dx, 12px), -120px, 0) scale(1.1); }
+}
+
+/* the thick page block: many visible sheet edges */
+.book-edges { position: absolute; left: 50%; top: 6%; width: 50%; height: 88%; transform-style: preserve-3d; }
+.book-edges span {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px 10px 10px 3px;
+  background: linear-gradient(180deg, #fffdf8, #efe6ff);
+  border-right: 1px solid rgba(120, 90, 190, .35);
+  transform: translateZ(calc(var(--e, 0) * -1px)) translateX(calc(var(--e, 0) * .6px));
+}
+.book-edges span:nth-child(1)  { --e: 1; }
+.book-edges span:nth-child(2)  { --e: 2; }
+.book-edges span:nth-child(3)  { --e: 3; }
+.book-edges span:nth-child(4)  { --e: 4; }
+.book-edges span:nth-child(5)  { --e: 5; }
+.book-edges span:nth-child(6)  { --e: 6; }
+.book-edges span:nth-child(7)  { --e: 7; }
+.book-edges span:nth-child(8)  { --e: 8; }
+.book-edges span:nth-child(9)  { --e: 9; }
+.book-edges span:nth-child(10) { --e: 10; }
+.book-edges span:nth-child(11) { --e: 11; }
+.book-edges span:nth-child(12) { --e: 12; }
+
+/* a thicker, leathery spine */
+.book-spine {
+  width: 26px;
+  background:
+    linear-gradient(90deg, #12081f, #3b1170 40%, #6d28d9 70%, #2a0f4d);
+  box-shadow: inset -8px 0 16px rgba(0, 0, 0, .65), inset 6px 0 12px rgba(167, 139, 250, .35);
+  transform: translateZ(-8px);
+  border-radius: 10px 0 0 10px;
+}
+.book-block { transform: translateZ(-14px); box-shadow: 0 46px 80px -30px rgba(0, 0, 0, .95), 0 0 40px rgba(109, 40, 217, .35); }
+
+/* magical cover */
+.book-cover-front {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(255, 255, 255, .16), transparent 55%),
+    linear-gradient(155deg, #3b1170 0%, #5b21b6 40%, #6d28d9 62%, #0e7490 100%);
+  border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow:
+    0 46px 80px -30px rgba(0, 0, 0, .95),
+    inset 0 0 60px rgba(88, 28, 135, .55),
+    0 0 46px rgba(139, 92, 246, .55);
+}
+.book-cover-front::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .18) 48%, transparent 60%);
+  transform: translateX(-120%);
+  animation: bookSheen 5.5s ease-in-out infinite;
+}
+@keyframes bookSheen { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+
+/* glowing rune ring */
+.book-rune {
+  position: absolute;
+  left: 50%; top: 46%;
+  width: 108px; height: 108px;
+  margin: -54px 0 0 -54px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .55);
+  box-shadow: 0 0 24px rgba(167, 139, 250, .9), inset 0 0 24px rgba(34, 211, 238, .55);
+  background:
+    conic-gradient(from 0deg, rgba(255,255,255,.12), transparent 30%, rgba(34,211,238,.28) 55%, transparent 80%);
+  animation: runeSpin 14s linear infinite;
+}
+.book-rune::before, .book-rune::after {
+  content: '';
+  position: absolute; inset: 12px;
+  border-radius: 50%;
+  border: 1px dashed rgba(255, 255, 255, .4);
+}
+.book-rune::after { inset: 26px; border-style: solid; border-color: rgba(34, 211, 238, .45); }
+@keyframes runeSpin { to { transform: rotate(360deg); } }
+
+/* gold corners */
+.book-corner {
+  position: absolute;
+  width: 26px; height: 26px;
+  border: 3px solid rgba(253, 224, 71, .85);
+  box-shadow: 0 0 14px rgba(253, 224, 71, .55);
+  border-radius: 3px;
+}
+.book-corner.tl { left: 14px; top: 14px; border-right: none; border-bottom: none; border-radius: 8px 0 0 0; }
+.book-corner.tr { right: 14px; top: 14px; border-left: none; border-bottom: none; border-radius: 0 8px 0 0; }
+.book-corner.bl { left: 14px; bottom: 14px; border-right: none; border-top: none; border-radius: 0 0 0 8px; }
+.book-corner.br { right: 14px; bottom: 14px; border-left: none; border-top: none; border-radius: 0 0 8px 0; }
+
+/* pages glow softly as they turn */
+.book-page { box-shadow: 0 22px 44px -26px rgba(0, 0, 0, .8), inset 0 0 24px rgba(167, 139, 250, .18); }
+.book-page.flipped { box-shadow: -20px 22px 44px -28px rgba(0, 0, 0, .85), 0 0 22px rgba(167, 139, 250, .35); }
+
+/* no motion blur over the book: it must stay razor sharp */
+html.book-in-view .main-content { filter: none !important; }
+@media (max-width: 720px) {
+  .book-rune { width: 78px; height: 78px; margin: -39px 0 0 -39px; }
+  .book-corner { width: 18px; height: 18px; }
+  .book-spine { width: 18px; }
+}
+
+/* particles drift a little further as the section scrolls (--bookP set by JS) */
+.book-particles { transform: translateZ(30px) translateY(calc(var(--bookP, 0) * -26px)); }
+.book-glow { opacity: calc(.7 + var(--bookP, 0) * .3); }

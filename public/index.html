@@ -127,7 +127,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-07w" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-07x" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -284,8 +284,15 @@
 
           <div class="book-stage">
             <div class="book" id="book">
+              <div class="book-glow"></div>
+              <div class="book-particles" id="bookParticles"></div>
               <div class="book-spine"></div>
               <div class="book-block"></div>
+              <div class="book-edges" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span><span></span><span></span><span></span>
+                <span></span><span></span>
+              </div>
 
               <div class="book-pages" id="bookPages">
             <div class="book-page" data-page="0">
@@ -345,6 +352,11 @@
 
               <div class="book-cover" id="bookCover">
                 <div class="book-cover-front">
+                  <span class="book-rune"></span>
+                  <span class="book-corner tl"></span>
+                  <span class="book-corner tr"></span>
+                  <span class="book-corner bl"></span>
+                  <span class="book-corner br"></span>
                   <img src="/logo.png?v=3" alt="" class="book-cover-logo" />
                   <b>Craftyn<span>MC</span></b>
                   <small>FearLauncher handbook</small>
@@ -1869,7 +1881,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07w</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07x</div>
   </main>
 </div>
 
@@ -1954,8 +1966,8 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-07w"></script>
-<script src="/js/scroll-fx.js?v=2026-12-07w"></script>
-  <script src="/js/smooth.js?v=2026-12-07w" defer></script>
+<script src="/js/app-main.js?v=2026-12-07x"></script>
+<script src="/js/scroll-fx.js?v=2026-12-07x"></script>
+  <script src="/js/smooth.js?v=2026-12-07x" defer></script>
 </body>
 </html>

@@ -457,6 +457,27 @@
     var dots = sec.querySelector("#bookDots");
     if (!pages.length) return;
 
+    /* ---------- magic dust ---------- */
+    var dust = sec.querySelector("#bookParticles");
+    if (dust) {
+      var bits = [];
+      for (var d = 0; d < 26; d++) {
+        var size = 2 + Math.random() * 4;
+        var left = Math.random() * 100;
+        var top = 55 + Math.random() * 45;
+        var dur = 5 + Math.random() * 7;
+        var delay = -Math.random() * 8;
+        var dx = (Math.random() * 60 - 30).toFixed(0);
+        bits.push('<i style="left:' + left.toFixed(1) + '%;top:' + top.toFixed(1) + '%;width:' + size.toFixed(1) +
+          'px;height:' + size.toFixed(1) + 'px;animation-duration:' + dur.toFixed(1) + 's;animation-delay:' + delay.toFixed(1) +
+          's;--dx:' + dx + 'px"></i>');
+      }
+      dust.innerHTML = bits.join("");
+    }
+
+    /* the book stays razor sharp: no motion blur over this section */
+    document.documentElement.classList.add("book-in-view");
+
     /* the first page must sit on top of the stack */
     pages.forEach(function (pg, i) { pg.style.zIndex = String(pages.length - i); });
 
@@ -478,6 +499,9 @@
       p = Math.max(0, Math.min(1, p));
       if (Math.abs(p - lastP) < 0.0005) return;
       lastP = p;
+
+      /* progress for the CSS side (particles drift, glow breathes) */
+      sec.style.setProperty("--bookP", p.toFixed(3));
 
       /* the cover swings open over the first fifth of the section */
       var open = Math.min(1, p / 0.18);
