@@ -132,8 +132,19 @@ function roleToast(text) {
   el.__t = setTimeout(function () { el.classList.remove("show"); }, 2600);
 }
 
+
+/* the admin panel stays shut until the security code is entered once per tab */
+function adminUnlocked() {
+  try { return sessionStorage.getItem("adminUnlocked") === "1"; } catch (e) { return false; }
+}
+function markAdminUnlocked() {
+  try { sessionStorage.setItem("adminUnlocked", "1"); } catch (e) {}
+}
+
 function applyRoleToUi() {
-  var admin = isAdminNow();
+  var adminRole = isAdminNow();
+  var unlocked = adminRole && adminUnlocked();
+  var admin = unlocked;
   document.body.setAttribute("data-role", admin ? "admin" : "member");
 
   var nav = document.getElementById("adminNav");
@@ -142,9 +153,10 @@ function applyRoleToUi() {
   var roleEl = document.getElementById("userRole");
   if (roleEl) {
     var info = currentUserInfo();
-    roleEl.textContent = admin
+    roleEl.textContent = adminRole
       ? (info.role === "superadmin" ? "Super Admin" : "Administrator")
       : "Member";
+    roleEl.title = adminRole && !unlocked ? "Security code needed" : "";
   }
 
   /* members cannot keep an admin panel open */
@@ -529,6 +541,23 @@ document.getElementById("loginBtn").onclick = async () => {
     const data = await r.json();
     if (!r.ok) return showMsg(msg, data.error || "Login failed", false);
     setToken(data.token); if (data.user) { localStorage.setItem("userInfo", JSON.stringify(data.user)); currentUser = data.user; }
+
+    var isAdminAccount = data.user && (data.user.role === "admin" || data.user.role === "superadmin");
+    if (isAdminAccount) {
+      /* password is right — now ask for the security code, right here */
+      try { sessionStorage.removeItem("adminUnlocked"); } catch (e) {}
+      showMsg(msg, "Password confirmed. Enter the security code below.", true);
+      var gi = document.getElementById("gateInline");
+      if (gi) {
+        gi.hidden = false;
+        var codeEl = document.getElementById("gateInlineCode");
+        if (codeEl) { codeEl.value = ""; codeEl.focus(); }
+        var gmsg = document.getElementById("gateInlineMsg");
+        if (gmsg) { gmsg.className = "msg"; gmsg.textContent = ""; }
+      }
+      return;
+    }
+
     showMsg(msg, "Login successful!", true); setTimeout(loadDashboard, 400);
   } catch (e) { showMsg(msg, "Network error", false); }
 };
@@ -3118,6 +3147,16 @@ async function markFeedbackRead() {
 function openGate() {
   var m = document.getElementById("gateModal");
   if (!m) return;
+
+  /* an admin who is already signed in only needs the code */
+  var creds = document.getElementById("gateCreds");
+  var intro = document.getElementById("gateIntro");
+  var signedIn = isAdminNow();
+  if (creds) creds.hidden = signedIn;
+  if (intro) intro.textContent = signedIn
+    ? "Enter the security code to open the admin panel."
+    : "Enter the security code and your admin login. All three are checked together.";
+
   m.classList.add("active");
   setTimeout(function () {
     ["gateCode", "gateUser", "gatePass"].forEach(function (id) {
@@ -3149,8 +3188,10 @@ async function submitGate() {
   var user = userEl ? userEl.value.trim() : "";
   var pass = passEl ? passEl.value.trim() : "";
 
+  var alreadyAdmin = isAdminNow();
+
   if (!code) { if (msg) { msg.className = "msg error"; msg.textContent = "Enter the security code."; } return; }
-  if (!user || !pass) { if (msg) { msg.className = "msg error"; msg.textContent = "Enter the admin username and password."; } return; }
+  if (!alreadyAdmin && (!user || !pass)) { if (msg) { msg.className = "msg error"; msg.textContent = "Enter the admin username and password."; } return; }
 
   if (btn) btn.disabled = true;
   if (msg) { msg.className = "msg"; msg.textContent = "Checking..."; }
@@ -3165,6 +3206,17 @@ async function submitGate() {
     var gd = await gr.json();
     if (!gr.ok) throw new Error(gd.error || "Wrong security code.");
 
+    if (alreadyAdmin) {
+      markAdminUnlocked();
+      if (msg) { msg.className = "msg success"; msg.textContent = "Admin unlocked."; }
+      setTimeout(async function () {
+        closeGate();
+        try { await loadDashboard(); } catch (e) {}
+        showSection("admin-dashboard");
+      }, 500);
+      return;
+    }
+
     /* 2) the admin login itself */
     if (msg) { msg.className = "msg"; msg.textContent = "Code accepted. Signing in..."; }
     var lr = await fetch(API + "/admin/login", {
@@ -3177,6 +3229,7 @@ async function submitGate() {
 
     localStorage.setItem("token", ld.token);
     if (ld.user) { localStorage.setItem("userInfo", JSON.stringify(ld.user)); currentUser = ld.user; }
+    markAdminUnlocked();
 
     if (msg) { msg.className = "msg success"; msg.textContent = "Admin mode on. Opening the panel..."; }
     roleToast("Admin mode on");
@@ -3207,6 +3260,9 @@ async function submitGate() {
         ["gateCode", "gateUser", "gatePass"].indexOf(document.activeElement.id) !== -1) {
       submitGate();
     }
+    if (e.key === "Enter" && document.activeElement && document.activeElement.id === "gateInlineCode") {
+      unlockInline();
+    }
   });
 
   /* triple click on the footer build stamp */
@@ -3226,9 +3282,47 @@ async function submitGate() {
 
   document.addEventListener("click", function (e) {
     if (e.target.closest && e.target.closest("#gateSubmit")) { submitGate(); return; }
-    if (e.target.closest && e.target.closest("#gateHint")) { openGate(); return; }
+    if (e.target.closest && e.target.closest("#gateInlineBtn")) { unlockInline(); return; }
   });
 })();
+
+
+async function unlockInline() {
+  var codeEl = document.getElementById("gateInlineCode");
+  var msg = document.getElementById("gateInlineMsg");
+  var btn = document.getElementById("gateInlineBtn");
+  var code = codeEl ? codeEl.value.trim() : "";
+
+  if (!code) { if (msg) { msg.className = "msg error"; msg.textContent = "Enter the security code."; } return; }
+  if (btn) btn.disabled = true;
+  if (msg) { msg.className = "msg"; msg.textContent = "Checking..."; }
+
+  try {
+    var r = await fetch(API + "/api/gate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code }),
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "Wrong security code.");
+
+    markAdminUnlocked();
+    if (msg) { msg.className = "msg success"; msg.textContent = "Admin unlocked."; }
+    roleToast("Admin mode on");
+
+    setTimeout(async function () {
+      var gi = document.getElementById("gateInline");
+      if (gi) gi.hidden = true;
+      try { await loadDashboard(); } catch (e) {}
+      showSection("admin-dashboard");
+    }, 500);
+  } catch (e) {
+    if (msg) { msg.className = "msg error"; msg.textContent = e.message || "Wrong security code."; }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+window.unlockInline = unlockInline;
 
 async function loadDashboard() {
   const token = getToken();

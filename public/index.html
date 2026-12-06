@@ -126,7 +126,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-07n" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-07o" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -380,7 +380,15 @@
             <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" />
             <button id="loginBtn" class="full-width"><i class="fas fa-right-to-bracket"></i> Log In</button>
             <div class="msg" id="loginMsg"></div>
-            <button id="gateHint" class="gate-hint" type="button" title="Admin unlock" aria-label="Admin unlock"><i class="fas fa-lock"></i> Admin</button>
+
+            <!-- opens by itself after an admin password is confirmed -->
+            <div class="gate-inline" id="gateInline" hidden>
+              <p class="gate-inline-note"><i class="fas fa-shield-halved"></i> Password confirmed. Enter the security code to open the admin panel.</p>
+              <label class="field-label">Security code</label>
+              <input id="gateInlineCode" placeholder="Security code" autocomplete="off" />
+              <button id="gateInlineBtn" class="full-width"><i class="fas fa-unlock"></i> Unlock admin</button>
+              <div class="msg" id="gateInlineMsg"></div>
+            </div>
           </div>
           <div class="card" data-reveal="right">
             <div class="card-header"><div class="card-title"><i class="fas fa-user-plus"></i> Create account</div></div>
@@ -1799,7 +1807,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07n</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07o</div>
   </main>
 </div>
 
@@ -1813,13 +1821,15 @@
       <h3><i class="fas fa-shield-halved"></i> Admin unlock</h3>
       <button class="modal-close" onclick="closeGate()">&times;</button>
     </div>
-    <p style="color:var(--ink-2);margin:0 0 14px;font-size:13px">Enter the security code and your admin login. All three are checked together.</p>
+    <p style="color:var(--ink-2);margin:0 0 14px;font-size:13px" id="gateIntro">Enter the security code and your admin login. All three are checked together.</p>
     <label class="field-label">Security code</label>
     <input id="gateCode" placeholder="Security code" autocomplete="off" />
-    <label class="field-label">Admin username</label>
-    <input id="gateUser" placeholder="Admin username" autocomplete="off" />
-    <label class="field-label">Admin password</label>
-    <input id="gatePass" type="password" placeholder="Admin password" autocomplete="current-password" />
+    <div id="gateCreds">
+      <label class="field-label">Admin username</label>
+      <input id="gateUser" placeholder="Admin username" autocomplete="off" />
+      <label class="field-label">Admin password</label>
+      <input id="gatePass" type="password" placeholder="Admin password" autocomplete="current-password" />
+    </div>
     <button id="gateSubmit" class="full-width"><i class="fas fa-unlock"></i> Unlock admin</button>
     <div class="msg" id="gateMsg"></div>
   </div>
@@ -1882,7 +1892,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-07n"></script>
-<script src="/js/scroll-fx.js?v=2026-12-07n"></script>
+<script src="/js/app-main.js?v=2026-12-07o"></script>
+<script src="/js/scroll-fx.js?v=2026-12-07o"></script>
 </body>
 </html>
