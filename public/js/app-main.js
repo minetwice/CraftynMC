@@ -872,7 +872,7 @@ async function loadTrending() {
         '<div class="shop-item-image"><i class="fas ' + (a.category === "plugins" ? "fa-plug" : a.category === "resources" ? "fa-box" : a.category === "shaders" ? "fa-sun" : a.category === "launcher" ? "fa-rocket" : "fa-cube") + '"></i></div>' +
         '<h4 style="font-family:\'Outfit\',sans-serif;font-size:15px;font-weight:800;margin:0 0 4px">' + a.name + '</h4>' +
         '<div style="font-size:11.5px;color:var(--ink-3);font-weight:800;margin-bottom:8px;text-transform:capitalize">' + a.category + ' · ' + a.version + '</div>' +
-        '<p style="font-size:12.5px;color:var(--ink-2);margin:0 0 10px">' + (a.description || "").slice(0, 90) + '</p>' +
+        '<p style="font-size:12.5px;color:var(--ink-2);margin:0 0 10px">' + mdPreview(a.description, 90) + '</p>' +
         '<div class="shop-item-price"><i class="fas fa-download"></i> ' + fmtNum(a.downloads) + '</div>' +
         '<button class="full-width" onclick="purchaseAndDownloadAsset(\'' + a.id + '\')"><i class="fas fa-download"></i> ' +
         (a.coinCost > 0 ? "Buy · " + fmtNum(a.coinCost) : "Free download") + '</button></div>';
@@ -1536,6 +1536,134 @@ document.addEventListener("keydown", function (e) {
   if (e.key === "Enter" && e.target && e.target.id === "pdmChatText") sendChat();
 });
 
+
+/* ============================================================
+   Markdown -> clean HTML (no external library)
+   Handles: headings, bold/italic, inline code, links, lists,
+   tables, blockquotes, rules and paragraphs. Everything is
+   escaped first, so a description can never inject markup.
+   ============================================================ */
+function mdEscape(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function mdRow(line) {
+  return line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(function (c) { return c.trim(); });
+}
+
+function renderMarkdown(src) {
+  if (!src) return "";
+  var text = mdEscape(String(src).replace(/\r\n/g, "\n"));
+
+  /* protect inline code */
+  var codes = [];
+  text = text.replace(/`([^`]+)`/g, function (_, c) { codes.push(c); return "\u0001" + (codes.length - 1) + "\u0001"; });
+
+  /* links, then bare urls */
+  text = text.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,
+    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  text = text.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g,
+    '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+
+  /* bold + italic */
+  text = text.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  text = text.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+
+  var lines = text.split("\n");
+  var out = [];
+  var i = 0;
+
+  while (i < lines.length) {
+    var line = lines[i];
+
+    /* table: header row followed by a separator row */
+    if (/^\s*\|/.test(line) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|?\s*$/.test(lines[i + 1])) {
+      var head = mdRow(line);
+      i += 2;
+      var body = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) { body.push(mdRow(lines[i])); i++; }
+      out.push('<div class="md-tablewrap"><table class="md-table"><thead><tr>' +
+        head.map(function (h) { return "<th>" + h + "</th>"; }).join("") +
+        "</tr></thead><tbody>" +
+        body.map(function (r) {
+          return "<tr>" + r.map(function (c) { return "<td>" + c + "</td>"; }).join("") + "</tr>";
+        }).join("") +
+        "</tbody></table></div>");
+      continue;
+    }
+
+    /* headings */
+    var h = line.match(/^(#{1,6})\s+(.*)$/);
+    if (h) {
+      var lvl = Math.min(4, h[1].length + 1);
+      out.push("<h" + lvl + ' class="md-h">' + h[2] + "</h" + lvl + ">");
+      i++;
+      continue;
+    }
+
+    /* horizontal rule */
+    if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)) { out.push('<hr class="md-hr">'); i++; continue; }
+
+    /* blockquote — ">" arrives as "&gt;" because the text is escaped first */
+    if (/^\s*(?:>|&gt;)\s?/.test(line)) {
+      var q = [];
+      while (i < lines.length && /^\s*(?:>|&gt;)\s?/.test(lines[i])) {
+        q.push(lines[i].replace(/^\s*(?:>|&gt;)\s?/, ""));
+        i++;
+      }
+      out.push('<blockquote class="md-quote">' + q.join("<br>") + "</blockquote>");
+      continue;
+    }
+
+    /* unordered list */
+    if (/^\s*[-*]\s+/.test(line)) {
+      var ul = [];
+      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) { ul.push("<li>" + lines[i].replace(/^\s*[-*]\s+/, "") + "</li>"); i++; }
+      out.push('<ul class="md-list">' + ul.join("") + "</ul>");
+      continue;
+    }
+
+    /* ordered list */
+    if (/^\s*\d+\.\s+/.test(line)) {
+      var ol = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) { ol.push("<li>" + lines[i].replace(/^\s*\d+\.\s+/, "") + "</li>"); i++; }
+      out.push('<ol class="md-list">' + ol.join("") + "</ol>");
+      continue;
+    }
+
+    /* blank line */
+    if (!line.trim()) { i++; continue; }
+
+    /* paragraph */
+    var para = [line];
+    i++;
+    while (i < lines.length && lines[i].trim() && !/^(#{1,6}\s|\s*[-*]\s|\s*\d+\.\s|\s*(?:>|&gt;)|\s*\|)/.test(lines[i])) {
+      para.push(lines[i]);
+      i++;
+    }
+    out.push('<p class="md-p">' + para.join("<br>") + "</p>");
+  }
+
+  var html = out.join("\n");
+  html = html.replace(/\u0001(\d+)\u0001/g, function (_, n) { return '<code class="md-code">' + codes[+n] + "</code>"; });
+  return html;
+}
+
+/* a one-line preview for card grids */
+function mdPreview(src, len) {
+  var t = String(src || "")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[#>*_`|]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return t.slice(0, len || 110) + (t.length > (len || 110) ? "…" : "");
+}
+
 async function loadDashboard() {
   const token = getToken();
   if (!token) { showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }
@@ -1966,7 +2094,7 @@ async function loadPublicAssets(category) {
 
               ${a.lore ? `<p style="font-style: italic; color: var(--gold); font-size: 14px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;"><i class="fas fa-scroll"></i> "${a.lore}"</p>` : ''}
 
-              <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.6; margin-bottom: 16px;">${a.description || 'Official FearLauncher Client distribution for CraftynMC.'}</p>
+              <div class="md">${a.description ? renderMarkdown(a.description) : '<p class="md-p">Official FearLauncher Client distribution for CraftynMC.</p>'}</div>
 
               <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px;">
                 <span style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">Supported MC:</span>
@@ -1994,7 +2122,7 @@ async function loadPublicAssets(category) {
           <div class="shop-item-image"><i class="fas ${iconClass}"></i></div>
           <h4 style="font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;margin-bottom:6px">${a.name}</h4>
           <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px">Version: ${a.version}</div>
-          <p style="font-size:13px;color:var(--text-secondary);min-height:40px;margin-bottom:14px">${a.description || 'No description provided.'}</p>
+          <p style="font-size:13px;color:var(--text-secondary);min-height:40px;margin-bottom:14px">${a.description ? mdPreview(a.description) : 'No description provided.'}</p>
           <div class="shop-item-price">
             ${a.coinCost > 0 ? `<i class="fas fa-coins"></i> ${a.coinCost}` : 'FREE'}
           </div>
