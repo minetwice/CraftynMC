@@ -3319,10 +3319,15 @@ document.getElementById("claimRewardBtn").onclick = async () => {
   }
 };
 
-document.getElementById("adminLoginBtn").onclick = () => document.getElementById("adminLoginModal").classList.add("active");
-function closeAdminLoginModal() { document.getElementById("adminLoginModal").classList.remove("active"); }
+/* The Admin Portal button is gone on purpose: admin access happens through the
+   normal login form, and the admin panel appears by itself when the account
+   has the admin role. These helpers stay for older cached pages. */
+var adminBtnEl = document.getElementById("adminLoginBtn");
+if (adminBtnEl) adminBtnEl.onclick = () => { var m = document.getElementById("adminLoginModal"); if (m) m.classList.add("active"); };
+function closeAdminLoginModal() { var m = document.getElementById("adminLoginModal"); if (m) m.classList.remove("active"); }
 
-document.getElementById("confirmAdminLoginBtn").onclick = async () => {
+var confirmAdminEl = document.getElementById("confirmAdminLoginBtn");
+if (confirmAdminEl) confirmAdminEl.onclick = async () => {
   const username = document.getElementById("adminUsername").value.trim();
   const password = document.getElementById("adminPassword").value.trim();
   const msg = document.getElementById("adminLoginMsg");
