@@ -539,6 +539,23 @@ document.getElementById("loginBtn").onclick = async () => {
   try {
     const r = await fetch(API + "/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password }) });
     const data = await r.json();
+
+    /* admins must add the security code before the server signs them in */
+    if (data && data.codeRequired) {
+      pendingLogin = { username: username, password: password };
+      showMsg(msg, data.error || "Security code required.", true);
+      showSection("authView");
+      var gi0 = document.getElementById("gateInline");
+      if (gi0) {
+        gi0.hidden = false;
+        var codeEl0 = document.getElementById("gateInlineCode");
+        if (codeEl0) { codeEl0.value = ""; codeEl0.focus(); }
+        var gmsg0 = document.getElementById("gateInlineMsg");
+        if (gmsg0) { gmsg0.className = "msg"; gmsg0.textContent = data.error || "Enter the security code to continue."; }
+      }
+      return;
+    }
+
     if (!r.ok) return showMsg(msg, data.error || "Login failed", false);
     /* the server wants an email confirmation before it hands over a session */
     if (data.needsEmailCode) {
@@ -3324,6 +3341,49 @@ async function unlockInline() {
   if (msg) { msg.className = "msg"; msg.textContent = "Checking..."; }
 
   try {
+    /* a login is waiting: the code goes to /login so the server verifies it */
+    if (pendingLogin) {
+      var lr = await fetch(API + "/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: pendingLogin.username,
+          password: pendingLogin.password,
+          securityCode: code,
+        }),
+      });
+      var ld = await lr.json();
+
+      if (ld && ld.codeRequired) throw new Error(ld.error || "Invalid security code.");
+
+      if (ld && ld.needsEmailCode) {
+        pendingLogin = null;
+        if (msg) { msg.className = "msg"; msg.textContent = ld.message || "Check your email for the code."; }
+        var giA = document.getElementById("gateInline");
+        if (giA) giA.hidden = true;
+        showEmailCode(ld);
+        return;
+      }
+
+      if (!lr.ok) throw new Error(ld.error || "Could not sign in.");
+
+      localStorage.setItem("token", ld.token);
+      if (ld.user) { localStorage.setItem("userInfo", JSON.stringify(ld.user)); currentUser = ld.user; }
+      pendingLogin = null;
+      markAdminUnlocked();
+
+      if (msg) { msg.className = "msg success"; msg.textContent = "Signed in."; }
+      roleToast("Admin mode on");
+
+      setTimeout(async function () {
+        var g = document.getElementById("gateInline");
+        if (g) g.hidden = true;
+        try { await loadDashboard(); } catch (e) {}
+        showSection("admin-dashboard");
+      }, 500);
+      return;
+    }
+
     var r = await fetch(API + "/api/gate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -3384,6 +3444,7 @@ document.addEventListener("click", function (e) {
    EMAIL CONFIRMATION — the owner account must confirm by email
    ============================================================ */
 var emailTicket = null;
+var pendingLogin = null;   /* username + password waiting for the security code */
 
 function showEmailCode(data) {
   emailTicket = data.ticket || null;
@@ -3440,18 +3501,12 @@ async function confirmEmailCode() {
       var box = document.getElementById("emailCodeBox");
       if (box) box.hidden = true;
 
-      /* admins take one more step: the security code */
+      /* the security code was already checked by /login, so an admin goes
+         straight to the panel now */
       if (isAdminAccount) {
-        try { sessionStorage.removeItem("adminUnlocked"); } catch (e) {}
-        showSection("authView");
-        var gi = document.getElementById("gateInline");
-        if (gi) {
-          gi.hidden = false;
-          var codeEl = document.getElementById("gateInlineCode");
-          if (codeEl) { codeEl.value = ""; codeEl.focus(); }
-          var gmsg = document.getElementById("gateInlineMsg");
-          if (gmsg) { gmsg.className = "msg"; gmsg.textContent = "Email confirmed. Enter the security code."; }
-        }
+        markAdminUnlocked();
+        loadDashboard();
+        setTimeout(function () { showSection("admin-dashboard"); }, 400);
         return;
       }
 
