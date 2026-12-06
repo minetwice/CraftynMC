@@ -2341,3 +2341,57 @@ tbody tr:hover { background: #fbf8ff; }
   .shop-item::after { bottom: 70px; }
   .shop-item .shop-item-price { margin: 12px 0 10px; }
 }
+
+/* ============================================================
+   FIXES — single top toggle, no floating bottom button
+   ============================================================ */
+html { background: var(--canvas); }
+
+/* the floating bottom hamburger is gone; keep the rule harmless */
+.mobile-nav-toggle { display: none !important; }
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sidebar-close {
+  display: none;
+  width: 38px; height: 38px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--violet-deep);
+  background: var(--tint-violet);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: none;
+}
+.sidebar-close:hover { background: #fff; transform: none; }
+
+@media (max-width: 1024px) {
+  /* drawer starts below the top bar, so the top hamburger stays tappable
+     and can open AND close the menu */
+  .sidebar {
+    top: 74px;
+    height: calc(100dvh - 74px);
+    border-top: 1px solid var(--line);
+    border-radius: 0 20px 20px 0;
+  }
+  .nav-backdrop { top: 74px; }
+  .sidebar-close { display: grid; place-items: center; }
+  /* the drawer is open: make the top bar toggle an obvious "close" too */
+  body.nav-open .sidebar-toggle-btn {
+    background: var(--violet);
+    color: #fff;
+    border-color: var(--violet);
+  }
+}
+
+/* no dead space under the page on phones */
+@media (max-width: 1024px) {
+  .main-content { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+  .build-stamp { margin-bottom: 6px; }
+}
