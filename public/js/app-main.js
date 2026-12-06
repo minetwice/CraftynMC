@@ -898,15 +898,18 @@ function renderAvatar(userInfo) {
 
   function fallbackToLogoOrLetter() {
     av.innerHTML = "";
+    av.style.backgroundImage = "";
     if (info.hasLogo && info.uuid) {
       av.style.backgroundImage = "url(/logos/" + info.uuid + ".png?t=" + Date.now() + ")";
       av.style.backgroundSize = "cover";
       av.style.backgroundPosition = "center";
-      av.textContent = "";
-    } else {
-      av.style.backgroundImage = "";
-      av.textContent = letter;
+      return;
     }
+    var s = document.createElement("img");
+    s.alt = "";
+    s.src = STEVE_HEAD;
+    s.onerror = function () { s.remove(); av.textContent = letter; };
+    av.appendChild(s);
   }
 
   if (!info.uuid) { fallbackToLogoOrLetter(); return; }
@@ -1206,13 +1209,19 @@ var plPage = 1;
 var plSort = "new";
 var plTotalPages = 1;
 
+var STEVE_HEAD = "/img/steve-head.png";
+
+/* Every player gets a head: their own skin if they uploaded one, otherwise
+   the classic Steve face. The initial is only a last-resort fallback. */
+function headUrlFor(p) {
+  if (p && p.hasSkin && p.uuid) return "/skins/" + p.uuid + "_head.png";
+  return STEVE_HEAD;
+}
+
 function plFaceHtml(p, size) {
   var letter = String(p.displayName || p.username || "?").charAt(0).toUpperCase().replace(/[^A-Z0-9]/g, "") || "?";
-  if (p.hasSkin && p.uuid) {
-    /* head only — the initial is used solely when the skin is missing */
-    return '<img alt="" src="/skins/' + p.uuid + '_head.png" onerror="this.parentNode.textContent=\'' + letter + '\'">';
-  }
-  return letter;
+  var src = headUrlFor(p);
+  return '<img alt="" src="' + src + '" onerror="this.onerror=null;this.src=\'' + STEVE_HEAD + '\';this.dataset.letter=\'' + letter + '\'">';
 }
 
 async function loadPlayers(page, sort) {
@@ -1285,8 +1294,9 @@ function plSuggest(query) {
       if (!rows.length) { box.classList.remove("show"); return; }
       box.innerHTML = rows.map(function (p) {
         var name = p.username || p;
-        var head = p.uuid && p.hasSkin ? '<img alt="" src="/skins/' + p.uuid + '_head.png">' : "";
-        return '<button data-player="' + name + '">' + head + '<span>' + (p.displayName || name) + '</span><small>@' + name + '</small></button>';
+        return '<button data-player="' + name + '">' +
+          '<img alt="" src="' + headUrlFor(p) + '">' +
+          '<span>' + (p.displayName || name) + '</span><small>@' + name + '</small></button>';
       }).join("");
       box.classList.add("show");
     } catch (e) { box.classList.remove("show"); }
@@ -1348,15 +1358,11 @@ async function openPlayerDashboard(username) {
 
     var face = document.getElementById("pdmFace");
     face.innerHTML = "";
-    if (p.hasSkin) {
-      var img = document.createElement("img");
-      img.alt = "";
-      img.src = "/skins/" + p.uuid + "_head.png";
-      img.onerror = function () { img.remove(); face.textContent = (p.username || "?").charAt(0).toUpperCase(); };
-      face.appendChild(img);
-    } else {
-      face.textContent = (p.username || "?").charAt(0).toUpperCase();
-    }
+    var fimg = document.createElement("img");
+    fimg.alt = "";
+    fimg.src = headUrlFor(p);
+    fimg.onerror = function () { fimg.onerror = null; fimg.src = STEVE_HEAD; };
+    face.appendChild(fimg);
 
     var stats = [
       ["fa-eye", fmtNum(p.profileViews || 0) + " views"],
@@ -1381,15 +1387,17 @@ async function openPlayerDashboard(username) {
     else if (cape) cape.hidden = true;
 
     /* 3D character with an emote on open */
-    if (window.skinview3d && p.hasSkin) {
+    if (window.skinview3d) {
       try {
         var canvas = document.getElementById("pdmCanvas");
         if (pdmViewer && pdmViewer.dispose) pdmViewer.dispose();
-        pdmViewer = new skinview3d.SkinViewer({
+        var viewerOpts = {
           canvas: canvas, width: 320, height: 400,
-          skin: "/skins/" + p.uuid + ".png?t=" + Date.now(),
           model: p.skinModel === "slim" ? "slim" : "classic",
-        });
+        };
+        /* with no skin uploaded, skinview3d falls back to its own Steve */
+        if (p.hasSkin && p.uuid) viewerOpts.skin = "/skins/" + p.uuid + ".png?t=" + Date.now();
+        pdmViewer = new skinview3d.SkinViewer(viewerOpts);
         pdmEmote("wave");
         setTimeout(function () { if (pdmViewer) { pdmViewer.animation = null; pdmViewer.autoRotate = true; pdmViewer.autoRotateSpeed = 0.7; } }, 2600);
       } catch (e) { /* still shows the card */ }
