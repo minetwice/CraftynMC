@@ -5096,3 +5096,87 @@ html { overflow-x: hidden; }
   .book-cover-logo { width: 56px; height: 56px; border-radius: 14px; }
   .book-head p { font-size: 12px; }
 }
+
+/* ============================================================
+   BUTTER SMOOTH — motion blur, easing tokens, GPU hints
+   ============================================================ */
+:root {
+  --mblur: 0px;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-soft: cubic-bezier(.4, 0, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+
+/* velocity blur: only on flat, heavy scroll layers (never on 3D ancestors) */
+.pin-visual,
+.h-track,
+.sx-stats,
+.sx-auth {
+  filter: blur(var(--mblur));
+  will-change: filter, transform;
+  backface-visibility: hidden;
+}
+
+/* every interactive thing moves on the same curve */
+button,
+.nav-item,
+.card,
+.shop-item,
+.sx-chip,
+.pdm,
+.proj,
+.dm-row,
+.fb-row,
+.rev-item,
+.ann-card,
+.tour2,
+.pl-tile,
+.h-card {
+  transition-timing-function: var(--ease-out);
+  backface-visibility: hidden;
+}
+
+/* promote only while hovered, so the compositor is not doing it all the time */
+.card:hover,
+.shop-item:hover,
+.pl-tile:hover,
+.h-card:hover,
+.proj-rel:hover {
+  will-change: transform, box-shadow;
+}
+html.is-scrolling .card,
+html.is-scrolling .shop-item,
+html.is-scrolling .pl-tile {
+  will-change: transform;
+}
+
+/* the sticky 3D layers get their own layer */
+.book-sticky,
+.pin-visual,
+.h-track {
+  transform: translateZ(0);
+}
+
+/* anchor jumps glide instead of snapping */
+html { scroll-behavior: smooth; }
+
+/* micro-interactions feel springy, not linear */
+.pl-tile:active,
+.shop-item:active,
+.dm-row:active,
+.fb-row:active { transform: scale(.995); transition-duration: 90ms; }
+
+/* respect the system setting */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .pin-visual,
+  .h-track,
+  .sx-stats,
+  .sx-auth { filter: none !important; will-change: auto; }
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
