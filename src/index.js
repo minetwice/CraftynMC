@@ -351,18 +351,33 @@ function replaceTitle(html, title) {
     return html.slice(0, open) + "<title>" + title + "</title>" + html.slice(close + 8);
 }
 
+/* The Bloom dashboard (public/css/site.css) ships its own scripts and styles.
+   Injecting the legacy UI bundle on top of it repaints the page with the old
+   design, so that bundle is skipped for this page — only the ad/verify/meta
+   head tags are still added. */
+const BLOOM_MARKER = "/css/site.css";
+
 function getPatchedIndexHtml() {
     if (patchedIndexHtml !== null) return patchedIndexHtml;
     try {
         const html = fs.readFileSync(INDEX_HTML_PATH, "utf8");
-        patchedIndexHtml = html.includes("flAdSlot")
-            ? html
-            : replaceTitle(
+        const isBloom = html.includes(BLOOM_MARKER);
+
+        if (isBloom) {
+            patchedIndexHtml = replaceTitle(
+                html.replace(/<\/head>/i, HEAD_SCRIPTS + "\n</head>"),
+                SITE_TITLE
+            );
+        } else if (html.includes("flAdSlot")) {
+            patchedIndexHtml = html;
+        } else {
+            patchedIndexHtml = replaceTitle(
                 html
                     .replace(/<\/head>/i, HEAD_SCRIPTS + "\n</head>")
                     .replace(/<\/body>/i, FRONTEND_SCRIPTS + "\n</body>"),
                 SITE_TITLE
             );
+        }
     } catch (err) {
         console.error("[server] Could not read index.html:", err.message);
         patchedIndexHtml = "";
@@ -427,6 +442,8 @@ async function main() {
         // A real, per-page <title> — what Google shows as the result headline.
         if (out.title) html = replaceTitle(html, esc(out.title));
 
+        // always revalidate the shell so a redesign is never masked by a cached page
+        res.set("Cache-Control", "no-store, must-revalidate");
         res.type("html").send(html);
     };
 
