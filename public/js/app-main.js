@@ -383,6 +383,7 @@ function showSection(sectionId) {
   if (t) { t.classList.add("active"); currentSection = sectionId; }
   document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item.dataset.section === sectionId));
   if (sectionId === "daily-rewards") render10DayRewards();
+  if (sectionId === "coins") loadTransactions();
   if (sectionId === "leaderboard") loadLeaderboard();
   if (sectionId === "earn") loadEarn();
   if (sectionId === "admin-dashboard") loadAdminStats();
@@ -473,6 +474,84 @@ async function loadPublicStats() {
     return null;
   }
 }
+
+
+/* ============================================================
+   Coin transactions — real rows from /api/coins/history
+   ============================================================ */
+var TX_LABELS = {
+  daily_login: "Daily streak",
+  daily_reward: "Daily reward",
+  weekly_prize: "Weekly leaderboard prize",
+  referral: "Referral bonus",
+  referred: "Joined with a code",
+  ad_reward: "Watched an ad",
+  signup: "Welcome bonus",
+  purchase: "Purchase",
+  admin_gift: "Gift from staff"
+};
+
+function txLabel(reason) {
+  if (!reason) return "Coins";
+  var key = String(reason).split(":")[0];
+  if (TX_LABELS[key]) return TX_LABELS[key];
+  return key.replace(/_/g, " ").replace(/^./, function (c) { return c.toUpperCase(); });
+}
+
+function txIcon(reason) {
+  var key = String(reason || "").split(":")[0];
+  if (key === "daily_login" || key === "daily_reward") return "fa-gift";
+  if (key === "weekly_prize") return "fa-trophy";
+  if (key === "referral" || key === "referred") return "fa-user-group";
+  if (key === "ad_reward") return "fa-video";
+  if (key === "signup") return "fa-seedling";
+  if (key.indexOf("cosmetic") === 0 || key === "purchase") return "fa-bag-shopping";
+  if (key === "admin_gift") return "fa-hand-holding-heart";
+  return "fa-coins";
+}
+
+function txWhen(iso) {
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) + " · " +
+         d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+}
+
+async function loadTransactions() {
+  var list = document.getElementById("txList");
+  if (!list) return;
+  var token = getToken();
+  if (!token) { list.innerHTML = '<div class="tx-empty">Login karo to history dikhegi.</div>'; return; }
+
+  try {
+    var r = await fetch(API + "/api/coins/history", { headers: { Authorization: "Bearer " + token } });
+    var rows = await r.json();
+    if (!r.ok || !Array.isArray(rows)) throw new Error("failed");
+
+    if (!rows.length) {
+      list.innerHTML = '<div class="tx-empty">Abhi koi transaction nahi — pehla reward claim karo.</div>';
+      return;
+    }
+
+    list.innerHTML = rows.slice(0, 20).map(function (t) {
+      var amt = Number(t.amount) || 0;
+      var out = amt < 0;
+      return '<div class="tx-row ' + (out ? "out" : "in") + '">' +
+        '<span class="tx-ico"><i class="fas ' + txIcon(t.reason) + '"></i></span>' +
+        '<span class="tx-main"><span class="tx-reason">' + txLabel(t.reason) + '</span>' +
+        '<span class="tx-when">' + txWhen(t.createdAt) + (t.balanceAfter != null ? " · balance " + fmtNum(t.balanceAfter) : "") + '</span></span>' +
+        '<span class="tx-amt">' + (out ? "−" : "+") + fmtNum(Math.abs(amt)) + '</span></div>';
+    }).join("");
+  } catch (e) {
+    list.innerHTML = '<div class="tx-empty">History load nahi ho payi — thodi der baad try karo.</div>';
+  }
+}
+
+document.addEventListener("click", function (e) {
+  var btn = e.target.closest && e.target.closest("#txRefresh");
+  if (!btn) return;
+  loadTransactions();
+});
 
 async function loadDashboard() {
   const token = getToken();

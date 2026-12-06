@@ -242,6 +242,47 @@
     });
   }
 
+  /* ---------------- bubbles ---------------- */
+
+  function setupBubbles() {
+    var box = document.getElementById("bubbles");
+    if (!box || reduceMotion.matches) return;
+    box.innerHTML = "";
+    var count = window.innerWidth < 700 ? 12 : 22;
+    for (var i = 0; i < count; i++) {
+      var b = document.createElement("i");
+      var size = 10 + Math.random() * 46;
+      b.style.width = size + "px";
+      b.style.height = size + "px";
+      b.style.left = Math.round(Math.random() * 96) + "%";
+      b.style.animationDuration = (16 + Math.random() * 16).toFixed(1) + "s, " + (3 + Math.random() * 3).toFixed(1) + "s";
+      b.style.animationDelay = "-" + (Math.random() * 18).toFixed(1) + "s, 0s";
+      b.style.opacity = (0.25 + Math.random() * 0.5).toFixed(2);
+      box.appendChild(b);
+    }
+  }
+
+  /* ---------------- card tilt ---------------- */
+
+  function setupTilt() {
+    if (reduceMotion.matches || isSmall()) return;
+    var cards = document.querySelectorAll(".card, .hub-card, .stat-card, .earn-card");
+    Array.prototype.forEach.call(cards, function (card) {
+      card.addEventListener("pointermove", function (e) {
+        var r = card.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width - 0.5;
+        var py = (e.clientY - r.top) / r.height - 0.5;
+        card.classList.add("tilt-live");
+        card.style.transform = "perspective(900px) rotateX(" + (-py * 5).toFixed(2) +
+          "deg) rotateY(" + (px * 6).toFixed(2) + "deg) translateY(-3px)";
+      });
+      card.addEventListener("pointerleave", function () {
+        card.style.transform = "";
+        setTimeout(function () { card.classList.remove("tilt-live"); }, 260);
+      });
+    });
+  }
+
   /* ---------------- boot ---------------- */
 
   function boot() {
@@ -250,6 +291,8 @@
     setupReveals();
     mirrorWallet();
     setupSearch();
+    setupBubbles();
+    setupTilt();
     onScroll();
 
     window.addEventListener("scroll", onScroll, { passive: true });

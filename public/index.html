@@ -61,13 +61,14 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-06n" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-06p" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
 
 <div class="animated-bg"></div>
 <div class="particles" id="particles"></div>
+<div class="bubbles" id="bubbles" aria-hidden="true"></div>
 
 <div class="nav-backdrop" id="navBackdrop" onclick="closeMobileSidebar()"></div>
 
@@ -675,6 +676,14 @@
       </div>
 
       <div class="card" data-reveal style="margin-top:18px">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-arrow-right-arrow-left"></i> Transactions</div>
+          <button class="secondary" id="txRefresh" style="padding:8px 16px;font-size:12.5px"><i class="fas fa-rotate"></i> Refresh</button>
+        </div>
+        <div class="tx-list" id="txList"><div class="tx-empty">History load ho rahi hai...</div></div>
+      </div>
+
+      <div class="card" data-reveal style="margin-top:18px">
         <div class="card-header"><div class="card-title"><i class="fas fa-receipt"></i> What coins buy</div></div>
         <div class="earn-list">
           <div class="earn-row"><i class="fas fa-crown"></i><div><b>Royal Golden Crown</b><span>Jewelled 3D headwear</span></div><span class="earn-amt">500</span></div>
@@ -1030,7 +1039,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06n</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06p</div>
   </main>
 </div>
 
@@ -1091,7 +1100,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-06n"></script>
-<script src="/js/scroll-fx.js?v=2026-12-06n"></script>
+<script src="/js/app-main.js?v=2026-12-06p"></script>
+<script src="/js/scroll-fx.js?v=2026-12-06p"></script>
 </body>
 </html>
