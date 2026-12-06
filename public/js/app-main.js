@@ -1214,7 +1214,14 @@ var STEVE_HEAD = "/img/steve-head.png";
 /* Every player gets a head: their own skin if they uploaded one, otherwise
    the classic Steve face. The initial is only a last-resort fallback. */
 function headUrlFor(p) {
-  if (p && p.hasSkin && p.uuid) return "/skins/" + p.uuid + "_head.png";
+  if (!p) return STEVE_HEAD;
+  /* the API may hand us headUrl, a uuid, or only a skinUrl — accept all three */
+  if (p.headUrl) return p.headUrl;
+  if (p.hasSkin && p.uuid) return "/skins/" + p.uuid + "_head.png";
+  if (p.hasSkin && p.skinUrl) return String(p.skinUrl).replace(/\.png(\?.*)?$/i, "_head.png");
+  if (p.uuid && (p.hasSkin === undefined) && p.skinUrl) {
+    return String(p.skinUrl).replace(/\.png(\?.*)?$/i, "_head.png");
+  }
   return STEVE_HEAD;
 }
 
@@ -1408,6 +1415,7 @@ async function openPlayerDashboard(username) {
         };
         /* with no skin uploaded, skinview3d falls back to its own Steve */
         if (p.hasSkin && p.uuid) viewerOpts.skin = "/skins/" + p.uuid + ".png?t=" + Date.now();
+        else if (p.hasSkin && p.skinUrl) viewerOpts.skin = p.skinUrl + "?t=" + Date.now();
         /* the cape rides on the same model */
         if (p.hasCape && p.uuid) viewerOpts.cape = "/skins/" + p.uuid + "_cape.png?t=" + Date.now();
         pdmViewer = new skinview3d.SkinViewer(viewerOpts);

@@ -21,7 +21,7 @@ router.get("/api/players", async (req, res) => {
         const page = Math.min(wantPage, pages);
 
         const users = await User.find({})
-            .select("username displayName role premium coins onlineSeconds uuid skinPngBase64 createdAt")
+            .select("username displayName role premium coins onlineSeconds uuid skinPngBase64 capePngBase64 createdAt")
             .sort(sortBy)
             .skip((page - 1) * perPage)
             .limit(perPage)
@@ -41,8 +41,11 @@ router.get("/api/players", async (req, res) => {
                 premium: !!u.premium,
                 coins: u.coins || 0,
                 onlineSeconds: u.onlineSeconds || 0,
+                uuid: u.uuid,
                 hasSkin: !!u.skinPngBase64,
                 skinUrl: "/skins/" + u.uuid + ".png",
+                headUrl: u.skinPngBase64 ? "/skins/" + u.uuid + "_head.png" : null,
+                capeUrl: u.capePngBase64 ? "/skins/" + u.uuid + "_cape.png" : null,
                 createdAt: u.createdAt || null,
             })),
         });
@@ -59,8 +62,8 @@ router.get("/api/player/search", async (req, res) => {
 
         // Prefix matches first, then anything containing the text.
         const [prefix, contains] = await Promise.all([
-            User.find({ username: new RegExp("^" + q, "i") }).select("username displayName premium role").limit(8).lean(),
-            User.find({ username: new RegExp(q, "i") }).select("username displayName premium role").limit(8).lean(),
+            User.find({ username: new RegExp("^" + q, "i") }).select("username displayName premium role uuid skinPngBase64").limit(8).lean(),
+            User.find({ username: new RegExp(q, "i") }).select("username displayName premium role uuid skinPngBase64").limit(8).lean(),
         ]);
 
         const seen = {};
@@ -74,6 +77,9 @@ router.get("/api/player/search", async (req, res) => {
                 displayName: u.displayName || u.username,
                 premium: !!u.premium,
                 role: u.role || "user",
+                uuid: u.uuid,
+                hasSkin: !!u.skinPngBase64,
+                headUrl: u.skinPngBase64 ? "/skins/" + u.uuid + "_head.png" : null,
             });
         });
 
