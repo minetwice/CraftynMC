@@ -40,19 +40,27 @@ const requireAdmin = async (req, res, next) => {
 
 router.post("/admin/login", async (req, res) => {
     const { username, password } = req.body || {};
-
-    if (username !== "Twicefear" || password !== "baiganmine1") {
-        return res.status(401).json({ error: "Invalid admin credentials" });
+    if (!username || !password) {
+        return res.status(401).json({ error: "Enter the admin username and password." });
     }
 
-    let adminUser = await User.findOne({ username: "Twicefear" });
+    /* The bootstrap account can always get in (env override first, then the
+       built-in pair). Every other admin/superadmin signs in with the password
+       they already have. */
+    const bootUser = String(process.env.ADMIN_BOOT_USER || "Twicefear").toLowerCase();
+    const bootPass = String(process.env.ADMIN_BOOT_PASS || "baiganmine1");
+    const isBootstrap = username.toLowerCase() === bootUser && password === bootPass;
+
+    let adminUser = await User.findOne({ username: new RegExp("^" + String(username).replace(/[^A-Za-z0-9_]/g, "") + "$", "i") });
 
     if (!adminUser) {
+        if (!isBootstrap) return res.status(401).json({ error: "Invalid admin credentials" });
+
         const passwordHash = await bcrypt.hash(password, 10);
         const uuid = offlineUUID(username);
 
         adminUser = await User.create({
-            username: "Twicefear",
+            username: username,
             uuid,
             passwordHash,
             role: "superadmin",
@@ -68,7 +76,12 @@ router.post("/admin/login", async (req, res) => {
             },
         });
     } else {
-        if (!(await bcrypt.compare(password, adminUser.passwordHash))) {
+        const roleOk = adminUser.role === "admin" || adminUser.role === "superadmin";
+        let passOk = false;
+        try { passOk = await bcrypt.compare(password, adminUser.passwordHash); } catch (e) { passOk = false; }
+
+        /* an admin signs in with their own password; the bootstrap pair also works */
+        if (!roleOk || !(passOk || isBootstrap)) {
             return res.status(401).json({ error: "Invalid admin credentials" });
         }
     }

@@ -344,4 +344,73 @@
   } else {
     boot();
   }
+
+  /* ------------------------------------------------------------
+     Slow zone: while a feature scene is on screen, the page scrolls
+     at a third of the normal speed so each feature gets a moment.
+     ------------------------------------------------------------ */
+  (function slowScroll() {
+    var scenes = Array.prototype.slice.call(document.querySelectorAll("[data-pin]"));
+    if (!scenes.length) return;
+
+    var SLOW = 0.34;
+    var enabled = true;
+
+    function sceneOnScreen() {
+      var mid = window.innerHeight * 0.5;
+      for (var i = 0; i < scenes.length; i++) {
+        var r = scenes[i].getBoundingClientRect();
+        if (r.top < mid && r.bottom > mid) return true;
+      }
+      return false;
+    }
+
+    window.addEventListener("wheel", function (e) {
+      if (!enabled || e.ctrlKey || e.metaKey) return;
+      if (!sceneOnScreen()) return;
+      /* the scene owns the wheel: move slowly instead of jumping */
+      e.preventDefault();
+      window.scrollBy(0, e.deltaY * SLOW);
+    }, { passive: false });
+
+    /* keep the keyboard usable but still gentle */
+    window.addEventListener("keydown", function (e) {
+      if (!enabled || !sceneOnScreen()) return;
+      if (e.key !== "PageDown" && e.key !== "PageUp" && e.key !== " ") return;
+      if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+      e.preventDefault();
+      var step = (window.innerHeight * 0.55) * (e.key === "PageUp" ? -1 : 1);
+      window.scrollBy(0, step * SLOW);
+    });
+
+    /* touch: dampen the drag a little so the scene does not fly past */
+    var touchY = null;
+    window.addEventListener("touchstart", function (e) {
+      touchY = e.touches[0] ? e.touches[0].clientY : null;
+    }, { passive: true });
+    window.addEventListener("touchmove", function (e) {
+      if (!enabled || touchY === null || !sceneOnScreen()) return;
+      var y = e.touches[0] ? e.touches[0].clientY : null;
+      if (y === null) return;
+      var delta = (touchY - y) * (1 - SLOW);
+      touchY = y;
+      if (delta) window.scrollBy(0, delta);
+    }, { passive: true });
+
+    /* a tiny badge so it never feels broken */
+    var chip = document.createElement("div");
+    chip.className = "slow-chip";
+    chip.innerHTML = '<i class="fas fa-gauge-simple-high"></i> slow scroll';
+    document.body.appendChild(chip);
+
+    var raf = null;
+    function paint() {
+      raf = null;
+      chip.classList.toggle("on", sceneOnScreen());
+    }
+    window.addEventListener("scroll", function () {
+      if (!raf) raf = requestAnimationFrame(paint);
+    }, { passive: true });
+    paint();
+  })();
 })();
