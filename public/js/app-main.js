@@ -869,13 +869,14 @@ async function loadTrending() {
     var items = data.items || [];
     if (!items.length) { box.innerHTML = '<div class="search-empty">Abhi koi project publish nahi hua.</div>'; return; }
     box.innerHTML = items.map(function (a) {
-      return '<div class="shop-item">' +
+      var pid = a._id || a.id || "";
+      return '<div class="shop-item" data-project="' + pid + '" role="button" tabindex="0">' +
         '<div class="shop-item-image"><i class="fas ' + (a.category === "plugins" ? "fa-plug" : a.category === "resources" ? "fa-box" : a.category === "shaders" ? "fa-sun" : a.category === "launcher" ? "fa-rocket" : "fa-cube") + '"></i></div>' +
         '<h4 style="font-family:\'Outfit\',sans-serif;font-size:15px;font-weight:800;margin:0 0 4px">' + a.name + '</h4>' +
         '<div style="font-size:11.5px;color:var(--ink-3);font-weight:800;margin-bottom:8px;text-transform:capitalize">' + a.category + ' · ' + a.version + '</div>' +
         '<p style="font-size:12.5px;color:var(--ink-2);margin:0 0 10px">' + mdPreview(a.description, 90) + '</p>' +
         '<div class="shop-item-price"><i class="fas fa-download"></i> ' + fmtNum(a.downloads) + '</div>' +
-        '<button class="full-width" onclick="purchaseAndDownloadAsset(\'' + a.id + '\')"><i class="fas fa-download"></i> ' +
+        '<button class="full-width" onclick="purchaseAndDownloadAsset(\'' + pid + '\')"><i class="fas fa-download"></i> ' +
         (a.coinCost > 0 ? "Buy · " + fmtNum(a.coinCost) : "Free download") + '</button></div>';
     }).join("");
   } catch (e) {
@@ -2705,6 +2706,236 @@ document.addEventListener("click", function (e) {
   }
 });
 
+
+/* ============================================================
+   PROJECT DASHBOARD — every project gets a full page
+   ============================================================ */
+var projCurrent = null;
+
+function projIconFor(cat) {
+  return cat === "plugins" ? "fa-plug"
+    : cat === "resources" ? "fa-box"
+    : cat === "shaders" ? "fa-sun"
+    : cat === "launcher" ? "fa-rocket"
+    : cat === "capes" ? "fa-flag"
+    : cat === "cosmetics" ? "fa-crown"
+    : "fa-cube";
+}
+
+function projBytes(n) {
+  var b = Number(n || 0);
+  if (!b) return "—";
+  if (b > 1024 * 1024) return (b / (1024 * 1024)).toFixed(1) + " MB";
+  if (b > 1024) return Math.round(b / 1024) + " KB";
+  return b + " B";
+}
+
+function projDate(d) {
+  if (!d) return "—";
+  try { return new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }); }
+  catch (e) { return "—"; }
+}
+
+async function openProject(id) {
+  var ov = document.getElementById("projOverlay");
+  if (!ov || !id || id === "undefined" || id === "null") return;
+  projCurrent = id;
+  ov.classList.add("open");
+  ov.setAttribute("aria-hidden", "false");
+  document.body.classList.add("nav-open");
+
+  var desc = document.getElementById("projDesc");
+  if (desc) desc.innerHTML = '<p class="md-p">Loading...</p>';
+
+  try {
+    var r = await fetch(API + "/api/assets/" + encodeURIComponent(id));
+    var data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Project not found");
+    var a = data.asset || {};
+
+    /* hero */
+    var art = document.getElementById("projArt");
+    if (art) {
+      var pic = a.iconUrl || a.previewUrl;
+      art.innerHTML = pic
+        ? '<img alt="" src="' + pic + '" onerror="this.remove()">'
+        : '<i class="fas ' + projIconFor(a.category) + '"></i>';
+    }
+    var cat = document.getElementById("projCat");
+    if (cat) cat.textContent = a.category || "project";
+    var nm = document.getElementById("projName");
+    if (nm) nm.textContent = a.name || "Project";
+    var sub = document.getElementById("projSub");
+    if (sub) sub.textContent = "v" + (a.version || "1.0.0") + " · updated " + projDate(a.updatedAt || a.createdAt);
+
+    var stats = [];
+    stats.push('<span><i class="fas fa-download"></i> ' + fmtNum(a.downloadsCount || 0) + " downloads</span>");
+    stats.push('<span><i class="fas fa-eye"></i> ' + fmtNum(a.views || 0) + " views</span>");
+    if (a.ratingCount) stats.push('<span><i class="fas fa-star"></i> ' + (Math.round((a.ratingAvg || 0) * 10) / 10) + " / 5 (" + a.ratingCount + ")</span>");
+    if (a.uploadedBy) stats.push('<span><i class="fas fa-user"></i> ' + a.uploadedBy + "</span>");
+    var st = document.getElementById("projStats");
+    if (st) st.innerHTML = stats.join("");
+
+    /* download box */
+    var price = document.getElementById("projPrice");
+    if (price) price.textContent = a.coinCost > 0 ? fmtNum(a.coinCost) + " coins" : "FREE";
+    var btn = document.getElementById("projDownload");
+    if (btn) {
+      btn.innerHTML = '<i class="fas fa-download"></i> ' + (a.coinCost > 0 ? "Buy & download" : "Download");
+      btn.onclick = function () { purchaseAndDownloadAsset(a._id || id); };
+    }
+    var note = document.getElementById("projNote");
+    if (note) note.textContent = a.fileSize ? projBytes(a.fileSize) + " · safe to install" : "Safe to install";
+
+    /* meta */
+    var meta = [];
+    meta.push(["Version", a.version || "1.0.0"]);
+    if ((a.supportedVersions || []).length) meta.push(["Minecraft", a.supportedVersions.join(", ")]);
+    if ((a.loaders || []).length) meta.push(["Loaders", a.loaders.join(", ")]);
+    if (a.environment) meta.push(["Environment", a.environment]);
+    if (a.licence) meta.push(["Licence", a.licence]);
+    var mEl = document.getElementById("projMeta");
+    if (mEl) {
+      mEl.innerHTML = meta.map(function (m) {
+        return '<div class="row"><b>' + m[0] + "</b><span>" + m[1] + "</span></div>";
+      }).join("");
+    }
+
+    /* links */
+    var links = (a.links || []).map(function (row) {
+      var parts = String(row).split("|");
+      var label = (parts[0] || "Link").trim();
+      var url = (parts[1] || "").trim();
+      if (!url) return "";
+      return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + "</a>";
+    }).join("");
+    var lEl = document.getElementById("projLinks");
+    if (lEl) lEl.innerHTML = links;
+
+    /* about */
+    if (desc) desc.innerHTML = a.description ? renderMarkdown(a.description) : '<p class="md-p">No description provided.</p>';
+
+    /* install steps */
+    var steps = [];
+    if (a.category === "plugins") {
+      steps = [
+        ["Download the jar", "Use the download button on the left. Paid projects need coins first."],
+        ["Drop it in /plugins", "Put the .jar inside your server's plugins folder."],
+        ["Restart the server", "Full restart, not /reload. Check the console for the plugin name."],
+        ["Configure", "Most plugins create a config file on first run — edit it and restart again."],
+      ];
+    } else if (a.category === "mods") {
+      steps = [
+        ["Install a loader", "Fabric or Forge for " + ((a.supportedVersions || [])[0] || "your version") + "."],
+        ["Download the jar", "Use the button on the left."],
+        ["Drop it in /mods", "Place the file in .minecraft/mods."],
+        ["Launch the game", "Pick the loader profile and start."],
+      ];
+    } else if (a.category === "shaders") {
+      steps = [
+        ["Install Iris or OptiFine", "Either one loads shader packs."],
+        ["Download the pack", "Use the button on the left."],
+        ["Open shaderpacks", "Drop the zip into .minecraft/shaderpacks."],
+        ["Pick it in game", "Video Settings → Shaders → select the pack."],
+      ];
+    } else {
+      steps = [
+        ["Download the file", "Use the button on the left."],
+        ["Open the folder", "Resource packs go in .minecraft/resourcepacks."],
+        ["Select it in game", "Options → Resource Packs → move it to the right."],
+      ];
+    }
+    var stepsEl = document.getElementById("projSteps");
+    if (stepsEl) {
+      stepsEl.innerHTML = steps.map(function (x) {
+        return "<li><b>" + x[0] + "</b>" + x[1] + "</li>";
+      }).join("");
+    }
+
+    /* details table */
+    var table = [
+      ["Project", a.name || "—"],
+      ["Category", a.category || "—"],
+      ["Version", a.version || "—"],
+      ["Minecraft", (a.supportedVersions || []).join(", ") || "—"],
+      ["Loaders", (a.loaders || []).join(", ") || "—"],
+      ["Environment", a.environment || "—"],
+      ["Licence", a.licence || "—"],
+      ["File size", projBytes(a.fileSize)],
+      ["Price", a.coinCost > 0 ? fmtNum(a.coinCost) + " coins" : "Free"],
+      ["Uploaded by", a.uploadedBy || "—"],
+      ["Added", projDate(a.createdAt)],
+      ["Updated", projDate(a.updatedAt || a.createdAt)],
+      ["Downloads", fmtNum(a.downloadsCount || 0)],
+      ["Views", fmtNum(a.views || 0)],
+    ];
+    var tEl = document.getElementById("projTable");
+    if (tEl) {
+      tEl.innerHTML = table.map(function (r) {
+        return '<div class="row"><span>' + r[0] + "</span><span>" + r[1] + "</span></div>";
+      }).join("");
+    }
+
+    /* related */
+    var rel = data.related || [];
+    var relEl = document.getElementById("projRelated");
+    if (relEl) {
+      relEl.innerHTML = rel.length ? rel.map(function (x) {
+        return '<button class="proj-rel" data-project="' + x._id + '">' +
+          '<i class="fas ' + projIconFor(x.category) + '"></i>' +
+          '<span><b>' + x.name + '</b><small>v' + (x.version || "1.0.0") + " · " + fmtNum(x.downloadsCount || 0) + " downloads</small></span></button>";
+      }).join("") : '<div class="search-empty">Kuch aur projects nahi.</div>';
+    }
+
+    /* reset to the about tab */
+    projTab("about");
+  } catch (e) {
+    if (desc) desc.innerHTML = '<p class="md-p">' + (e.message || "Could not load this project.") + "</p>";
+  }
+}
+
+function closeProject() {
+  var ov = document.getElementById("projOverlay");
+  if (!ov) return;
+  ov.classList.remove("open");
+  ov.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("nav-open");
+}
+
+function projTab(name) {
+  var panes = { about: "projPaneAbout", install: "projPaneInstall", details: "projPaneDetails" };
+  Object.keys(panes).forEach(function (k) {
+    var el = document.getElementById(panes[k]);
+    if (el) el.hidden = k !== name;
+  });
+  document.querySelectorAll("[data-projtab]").forEach(function (b) {
+    b.classList.toggle("on", b.getAttribute("data-projtab") === name);
+  });
+}
+
+
+document.addEventListener("click", function (e) {
+  if (e.target.closest && e.target.closest("#projClose")) { closeProject(); return; }
+
+  var tab = e.target.closest && e.target.closest("[data-projtab]");
+  if (tab) { projTab(tab.getAttribute("data-projtab")); return; }
+
+  /* a card opens the dashboard, but its own buttons keep working */
+  var card = e.target.closest && e.target.closest("[data-project]");
+  if (card) {
+    if (e.target.closest("button.full-width") || e.target.closest("#projDownload")) return;
+    openProject(card.getAttribute("data-project"));
+    return;
+  }
+});
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") closeProject();
+  if (e.key === "Enter" && e.target && e.target.getAttribute && e.target.getAttribute("data-project")) {
+    openProject(e.target.getAttribute("data-project"));
+  }
+});
+
 async function loadDashboard() {
   const token = getToken();
   if (!token) { showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }
@@ -3165,7 +3396,7 @@ async function loadPublicAssets(category) {
       if (category === "shaders") iconClass = "fa-sun";
 
       container.innerHTML = assets.map(a => `
-        <div class="shop-item">
+        <div class="shop-item" data-project="${a._id || a.id}" role="button" tabindex="0">
           <div class="shop-item-image"><i class="fas ${iconClass}"></i></div>
           <h4 style="font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;margin-bottom:6px">${a.name}</h4>
           <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px">Version: ${a.version}</div>

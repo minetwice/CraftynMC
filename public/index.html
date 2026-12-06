@@ -126,7 +126,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-07i" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-07j" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -1252,6 +1252,62 @@
       </div>
     </div>
 
+    <!-- ================= PROJECT DASHBOARD ================= -->
+    <div class="pdm-overlay" id="projOverlay" aria-hidden="true">
+      <div class="proj" role="dialog" aria-label="Project details">
+        <button class="pdm-close" id="projClose" aria-label="Close"><i class="fas fa-xmark"></i></button>
+
+        <div class="proj-hero">
+          <div class="proj-art" id="projArt"><i class="fas fa-plug"></i></div>
+          <div class="proj-head">
+            <span class="proj-cat" id="projCat">plugins</span>
+            <h2 id="projName">Project</h2>
+            <div class="proj-sub" id="projSub">version · updated</div>
+            <div class="proj-stats" id="projStats"></div>
+          </div>
+        </div>
+
+        <div class="proj-grid">
+          <div class="proj-left">
+            <div class="proj-download">
+              <div class="proj-price" id="projPrice">FREE</div>
+              <button id="projDownload" class="full-width"><i class="fas fa-download"></i> Download</button>
+              <small id="projNote">Signed build · safe to install</small>
+            </div>
+
+            <div class="proj-meta" id="projMeta"></div>
+
+            <div class="proj-links" id="projLinks"></div>
+          </div>
+
+          <div class="proj-right">
+            <div class="proj-tabs">
+              <button class="on" data-projtab="about">About</button>
+              <button data-projtab="install">Install</button>
+              <button data-projtab="details">Details</button>
+            </div>
+
+            <div class="proj-pane" id="projPaneAbout">
+              <div class="md" id="projDesc"><p class="md-p">Loading...</p></div>
+            </div>
+
+            <div class="proj-pane" id="projPaneInstall" hidden>
+              <ol class="proj-steps" id="projSteps"></ol>
+            </div>
+
+            <div class="proj-pane" id="projPaneDetails" hidden>
+              <div class="proj-table" id="projTable"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="proj-related">
+          <b><i class="fas fa-layer-group"></i> More in this category</b>
+          <div class="proj-rel-grid" id="projRelated"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- ================= ANNOUNCEMENT ================= -->
     <div class="ann-overlay" id="annOverlay" aria-hidden="true">
       <div class="ann" role="dialog" aria-label="Announcement">
@@ -1688,7 +1744,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07i</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07j</div>
   </main>
 </div>
 
@@ -1749,7 +1805,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-07i"></script>
-<script src="/js/scroll-fx.js?v=2026-12-07i"></script>
+<script src="/js/app-main.js?v=2026-12-07j"></script>
+<script src="/js/scroll-fx.js?v=2026-12-07j"></script>
 </body>
 </html>

@@ -173,6 +173,27 @@ router.get("/api/stats", async (req, res) => {
     }
 });
 
+// 1a2. One project with everything the detail dashboard needs (public)
+router.get("/api/assets/:id", async (req, res) => {
+    try {
+        const asset = await Asset.findById(req.params.id).lean();
+        if (!asset) return res.status(404).json({ error: "Project not found" });
+
+        // fire-and-forget view counter
+        Asset.updateOne({ _id: asset._id }, { $inc: { views: 1 } }).catch(() => {});
+
+        const related = await Asset.find({ category: asset.category, _id: { $ne: asset._id } })
+            .select("name category version iconUrl previewUrl downloadsCount ratingAvg coinCost")
+            .sort({ downloadsCount: -1 })
+            .limit(4)
+            .lean();
+
+        res.json({ asset, related });
+    } catch (err) {
+        res.status(500).json({ error: "Failed to fetch the project" });
+    }
+});
+
 // 1b. Count a project view (public)
 router.post("/api/assets/:id/view", async (req, res) => {
     try {
