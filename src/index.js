@@ -6,6 +6,7 @@ const express = require("express");
 const cors = require("cors");
 
 const { connectDB } = require("./db");
+const { ensureSuperAdmin } = require("./utils/ensureSuperAdmin");
 const { loadOrCreateKeypair } = require("./utils/keys");
 const User = require("./models/User");
 const Asset = require("./models/Asset");
@@ -396,6 +397,9 @@ function getPatchedIndexHtml() {
 
 async function main() {
     await connectDB();
+
+    /* the owner account must always be able to get in */
+    ensureSuperAdmin().catch(function () {});
     const keys = loadOrCreateKeypair();
 
     const publicBaseUrl = process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT || 3000}`;

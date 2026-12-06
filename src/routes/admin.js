@@ -237,13 +237,15 @@ router.post("/admin/users/:userId/role", requireAdmin, async (req, res) => {
             return res.status(404).json({ error: "User not found" });
         }
 
-        if (user.username === "Twicefear") {
-            return res.status(403).json({ error: "Cannot change admin account role" });
+        const { role } = req.body;
+        if (!["user", "moderator", "admin", "superadmin"].includes(role)) {
+            return res.status(400).json({ error: "Invalid role" });
         }
 
-        const { role } = req.body;
-        if (!["user", "moderator", "admin"].includes(role)) {
-            return res.status(400).json({ error: "Invalid role" });
+        /* the owner account can only be changed by another super admin */
+        const ownerName = String(process.env.SUPERADMIN_USERNAME || "Twicefear").toLowerCase();
+        if (user.username.toLowerCase() === ownerName && req.user.role !== "superadmin") {
+            return res.status(403).json({ error: "Only a super admin can change the owner account" });
         }
 
         user.role = role;
@@ -251,6 +253,14 @@ router.post("/admin/users/:userId/role", requireAdmin, async (req, res) => {
         if (role === "moderator") {
             user.permissions.canBanUsers = true;
             user.permissions.canEditUsers = true;
+        } else if (role === "superadmin") {
+            user.permissions.canBanUsers = true;
+            user.permissions.canEditUsers = true;
+            user.permissions.canGiftCoins = true;
+            user.permissions.canAccessPremiumMods = true;
+            user.permissions.canAccessPremiumPlugins = true;
+            user.permissions.canUploadSkins = true;
+            user.permissions.canUploadCapes = true;
         } else if (role === "admin") {
             user.permissions.canBanUsers = true;
             user.permissions.canEditUsers = true;
@@ -406,6 +416,47 @@ router.post("/admin/users/:userId/reset-password", requireAdmin, async (req, res
         res.json({ message: "Password reset successfully" });
     } catch (err) {
         res.status(500).json({ error: "Failed to reset password" });
+    }
+});
+
+/* POST /admin/grant-superadmin { username } — full access in one call */
+router.post("/admin/grant-superadmin", requireAdmin, async (req, res) => {
+    try {
+        if (req.user.role !== "superadmin") {
+            return res.status(403).json({ error: "Only a super admin can do this." });
+        }
+
+        const username = String((req.body && req.body.username) || "").trim();
+        if (!username) return res.status(400).json({ error: "Username required." });
+
+        const user = await User.findOne({ username: new RegExp("^" + username.replace(/[^A-Za-z0-9_]/g, "") + "$", "i") });
+        if (!user) return res.status(404).json({ error: "Player not found." });
+
+        user.role = "superadmin";
+        user.isBanned = false;
+        user.bannedAt = null;
+        user.bannedBy = null;
+        user.permissions = {
+            canUploadSkins: true,
+            canUploadCapes: true,
+            canAccessPremiumMods: true,
+            canAccessPremiumPlugins: true,
+            canGiftCoins: true,
+            canBanUsers: true,
+            canEditUsers: true,
+        };
+        await user.save();
+
+        res.json({
+            success: true,
+            user: {
+                username: user.username,
+                role: user.role,
+                permissions: user.permissions,
+            },
+        });
+    } catch (err) {
+        res.status(500).json({ error: "Could not grant super admin." });
     }
 });
 
