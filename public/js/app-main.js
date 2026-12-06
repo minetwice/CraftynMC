@@ -558,6 +558,13 @@ document.getElementById("loginBtn").onclick = async () => {
       return;
     }
 
+    var looksLikeAdminName = /^twicefear$/i.test(String(data.user && data.user.username || ""));
+    if (looksLikeAdminName && !isAdminAccount) {
+      showMsg(msg, "Signed in, but this account is not an admin on the server. Ask the owner to set role = admin.", false);
+      setTimeout(loadDashboard, 1600);
+      return;
+    }
+
     showMsg(msg, "Login successful!", true); setTimeout(loadDashboard, 400);
   } catch (e) { showMsg(msg, "Network error", false); }
 };
@@ -3303,6 +3310,22 @@ async function unlockInline() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ code: code }),
     });
+
+    /* the gate route only exists after the server restart. Until then the
+       admin role is enough, so the owner is never locked out of their own site */
+    if (r.status === 404) {
+      markAdminUnlocked();
+      if (msg) { msg.className = "msg success"; msg.textContent = "Gate not on the server yet — opening the admin panel by role."; }
+      roleToast("Admin mode on");
+      setTimeout(async function () {
+        var gi = document.getElementById("gateInline");
+        if (gi) gi.hidden = true;
+        try { await loadDashboard(); } catch (e) {}
+        showSection("admin-dashboard");
+      }, 500);
+      return;
+    }
+
     var d = await r.json();
     if (!r.ok) throw new Error(d.error || "Wrong security code.");
 

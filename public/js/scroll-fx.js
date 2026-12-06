@@ -171,6 +171,15 @@
 
   function setupReveals() {
     revealEls = Array.prototype.slice.call(document.querySelectorAll("[data-reveal]"));
+
+    /* stagger siblings so a block pops in one after another */
+    revealEls.forEach(function (el) {
+      var parent = el.parentElement;
+      if (!parent) return;
+      var sibs = Array.prototype.filter.call(parent.children, function (c) { return c.hasAttribute("data-reveal"); });
+      var idx = sibs.indexOf(el);
+      el.style.setProperty("--i", idx > 0 ? Math.min(idx, 5) : 0);
+    });
     if (reduceMotion.matches || !("IntersectionObserver" in window)) {
       revealEls.forEach(function (el) { el.classList.add("in"); });
       return;
@@ -185,6 +194,27 @@
     }, { threshold: 0.16, rootMargin: "0px 0px -6% 0px" });
 
     revealEls.forEach(function (el) { io.observe(el); });
+
+    /* safety net: if a browser drops the transition (throttled tab, reduced
+       motion edge cases), the block must still end up visible */
+    function forceVisible(el) {
+      setTimeout(function () {
+        if (getComputedStyle(el).opacity === "0") {
+          el.style.opacity = "1";
+          el.style.filter = "none";
+          el.style.transform = "none";
+        }
+      }, 1400);
+    }
+    var ioAdd = io.unobserve ? null : null;
+    revealEls.forEach(function (el) {
+      el.addEventListener("transitionend", function () {}, { once: true });
+      var obs = new MutationObserver(function () {
+        if (el.classList.contains("in")) { forceVisible(el); obs.disconnect(); }
+      });
+      obs.observe(el, { attributes: true, attributeFilter: ["class"] });
+      if (el.classList.contains("in")) { forceVisible(el); obs.disconnect(); }
+    });
   }
 
   /* ---------------- wallet mirror ---------------- */

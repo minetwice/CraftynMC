@@ -1306,10 +1306,15 @@ tbody tr:hover { background: #fbf8ff; }
 /* ---------- reveals ---------- */
 [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
-  transition: opacity 620ms cubic-bezier(.22, 1, .36, 1), transform 620ms cubic-bezier(.22, 1, .36, 1);
-  transition-delay: calc(var(--i, 0) * 90ms);
-  will-change: opacity, transform;
+  transform: translate3d(0, 26px, 0) scale(.94);
+  filter: blur(8px);
+  transform-origin: 50% 60%;
+  transition:
+    opacity 560ms var(--ease-out, cubic-bezier(.22, 1, .36, 1)),
+    transform 620ms cubic-bezier(.34, 1.4, .64, 1),
+    filter 520ms ease-out;
+  transition-delay: calc(var(--i, 0) * 75ms);
+  will-change: opacity, transform, filter;
 }
 [data-reveal="left"] { transform: translate3d(-34px, 0, 0); }
 [data-reveal="right"] { transform: translate3d(34px, 0, 0); }
@@ -1317,6 +1322,14 @@ tbody tr:hover { background: #fbf8ff; }
 [data-reveal].in {
   opacity: 1;
   transform: none;
+  filter: none;
+}
+
+/* cards inside a revealed block pop one after another */
+[data-reveal] .card,
+[data-reveal] .sx-chip,
+[data-reveal] .hub-card {
+  transition: transform 420ms cubic-bezier(.34, 1.4, .64, 1), box-shadow 420ms var(--ease-out, ease);
 }
 
 /* ---------- hero ---------- */
@@ -5235,3 +5248,14 @@ html.book-in-view .main-content { filter: none; }
 .to-top.on { opacity: 1; transform: none; pointer-events: auto; }
 .to-top:hover { transform: translateY(-2px) scale(1.04); }
 @media (max-width: 600px) { .to-top { left: 12px; bottom: 12px; width: 40px; height: 40px; } }
+
+/* the code source hint under the admin unlock form */
+.gate-hint-text {
+  display: block;
+  margin-top: 10px;
+  font-size: 10px;
+  line-height: 1.5;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+.gate-hint-text b { color: var(--violet-deep); }
