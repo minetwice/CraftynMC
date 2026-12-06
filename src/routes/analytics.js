@@ -4,6 +4,7 @@ const Asset = require("../models/Asset");
 const User = require("../models/User");
 const DailyStat = require("../models/DailyStat");
 const CoinTransaction = require("../models/CoinTransaction");
+const Review = require("../models/Review");
 const { requireAuth } = require("../middleware/requireAuth");
 const { todayKey } = require("../utils/dailyStats");
 
@@ -247,6 +248,67 @@ router.get("/admin/analytics/full", requireAuth, isAdmin, async (req, res) => {
         });
     } catch (err) {
         res.status(500).json({ error: "Failed to load analytics." });
+    }
+});
+
+/* ============================================================
+   GET /admin/feedback — every rating and written feedback, as a
+   mailbox. Admin only. Supports search and paging.
+   ============================================================ */
+router.get("/admin/feedback", requireAuth, isAdmin, async (req, res) => {
+    try {
+        const q = String(req.query.q || "").trim().slice(0, 60);
+        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+        const perPage = 30;
+
+        const filter = {};
+        if (q) {
+            filter.$or = [
+                { username: new RegExp(q, "i") },
+                { text: new RegExp(q, "i") },
+            ];
+        }
+
+        const [total, rows, unreadCount] = await Promise.all([
+            Review.countDocuments(filter),
+            Review.find(filter).sort({ updatedAt: -1 }).skip((page - 1) * perPage).limit(perPage).lean(),
+            Review.countDocuments({ seenByAdmin: false }),
+        ]);
+
+        const ids = rows.map((r) => r.assetId);
+        const assets = await Asset.find({ _id: { $in: ids } }).select("name category").lean();
+        const byId = {};
+        assets.forEach((a) => { byId[String(a._id)] = a; });
+
+        res.json({
+            total,
+            page,
+            pages: Math.max(1, Math.ceil(total / perPage)),
+            unread: unreadCount,
+            items: rows.map((r) => ({
+                id: String(r._id),
+                assetId: String(r.assetId),
+                project: (byId[String(r.assetId)] && byId[String(r.assetId)].name) || "Deleted project",
+                category: (byId[String(r.assetId)] && byId[String(r.assetId)].category) || "",
+                username: r.username,
+                rating: r.rating,
+                text: r.text || "",
+                at: r.updatedAt || r.createdAt,
+                seen: !!r.seenByAdmin,
+            })),
+        });
+    } catch (err) {
+        res.status(500).json({ error: "Failed to load feedback." });
+    }
+});
+
+// mark every piece of feedback as read (the mailbox "mark all read")
+router.post("/admin/feedback/read", requireAuth, isAdmin, async (req, res) => {
+    try {
+        const r = await Review.updateMany({ seenByAdmin: false }, { seenByAdmin: true });
+        res.json({ success: true, marked: r.modifiedCount || 0 });
+    } catch (err) {
+        res.status(500).json({ error: "Failed to mark feedback read." });
     }
 });
 

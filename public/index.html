@@ -126,7 +126,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-07j" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-07k" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -209,6 +209,7 @@
       <a class="nav-item" data-section="admin-users"><i class="fas fa-users"></i><span>Users</span></a>
       <a class="nav-item" data-section="admin-bans"><i class="fas fa-ban"></i><span>Ban List</span></a>
       <a class="nav-item" data-section="admin-assets"><i class="fas fa-file-archive"></i><span>Manage Assets</span></a>
+      <a class="nav-item" data-section="admin-feedback"><i class="fas fa-inbox"></i><span>Feedback Mail</span><i class="nav-badge" id="fbNavBadge" hidden>0</i></a>
       <a class="nav-item" data-section="admin-settings"><i class="fas fa-gear"></i><span>Settings</span></a>
     </nav>
 
@@ -1285,6 +1286,7 @@
               <button class="on" data-projtab="about">About</button>
               <button data-projtab="install">Install</button>
               <button data-projtab="details">Details</button>
+              <button data-projtab="reviews">Reviews <span id="projRevCount" class="proj-tab-count">0</span></button>
             </div>
 
             <div class="proj-pane" id="projPaneAbout">
@@ -1297,6 +1299,33 @@
 
             <div class="proj-pane" id="projPaneDetails" hidden>
               <div class="proj-table" id="projTable"></div>
+            </div>
+
+            <div class="proj-pane" id="projPaneReviews" hidden>
+              <div class="rev-summary">
+                <div class="rev-big" id="revAvg">0.0</div>
+                <div>
+                  <div class="rev-stars-view" id="revAvgStars"></div>
+                  <div class="rev-count" id="revCount">0 reviews</div>
+                </div>
+              </div>
+
+              <div class="rev-form">
+                <label class="field-label">Your rating</label>
+                <div class="rev-pick" id="revPick">
+                  <button data-star="1" aria-label="1 star">&#9733;</button>
+                  <button data-star="2" aria-label="2 stars">&#9733;</button>
+                  <button data-star="3" aria-label="3 stars">&#9733;</button>
+                  <button data-star="4" aria-label="4 stars">&#9733;</button>
+                  <button data-star="5" aria-label="5 stars">&#9733;</button>
+                </div>
+                <label class="field-label">Your feedback</label>
+                <textarea id="revText" maxlength="1000" placeholder="How did this work for you? Bugs, tips, anything the next player should know..."></textarea>
+                <button id="revSubmit" style="margin-top:10px"><i class="fas fa-paper-plane"></i> Post feedback</button>
+                <div class="msg" id="revMsg"></div>
+              </div>
+
+              <div class="rev-list" id="revList"><div class="search-empty">Loading reviews...</div></div>
             </div>
           </div>
         </div>
@@ -1720,6 +1749,32 @@
       </div>
     </div>
 
+    <div id="admin-feedback" class="section">
+      <div class="sx-head sx-head--cyan" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-inbox"></i> Mailbox</span>
+        <h1>Player feedback</h1>
+        <p>Every rating and written note from a project page lands here, newest first. Search by player, project or text.</p>
+        <div class="sx-head-chips">
+          <span class="sx-chip"><i class="fas fa-star"></i>Ratings</span>
+          <span class="sx-chip"><i class="fas fa-comment"></i>Written feedback</span>
+          <span class="sx-chip"><i class="fas fa-envelope-open"></i>Unread</span>
+        </div>
+      </div>
+
+      <div class="card" data-reveal>
+        <div class="fb-bar">
+          <label class="search-field" style="flex:1">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="fbSearch" placeholder="Search feedback..." autocomplete="off" />
+          </label>
+          <button id="fbReadAll" class="secondary"><i class="fas fa-envelope-open"></i> Mark all read</button>
+        </div>
+        <div class="fb-count" id="fbCount"></div>
+        <div class="fb-list" id="fbList"><div class="search-empty">Loading feedback...</div></div>
+        <div class="pl-pager" id="fbPager"></div>
+      </div>
+    </div>
+
     <div id="admin-settings" class="section">
       <div class="card" data-reveal>
         <div class="card-header">
@@ -1744,7 +1799,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07j</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07k</div>
   </main>
 </div>
 
@@ -1805,7 +1860,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-07j"></script>
-<script src="/js/scroll-fx.js?v=2026-12-07j"></script>
+<script src="/js/app-main.js?v=2026-12-07k"></script>
+<script src="/js/scroll-fx.js?v=2026-12-07k"></script>
 </body>
 </html>

@@ -8,6 +8,7 @@ const ReviewSchema = new mongoose.Schema(
         username: { type: String, default: "" },
         rating: { type: Number, min: 1, max: 5, required: true },
         text: { type: String, default: "", maxlength: 1000 },
+        seenByAdmin: { type: Boolean, default: false, index: true },
         createdAt: { type: Date, default: Date.now },
         updatedAt: { type: Date, default: Date.now },
     },

@@ -4714,3 +4714,99 @@ html { overflow-x: hidden; }
   .proj-art { width: 72px; height: 72px; flex-basis: 72px; font-size: 26px; border-radius: 18px; }
   .proj-table .row { grid-template-columns: 110px 1fr; }
 }
+
+/* ============================================================
+   REVIEWS (project) + FEEDBACK MAILBOX (admin)
+   ============================================================ */
+.proj-tab-count {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 900;
+  color: var(--violet-deep);
+  background: var(--tint-violet);
+}
+.proj-tabs button.on .proj-tab-count { color: #fff; background: rgba(255,255,255,.24); }
+
+.rev-summary { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.rev-big {
+  font-family: 'Outfit', sans-serif;
+  font-size: 34px; font-weight: 900;
+  color: var(--ink);
+  line-height: 1;
+}
+.rev-stars-view { display: flex; gap: 2px; font-size: 15px; color: #d1d5db; }
+.rev-stars-view span.on { color: #f59e0b; }
+.rev-count { font-size: 11.5px; font-weight: 800; color: var(--ink-3); margin-top: 2px; }
+
+.rev-form {
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #fbf8ff;
+  border: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.rev-pick { display: flex; gap: 4px; margin: 2px 0 12px; }
+.rev-pick button {
+  padding: 0;
+  width: 34px; height: 34px;
+  font-size: 20px; line-height: 1;
+  color: #d1d5db;
+  background: none; border: none; box-shadow: none;
+  cursor: pointer; transition: transform 120ms ease, color 120ms ease;
+}
+.rev-pick button:hover { transform: scale(1.15); }
+.rev-pick button.on { color: #f59e0b; }
+.rev-form textarea { min-height: 84px; }
+
+.rev-list { display: grid; gap: 10px; }
+.rev-item {
+  display: flex; gap: 11px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.rev-face {
+  width: 36px; height: 36px; flex: 0 0 36px;
+  border-radius: 11px; overflow: hidden;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #6d28d9, #0e7490);
+  color: #fff; font-weight: 900; font-size: 14px;
+}
+.rev-face img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.rev-body { min-width: 0; flex: 1; }
+.rev-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rev-top b { font-size: 12.5px; font-weight: 800; }
+.rev-top .stars { font-size: 11px; color: #f59e0b; letter-spacing: 1px; }
+.rev-top time { margin-left: auto; font-size: 10.5px; color: var(--ink-3); font-weight: 700; }
+.rev-body p { margin: 6px 0 0; font-size: 12.8px; color: var(--ink-2); line-height: 1.55; }
+
+/* mailbox */
+.fb-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.fb-count { font-size: 11.5px; font-weight: 800; color: var(--ink-3); margin-bottom: 10px; }
+.fb-list { display: grid; gap: 8px; }
+.fb-row {
+  display: flex; gap: 11px; align-items: flex-start;
+  width: 100%; padding: 12px 14px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  text-align: left;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.fb-row:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+.fb-row.unread { background: #faf6ff; border-color: #ddd0ff; }
+.fb-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--violet); margin-top: 6px; flex: 0 0 8px; }
+.fb-row.seen .fb-dot { background: var(--line-strong); }
+.fb-main { min-width: 0; flex: 1; }
+.fb-subject { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fb-subject b { font-size: 12.5px; font-weight: 800; }
+.fb-subject .stars { font-size: 11px; color: #f59e0b; letter-spacing: 1px; }
+.fb-subject em { font-style: normal; font-size: 9.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; color: var(--violet-deep); background: var(--tint-violet); padding: 2px 7px; border-radius: 999px; }
+.fb-main p { margin: 4px 0 0; font-size: 12.3px; color: var(--ink-2); line-height: 1.5; }
+.fb-main time { display: block; margin-top: 4px; font-size: 10px; color: var(--ink-3); font-weight: 700; }

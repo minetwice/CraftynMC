@@ -511,6 +511,7 @@ function showSection(sectionId) {
   if (sectionId === "leaderboard") loadLeaderboard();
   if (sectionId === "earn") loadEarn();
   if (sectionId === "admin-dashboard") loadAnalytics();
+  if (sectionId === "admin-feedback") loadFeedback(1);
   if (sectionId === "admin-users") loadUsersList();
   if (sectionId === "admin-bans") loadBanList();
   if (sectionId === "admin-assets") loadAdminAssets();
@@ -2118,6 +2119,10 @@ document.addEventListener("click", function (e) {
 
 document.addEventListener("input", function (e) {
   if (e.target && e.target.id === "dmSearch") dmRenderList();
+  if (e.target && e.target.id === "fbSearch") {
+    clearTimeout(window.__fbT);
+    window.__fbT = setTimeout(function () { loadFeedback(1); }, 250);
+  }
 });
 
 document.addEventListener("keydown", function (e) {
@@ -2887,8 +2892,15 @@ async function openProject(id) {
       }).join("") : '<div class="search-empty">Kuch aur projects nahi.</div>';
     }
 
-    /* reset to the about tab */
+    /* reset to the about tab and the star picker */
+    revRating = 0;
+    revPaintPick();
+    var revMsg = document.getElementById("revMsg");
+    if (revMsg) { revMsg.className = "msg"; revMsg.textContent = ""; }
+    var revText = document.getElementById("revText");
+    if (revText) revText.value = "";
     projTab("about");
+    loadProjectReviews(a._id || id);
   } catch (e) {
     if (desc) desc.innerHTML = '<p class="md-p">' + (e.message || "Could not load this project.") + "</p>";
   }
@@ -2903,7 +2915,7 @@ function closeProject() {
 }
 
 function projTab(name) {
-  var panes = { about: "projPaneAbout", install: "projPaneInstall", details: "projPaneDetails" };
+  var panes = { about: "projPaneAbout", install: "projPaneInstall", details: "projPaneDetails", reviews: "projPaneReviews" };
   Object.keys(panes).forEach(function (k) {
     var el = document.getElementById(panes[k]);
     if (el) el.hidden = k !== name;
@@ -2918,7 +2930,24 @@ document.addEventListener("click", function (e) {
   if (e.target.closest && e.target.closest("#projClose")) { closeProject(); return; }
 
   var tab = e.target.closest && e.target.closest("[data-projtab]");
-  if (tab) { projTab(tab.getAttribute("data-projtab")); return; }
+  if (tab) {
+    projTab(tab.getAttribute("data-projtab"));
+    if (tab.getAttribute("data-projtab") === "reviews" && projCurrent) loadProjectReviews(projCurrent);
+    return;
+  }
+
+  var star = e.target.closest && e.target.closest("#revPick button");
+  if (star) { revRating = Number(star.getAttribute("data-star")) || 0; revPaintPick(); return; }
+
+  if (e.target.closest && e.target.closest("#revSubmit")) { postReview(); return; }
+
+  var fbRow = e.target.closest && e.target.closest("[data-projfb]");
+  if (fbRow) { openProject(fbRow.getAttribute("data-projfb")); return; }
+
+  var fbPageBtn = e.target.closest && e.target.closest("[data-fbpage]");
+  if (fbPageBtn && !fbPageBtn.disabled) { loadFeedback(parseInt(fbPageBtn.getAttribute("data-fbpage"), 10)); return; }
+
+  if (e.target.closest && e.target.closest("#fbReadAll")) { markFeedbackRead(); return; }
 
   /* a card opens the dashboard, but its own buttons keep working */
   var card = e.target.closest && e.target.closest("[data-project]");
@@ -2935,6 +2964,151 @@ document.addEventListener("keydown", function (e) {
     openProject(e.target.getAttribute("data-project"));
   }
 });
+
+
+/* ============================================================
+   PROJECT REVIEWS — rating + written feedback
+   ============================================================ */
+var revRating = 0;
+
+function revStars(n) {
+  var out = "";
+  for (var i = 1; i <= 5; i++) out += '<span class="' + (i <= n ? "on" : "") + '">★</span>';
+  return out;
+}
+
+function revPaintPick() {
+  document.querySelectorAll("#revPick button").forEach(function (b) {
+    b.classList.toggle("on", Number(b.getAttribute("data-star")) <= revRating);
+  });
+}
+
+async function loadProjectReviews(id) {
+  var list = document.getElementById("revList");
+  if (!list) return;
+  list.innerHTML = '<div class="search-empty">Loading reviews...</div>';
+
+  try {
+    var r = await fetch(API + "/api/assets/" + encodeURIComponent(id) + "/reviews");
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "failed");
+
+    var avg = Math.round((d.avg || 0) * 10) / 10;
+    var count = d.count || 0;
+
+    var big = document.getElementById("revAvg");
+    if (big) big.textContent = avg.toFixed(1);
+    var stars = document.getElementById("revAvgStars");
+    if (stars) stars.innerHTML = revStars(Math.round(avg));
+    var cnt = document.getElementById("revCount");
+    if (cnt) cnt.textContent = count + (count === 1 ? " review" : " reviews");
+    var tabCount = document.getElementById("projRevCount");
+    if (tabCount) tabCount.textContent = count;
+
+    var rows = d.reviews || [];
+    list.innerHTML = rows.length ? rows.map(function (x) {
+      return '<div class="rev-item">' +
+        '<div class="rev-face">' + String(x.username || "?").charAt(0).toUpperCase() + '</div>' +
+        '<div class="rev-body"><div class="rev-top"><b>' + (x.username || "player") + '</b>' +
+        '<span class="stars">' + revStars(x.rating) + '</span>' +
+        '<time>' + new Date(x.updatedAt || x.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) + '</time></div>' +
+        (x.text ? '<p>' + x.text + '</p>' : '<p style="color:var(--ink-3)">Rating only, no written feedback.</p>') +
+        '</div></div>';
+    }).join("") : '<div class="search-empty">No reviews yet. Be the first.</div>';
+  } catch (e) {
+    list.innerHTML = '<div class="search-empty">Could not load reviews.</div>';
+  }
+}
+
+async function postReview() {
+  var token = getToken();
+  var msg = document.getElementById("revMsg");
+  if (!token) { if (msg) { msg.className = "msg error"; msg.textContent = "Sign in to rate this project."; } return; }
+  if (!projCurrent) return;
+  if (!revRating) { if (msg) { msg.className = "msg error"; msg.textContent = "Pick a rating from 1 to 5 stars."; } return; }
+
+  var text = (document.getElementById("revText") || {}).value || "";
+  var btn = document.getElementById("revSubmit");
+  if (btn) btn.disabled = true;
+
+  try {
+    var r = await fetch(API + "/api/assets/" + encodeURIComponent(projCurrent) + "/reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ rating: revRating, text: text }),
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "failed");
+    if (msg) { msg.className = "msg success"; msg.textContent = "Thanks — your feedback is in."; }
+    roleToast("Feedback posted");
+    loadProjectReviews(projCurrent);
+  } catch (e) {
+    if (msg) { msg.className = "msg error"; msg.textContent = e.message || "Could not post feedback."; }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* ============================================================
+   ADMIN FEEDBACK MAILBOX
+   ============================================================ */
+var fbPage = 1;
+
+async function loadFeedback(page, q) {
+  var list = document.getElementById("fbList");
+  var pager = document.getElementById("fbPager");
+  var countEl = document.getElementById("fbCount");
+  var token = getToken();
+  if (!list || !token) return;
+
+  fbPage = Math.max(1, page || 1);
+  var query = q === undefined ? ((document.getElementById("fbSearch") || {}).value || "") : q;
+  list.innerHTML = '<div class="search-empty">Loading feedback...</div>';
+
+  try {
+    var r = await fetch(API + "/admin/feedback?page=" + fbPage + "&q=" + encodeURIComponent(query), {
+      headers: { Authorization: "Bearer " + token },
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "failed");
+
+    if (countEl) {
+      countEl.innerHTML = fmtNum(d.total || 0) + " total · " + fmtNum(d.unread || 0) + " unread";
+    }
+    var badge = document.getElementById("fbNavBadge");
+    if (badge) { badge.hidden = !d.unread; badge.textContent = d.unread > 9 ? "9+" : String(d.unread || 0); }
+
+    var items = d.items || [];
+    list.innerHTML = items.length ? items.map(function (x) {
+      return '<button class="fb-row ' + (x.seen ? "seen" : "unread") + '" data-projfb="' + x.assetId + '">' +
+        '<span class="fb-dot"></span>' +
+        '<span class="fb-main"><span class="fb-subject"><b>' + (x.username || "player") + '</b>' +
+        '<span class="stars">' + revStars(x.rating) + '</span>' +
+        '<em>' + (x.project || "project") + '</em></span>' +
+        (x.text ? '<p>' + x.text + '</p>' : '<p style="color:var(--ink-3)">Rating only.</p>') +
+        '<time>' + new Date(x.at).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + '</time></span></button>';
+    }).join("") : '<div class="search-empty">No feedback yet.</div>';
+
+    if (pager) {
+      var btns = [];
+      btns.push('<button data-fbpage="' + Math.max(1, fbPage - 1) + '"' + (fbPage <= 1 ? " disabled" : "") + '><i class="fas fa-chevron-left"></i></button>');
+      btns.push('<span class="pl-page-info">page ' + fbPage + " / " + (d.pages || 1) + '</span>');
+      btns.push('<button data-fbpage="' + Math.min(d.pages || 1, fbPage + 1) + '"' + (fbPage >= (d.pages || 1) ? " disabled" : "") + '><i class="fas fa-chevron-right"></i></button>');
+      pager.innerHTML = btns.join("");
+    }
+  } catch (e) {
+    list.innerHTML = '<div class="search-empty">Could not load feedback (admin login needed).</div>';
+  }
+}
+
+async function markFeedbackRead() {
+  var token = getToken();
+  if (!token) return;
+  try {
+    await fetch(API + "/admin/feedback/read", { method: "POST", headers: { Authorization: "Bearer " + token } });
+    loadFeedback(fbPage);
+  } catch (e) {}
+}
 
 async function loadDashboard() {
   const token = getToken();
