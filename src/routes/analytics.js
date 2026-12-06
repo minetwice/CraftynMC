@@ -3,6 +3,7 @@ const express = require("express");
 const Asset = require("../models/Asset");
 const User = require("../models/User");
 const DailyStat = require("../models/DailyStat");
+const CoinTransaction = require("../models/CoinTransaction");
 const { requireAuth } = require("../middleware/requireAuth");
 const { todayKey } = require("../utils/dailyStats");
 
@@ -128,4 +129,126 @@ router.get("/admin/analytics/daily", requireAuth, isAdmin, async (req, res) => {
     }
 });
 
+/* ============================================================
+   GET /admin/analytics/full?days=30
+   Everything the admin dashboard needs in one payload: totals,
+   growth, daily series, category split, top projects, top players,
+   coin economy and the newest accounts.
+   ============================================================ */
+router.get("/admin/analytics/full", requireAuth, isAdmin, async (req, res) => {
+    try {
+        const days = Math.min(90, Math.max(7, parseInt(req.query.days, 10) || 30));
+        const since = new Date(Date.now() - days * 86400000);
+        const prevSince = new Date(Date.now() - days * 2 * 86400000);
+
+        const [
+            assets, users, newUsers, prevNewUsers, activeUsers, bannedUsers, staffUsers,
+            coinSum, stats, coinsEarned, coinsSpent, topCoins, recentUsers, recentTx,
+        ] = await Promise.all([
+            Asset.find({}).select("name category downloadsCount views ratingAvg ratingCount coinCost createdAt").lean(),
+            User.countDocuments({}),
+            User.countDocuments({ createdAt: { $gte: since } }),
+            User.countDocuments({ createdAt: { $gte: prevSince, $lt: since } }),
+            User.countDocuments({ lastLogin: { $gte: since } }),
+            User.countDocuments({ isBanned: true }),
+            User.countDocuments({ role: { $in: ["admin", "superadmin", "moderator"] } }),
+            User.aggregate([{ $group: { _id: null, total: { $sum: "$coins" } } }]),
+            DailyStat.find({}).sort({ date: -1 }).limit(days).lean(),
+            CoinTransaction.aggregate([
+                { $match: { amount: { $gt: 0 }, createdAt: { $gte: since } } },
+                { $group: { _id: "$reason", total: { $sum: "$amount" }, count: { $sum: 1 } } },
+                { $sort: { total: -1 } },
+            ]),
+            CoinTransaction.aggregate([
+                { $match: { amount: { $lt: 0 }, createdAt: { $gte: since } } },
+                { $group: { _id: "$reason", total: { $sum: { $abs: "$amount" } }, count: { $sum: 1 } } },
+                { $sort: { total: -1 } },
+            ]),
+            User.find({ role: { $nin: ["admin", "superadmin", "moderator"] } })
+                .select("username displayName coins lastLogin createdAt premium")
+                .sort({ coins: -1 }).limit(10).lean(),
+            User.find({}).select("username displayName createdAt role coins").sort({ createdAt: -1 }).limit(10).lean(),
+            CoinTransaction.find({}).sort({ createdAt: -1 }).limit(10).populate("userId", "username").lean(),
+        ]);
+
+        const totalDownloads = assets.reduce((n, a) => n + (a.downloadsCount || 0), 0);
+        const totalViews = assets.reduce((n, a) => n + (a.views || 0), 0);
+
+        const byCategory = {};
+        assets.forEach((a) => {
+            const c = a.category || "other";
+            if (!byCategory[c]) byCategory[c] = { category: c, projects: 0, downloads: 0, views: 0 };
+            byCategory[c].projects++;
+            byCategory[c].downloads += a.downloadsCount || 0;
+            byCategory[c].views += a.views || 0;
+        });
+
+        const series = stats.slice().reverse().map((d) => ({
+            date: d.date,
+            logins: (d.logins || []).length,
+            online: (d.onlineUsers || []).length,
+            newUsers: d.newUsers || 0,
+        }));
+
+        const topProjects = assets
+            .map((a) => ({
+                name: a.name,
+                category: a.category,
+                downloads: a.downloadsCount || 0,
+                views: a.views || 0,
+                rating: Math.round((a.ratingAvg || 0) * 10) / 10,
+                conversion: a.views ? Math.round(((a.downloadsCount || 0) / a.views) * 100) : 0,
+            }))
+            .sort((x, y) => y.downloads - x.downloads)
+            .slice(0, 10);
+
+        const growth = {
+            newUsers,
+            prevNewUsers,
+            changePct: prevNewUsers ? Math.round(((newUsers - prevNewUsers) / prevNewUsers) * 100) : (newUsers ? 100 : 0),
+        };
+
+        res.json({
+            range: { days, since: since.toISOString() },
+            kpis: {
+                users,
+                activeUsers,
+                newUsers,
+                bannedUsers,
+                staffUsers,
+                coinsCirculating: (coinSum[0] && coinSum[0].total) || 0,
+                projects: assets.length,
+                downloads: totalDownloads,
+                views: totalViews,
+                avgRating: assets.length
+                    ? Math.round((assets.reduce((n, a) => n + (a.ratingAvg || 0), 0) / assets.length) * 10) / 10
+                    : 0,
+                conversionPct: totalViews ? Math.round((totalDownloads / totalViews) * 100) : 0,
+                downloadsPerProject: assets.length ? Math.round(totalDownloads / assets.length) : 0,
+            },
+            growth,
+            series,
+            categories: Object.keys(byCategory).map((k) => byCategory[k]).sort((a, b) => b.downloads - a.downloads),
+            topProjects,
+            topPlayers: topCoins,
+            economy: {
+                earned: coinsEarned.map((r) => ({ reason: r._id, total: r.total, count: r.count })),
+                spent: coinsSpent.map((r) => ({ reason: r._id, total: r.total, count: r.count })),
+                earnedTotal: coinsEarned.reduce((n, r) => n + r.total, 0),
+                spentTotal: coinsSpent.reduce((n, r) => n + r.total, 0),
+            },
+            recentUsers,
+            recentTransactions: recentTx.map((t) => ({
+                username: (t.userId && t.userId.username) || "unknown",
+                amount: t.amount,
+                reason: t.reason,
+                at: t.createdAt,
+            })),
+        });
+    } catch (err) {
+        res.status(500).json({ error: "Failed to load analytics." });
+    }
+});
+
 module.exports = router;
+

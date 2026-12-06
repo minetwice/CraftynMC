@@ -445,7 +445,7 @@ function showSection(sectionId) {
   if (sectionId === "coins") loadTransactions();
   if (sectionId === "leaderboard") loadLeaderboard();
   if (sectionId === "earn") loadEarn();
-  if (sectionId === "admin-dashboard") loadAdminStats();
+  if (sectionId === "admin-dashboard") loadAnalytics();
   if (sectionId === "admin-users") loadUsersList();
   if (sectionId === "admin-bans") loadBanList();
   if (sectionId === "admin-assets") loadAdminAssets();
@@ -634,6 +634,188 @@ async function downloadLauncher() {
 }
 window.downloadLauncher = downloadLauncher;
 
+
+/* ============================================================
+   Analytics (admin) — one call, everything on screen
+   ============================================================ */
+var anDays = 30;
+var anData = null;
+
+function anNum(n) { return fmtNum(n || 0); }
+
+function anBars(rows) {
+  if (!rows.length) return '<div class="search-empty">Data nahi hai.</div>';
+  var max = 1;
+  rows.forEach(function (r) { if ((r.value || 0) > max) max = r.value; });
+  return rows.map(function (r) {
+    var pct = Math.round(((r.value || 0) / max) * 100);
+    return '<div class="an-row"><span class="an-name">' + (r.label || r.name || "—") + '</span>' +
+      '<span class="an-track"><span style="width:' + pct + '%"></span></span>' +
+      '<span class="an-val">' + anNum(r.value) + '</span></div>';
+  }).join("");
+}
+
+function anList(rows) {
+  if (!rows.length) return '<div class="search-empty">Data nahi hai.</div>';
+  return rows.map(function (r, i) {
+    return '<div class="an-list-row"><span class="an-pos">' + (i + 1) + '</span>' +
+      '<span><span class="an-user">' + (r.title || "—") + '</span>' +
+      (r.sub ? '<br><span class="an-when">' + r.sub + '</span>' : '') + '</span>' +
+      '<span class="an-right">' + (r.right || "") + '</span></div>';
+  }).join("");
+}
+
+function anRenderChart(series) {
+  var box = document.getElementById("anChart");
+  if (!box) return;
+  if (!series.length) { box.innerHTML = '<div class="search-empty">Is range me koi daily data nahi.</div>'; return; }
+  var max = 1;
+  series.forEach(function (d) {
+    max = Math.max(max, d.logins || 0, d.online || 0, d.newUsers || 0);
+  });
+  box.innerHTML = series.map(function (d) {
+    var l = Math.round(((d.logins || 0) / max) * 100);
+    var o = Math.round(((d.online || 0) / max) * 100);
+    var n = Math.round(((d.newUsers || 0) / max) * 100);
+    var tip = d.date + " · " + (d.logins || 0) + " logins · " + (d.online || 0) + " online · " + (d.newUsers || 0) + " new";
+    return '<div class="an-col" data-tip="' + tip + '">' +
+      '<i class="lg-login" style="height:' + l + '%"></i>' +
+      '<i class="lg-online" style="height:' + o + '%"></i>' +
+      '<i class="lg-new" style="height:' + n + '%"></i></div>';
+  }).join("");
+}
+
+function anRender(data) {
+  var k = data.kpis || {};
+  var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+
+  set("anUsers", anNum(k.users));
+  set("anActive", anNum(k.activeUsers));
+  set("anNew", anNum(k.newUsers));
+  set("anDownloads", anNum(k.downloads));
+  set("anViews", anNum(k.views));
+  set("anCoins", anNum(k.coinsCirculating));
+  set("anProjects", anNum(k.projects));
+  set("anConv", (k.conversionPct || 0) + "%");
+  set("anRating", (k.avgRating || 0) + " / 5");
+  set("anBanned", anNum(k.bannedUsers));
+
+  var g = data.growth || {};
+  var gEl = document.getElementById("anGrowth");
+  if (gEl) {
+    var up = (g.changePct || 0) >= 0;
+    gEl.textContent = (up ? "▲ " : "▼ ") + Math.abs(g.changePct || 0) + "% vs prev";
+    gEl.className = "stat-trend " + (up ? "an-badge-up" : "an-badge-down");
+  }
+
+  var lbl = document.getElementById("anRangeLabel");
+  if (lbl) lbl.innerHTML = '<i class="fas fa-calendar"></i> last ' + anDays + " days";
+
+  anRenderChart(data.series || []);
+
+  var cats = (data.categories || []).map(function (c) {
+    return { label: c.category, value: c.downloads };
+  });
+  var catBox = document.getElementById("anCategories");
+  if (catBox) catBox.innerHTML = anBars(cats);
+
+  var eco = data.economy || {};
+  var ecoRows = (eco.earned || []).slice(0, 5).map(function (r) {
+    return { label: txLabel(r.reason), value: r.total };
+  });
+  var ecoBox = document.getElementById("anEconomy");
+  if (ecoBox) {
+    ecoBox.innerHTML = anBars(ecoRows) +
+      '<div class="an-mini" style="margin:14px 0 0">' +
+      '<div class="an-mini-card"><span>Earned</span><b>' + anNum(eco.earnedTotal) + '</b></div>' +
+      '<div class="an-mini-card"><span>Spent</span><b>' + anNum(eco.spentTotal) + '</b></div></div>';
+  }
+
+  var tp = document.getElementById("anTopProjects");
+  if (tp) {
+    var rows = (data.topProjects || []);
+    tp.innerHTML = rows.length ? rows.map(function (p, i) {
+      return '<tr><td>' + (i + 1) + '</td><td><b>' + p.name + '</b></td><td style="text-transform:capitalize">' + p.category +
+        '</td><td>' + anNum(p.downloads) + '</td><td>' + anNum(p.views) + '</td><td>' + p.conversion + '%</td><td>' + (p.rating || 0) + '★</td></tr>';
+    }).join("") : '<tr><td colspan="7" style="padding:20px;text-align:center">Koi project nahi.</td></tr>';
+  }
+
+  var players = (data.topPlayers || []).map(function (u) {
+    return { title: u.displayName || u.username, sub: "@" + u.username, right: anNum(u.coins) + " coins" };
+  });
+  var pb = document.getElementById("anTopPlayers");
+  if (pb) pb.innerHTML = anList(players);
+
+  var newUsers = (data.recentUsers || []).map(function (u) {
+    return { title: u.displayName || u.username, sub: new Date(u.createdAt).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }), right: anNum(u.coins) + " coins" };
+  });
+  var nb = document.getElementById("anRecentUsers");
+  if (nb) nb.innerHTML = anList(newUsers);
+
+  var tx = (data.recentTransactions || []).map(function (t) {
+    return { title: t.username, sub: txLabel(t.reason) + " · " + txWhen(t.at), right: (t.amount < 0 ? "−" : "+") + anNum(Math.abs(t.amount)) };
+  });
+  var tb = document.getElementById("anRecentTx");
+  if (tb) tb.innerHTML = anList(tx);
+}
+
+async function loadAnalytics() {
+  var token = getToken();
+  if (!token) return;
+  try {
+    var r = await fetch(API + "/admin/analytics/full?days=" + anDays, { headers: { Authorization: "Bearer " + token } });
+    var data = await r.json();
+    if (!r.ok) throw new Error(data.error || "failed");
+    anData = data;
+    anRender(data);
+  } catch (e) {
+    var box = document.getElementById("anChart");
+    if (box) box.innerHTML = '<div class="search-empty">Analytics load nahi hui — admin login check karo.</div>';
+  }
+  /* server health keeps its own endpoint */
+  loadAdminStats();
+}
+
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest(".an-range-btn");
+  if (b) {
+    document.querySelectorAll(".an-range-btn").forEach(function (x) { x.classList.remove("on"); });
+    b.classList.add("on");
+    anDays = parseInt(b.getAttribute("data-days"), 10) || 30;
+    loadAnalytics();
+    return;
+  }
+  var r2 = e.target.closest && e.target.closest("#anRefresh");
+  if (r2) loadAnalytics();
+});
+
+/* ============================================================
+   Trending — the ranking algorithm on the dashboard
+   ============================================================ */
+async function loadTrending() {
+  var box = document.getElementById("trendingGrid");
+  if (!box) return;
+  try {
+    var r = await fetch(API + "/api/trending?limit=6");
+    var data = await r.json();
+    if (!r.ok) throw new Error("failed");
+    var items = data.items || [];
+    if (!items.length) { box.innerHTML = '<div class="search-empty">Abhi koi project publish nahi hua.</div>'; return; }
+    box.innerHTML = items.map(function (a) {
+      return '<div class="shop-item">' +
+        '<div class="shop-item-image"><i class="fas ' + (a.category === "plugins" ? "fa-plug" : a.category === "resources" ? "fa-box" : a.category === "shaders" ? "fa-sun" : a.category === "launcher" ? "fa-rocket" : "fa-cube") + '"></i></div>' +
+        '<h4 style="font-family:\'Outfit\',sans-serif;font-size:15px;font-weight:800;margin:0 0 4px">' + a.name + '</h4>' +
+        '<div style="font-size:11.5px;color:var(--ink-3);font-weight:800;margin-bottom:8px;text-transform:capitalize">' + a.category + ' · ' + a.version + '</div>' +
+        '<p style="font-size:12.5px;color:var(--ink-2);margin:0 0 10px">' + (a.description || "").slice(0, 90) + '</p>' +
+        '<div class="shop-item-price"><i class="fas fa-download"></i> ' + fmtNum(a.downloads) + '</div>' +
+        '<button class="full-width" onclick="purchaseAndDownloadAsset(\'' + a.id + '\')"><i class="fas fa-download"></i> ' +
+        (a.coinCost > 0 ? "Buy · " + fmtNum(a.coinCost) : "Free download") + '</button></div>';
+    }).join("");
+  } catch (e) {
+    box.innerHTML = '<div class="search-empty">Ranking load nahi hui.</div>';
+  }
+}
+
 async function loadDashboard() {
   const token = getToken();
   if (!token) { showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }
@@ -653,6 +835,7 @@ async function loadDashboard() {
     if (isAdminUser(userInfo)) { document.getElementById("adminNav").style.display = "block"; document.getElementById("userRole").textContent = userInfo.role === "superadmin" ? "Super Admin" : "Administrator"; }
     else { document.getElementById("adminNav").style.display = "none"; document.getElementById("userRole").textContent = "Player"; }
     loadPublicStats();
+    loadTrending();
   } catch (e) { console.error(e); }
 }
 

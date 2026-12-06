@@ -18,6 +18,7 @@ const profileRoutes = require("./routes/profile");
 const assetRoutes = require("./routes/assets");
 const presenceRoutes = require("./routes/presence");
 const analyticsRoutes = require("./routes/analytics");
+const recommendRoutes = require("./routes/recommend");
 const leaderboardRoutes = require("./routes/leaderboard");
 const followRoutes = require("./routes/follow");
 const notificationRoutes = require("./routes/notifications");
@@ -524,6 +525,7 @@ async function main() {
 
     // Parse once up front so the NoSQL-injection guard can inspect the body.
     app.use(express.json({ limit: "2mb" }));
+    app.use(recommendRoutes);
     app.use(noSqlGuard);
 
     // Per-IP limits on the sensitive endpoints.
