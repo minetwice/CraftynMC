@@ -2789,3 +2789,115 @@ html { background: var(--canvas); }
   .stat-card { animation: none; }
   .card::after { display: none; }
 }
+
+/* ============================================================
+   SIDEBAR — organised groups + primary download CTA
+   ============================================================ */
+.side-cta {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 12px 14px;
+  margin: 0 0 16px;
+  border: none;
+  border-radius: 18px;
+  text-align: left;
+  color: #fff;
+  background: linear-gradient(135deg, #6d28d9, #0e7490);
+  box-shadow: 0 18px 30px -18px rgba(109, 40, 217, .95);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.side-cta:hover { transform: translateY(-2px); box-shadow: 0 22px 36px -18px rgba(109, 40, 217, 1); }
+.side-cta .side-cta-ico {
+  display: grid;
+  place-items: center;
+  width: 36px; height: 36px;
+  border-radius: 12px;
+  font-size: 15px;
+  background: rgba(255, 255, 255, .22);
+  border: 1px solid rgba(255, 255, 255, .35);
+  flex: 0 0 auto;
+}
+.side-cta .side-cta-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.side-cta .side-cta-text b { font-family: 'Outfit', sans-serif; font-size: 13.5px; font-weight: 800; }
+.side-cta .side-cta-text small { font-size: 10.5px; font-weight: 600; color: rgba(255, 255, 255, .85); }
+.side-cta .side-cta-arrow { margin-left: auto; font-size: 11px; opacity: .8; }
+
+.nav-badge {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--violet-deep);
+  background: var(--tint-violet);
+  border: 1px solid var(--line-strong);
+}
+.nav-item.active .nav-badge { color: #fff; background: rgba(255, 255, 255, .24); border-color: rgba(255, 255, 255, .4); }
+
+body.sidebar-collapsed .side-cta .side-cta-text,
+body.sidebar-collapsed .side-cta .side-cta-arrow,
+body.sidebar-collapsed .nav-badge { display: none; }
+body.sidebar-collapsed .side-cta { justify-content: center; padding: 10px; }
+
+/* ---------- download card ---------- */
+.dl-card {
+  background: linear-gradient(150deg, #ffffff 0%, #f6f1ff 60%, #eef9fd 100%);
+  border-color: #e2d5ff;
+}
+.dl-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: start; }
+.dl-main h2 { font-size: clamp(19px, 2.4vw, 26px); font-weight: 900; line-height: 1.15; margin-bottom: 8px; }
+.dl-main p { margin: 0 0 18px; font-size: 13.5px; color: var(--ink-2); max-width: 46ch; }
+.dl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 26px;
+  border: none;
+  border-radius: 16px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, #6d28d9, #0e7490);
+  box-shadow: 0 20px 34px -18px rgba(109, 40, 217, 1);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.dl-btn:hover { transform: translateY(-2px); box-shadow: 0 24px 40px -18px rgba(109, 40, 217, 1); }
+.dl-btn i { margin: 0; }
+.dl-note { display: block; margin-top: 10px; font-size: 11.5px; font-weight: 700; color: var(--ink-3); }
+
+.dl-steps {
+  margin: 0;
+  padding: 18px 20px 18px 38px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-1);
+}
+.dl-steps li { margin-bottom: 12px; font-size: 13px; color: var(--ink-2); }
+.dl-steps li:last-child { margin-bottom: 0; }
+.dl-steps li b { display: block; font-family: 'Outfit', sans-serif; font-size: 13.5px; font-weight: 800; color: var(--ink); }
+.dl-steps li span { font-size: 12px; }
+
+/* pulse the release button when the CTA sends you there */
+.pulse-cta { animation: ctaPulse 900ms ease-in-out 2; }
+@keyframes ctaPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 58, 237, .55); }
+  50%      { box-shadow: 0 0 0 12px rgba(124, 58, 237, 0); }
+}
+
+@media (max-width: 900px) {
+  .dl-grid { grid-template-columns: 1fr; gap: 16px; }
+  .dl-btn { width: 100%; justify-content: center; }
+}
+@media (max-width: 600px) {
+  .side-cta { margin-bottom: 12px; }
+  .dl-steps { padding: 16px 16px 16px 34px; }
+}

@@ -61,7 +61,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-06p" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-06q" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -80,13 +80,32 @@
       <button class="sidebar-close" onclick="closeMobileSidebar()" aria-label="Close menu"><i class="fas fa-xmark"></i></button>
     </div>
 
+    <!-- the one thing everyone comes for -->
+    <button class="side-cta" onclick="downloadLauncher()">
+      <span class="side-cta-ico"><i class="fas fa-rocket"></i></span>
+      <span class="side-cta-text">
+        <b>Download FearLauncher</b>
+        <small>Play Java Edition on Android</small>
+      </span>
+      <i class="fas fa-arrow-right side-cta-arrow"></i>
+    </button>
+
     <nav class="nav-section">
-      <div class="nav-title">Home</div>
+      <div class="nav-title">Start here</div>
       <a class="nav-item active" data-section="dashboard"><i class="fas fa-house"></i><span>Dashboard</span></a>
+      <a class="nav-item" data-section="fearlauncher"><i class="fas fa-rocket"></i><span>Launcher &amp; Download</span><em class="nav-badge">free</em></a>
     </nav>
 
     <nav class="nav-section">
-      <div class="nav-title">Modification</div>
+      <div class="nav-title">Make it yours</div>
+      <a class="nav-item" data-section="skins"><i class="fas fa-shirt"></i><span>Skins 3D</span></a>
+      <a class="nav-item" data-section="capes"><i class="fas fa-flag"></i><span>Capes 3D</span></a>
+      <a class="nav-item" data-section="cosmetics-shop"><i class="fas fa-crown"></i><span>Cosmetics</span></a>
+      <a class="nav-item" data-section="profile"><i class="fas fa-user-pen"></i><span>My Profile</span></a>
+    </nav>
+
+    <nav class="nav-section">
+      <div class="nav-title">Store</div>
       <a class="nav-item" data-section="mods"><i class="fas fa-cube"></i><span>Mods</span></a>
       <a class="nav-item" data-section="plugins"><i class="fas fa-plug"></i><span>Plugins</span></a>
       <a class="nav-item" data-section="resources"><i class="fas fa-box"></i><span>Resource Packs</span></a>
@@ -94,21 +113,12 @@
     </nav>
 
     <nav class="nav-section">
-      <div class="nav-title">FearLauncher</div>
-      <a class="nav-item" data-section="fearlauncher"><i class="fas fa-rocket"></i><span>Launcher Client</span></a>
-      <a class="nav-item" data-section="skins"><i class="fas fa-shirt"></i><span>Skins 3D</span></a>
-      <a class="nav-item" data-section="capes"><i class="fas fa-flag"></i><span>Capes 3D</span></a>
-      <a class="nav-item" data-section="cosmetics-shop"><i class="fas fa-crown"></i><span>Cosmetics</span></a>
-    </nav>
-
-    <nav class="nav-section">
-      <div class="nav-title">Account</div>
-      <a class="nav-item" data-section="profile"><i class="fas fa-user-pen"></i><span>Customize Profile</span></a>
+      <div class="nav-title">Coins &amp; rank</div>
       <a class="nav-item" data-section="daily-rewards"><i class="fas fa-gift"></i><span>Daily Rewards</span></a>
-      <a class="nav-item" data-section="coins"><i class="fas fa-coins"></i><span>Coin Wallet</span></a>
-      <a class="nav-item" data-section="achievements"><i class="fas fa-trophy"></i><span>Achievements</span></a>
-      <a class="nav-item" data-section="leaderboard"><i class="fas fa-ranking-star"></i><span>Leaderboard</span></a>
+      <a class="nav-item" data-section="coins"><i class="fas fa-wallet"></i><span>Coin Wallet</span></a>
       <a class="nav-item" data-section="earn"><i class="fas fa-sack-dollar"></i><span>Earn Coins</span></a>
+      <a class="nav-item" data-section="leaderboard"><i class="fas fa-ranking-star"></i><span>Leaderboard</span><em class="nav-badge">weekly</em></a>
+      <a class="nav-item" data-section="achievements"><i class="fas fa-trophy"></i><span>Achievements</span></a>
     </nav>
 
     <nav class="nav-section" id="adminNav" style="display:none">
@@ -301,7 +311,8 @@
         <h1>Everything you wear, built in 3D.</h1>
         <p>Paint a skin, hang a cape, add a crown and a shoulder pet — then jump into the network. Coins are earned by playing, not paid for.</p>
         <div class="hero-actions">
-          <button class="btn-hero" onclick="showSection('skins')"><i class="fas fa-shirt"></i> Open skin studio</button>
+          <button class="btn-hero" onclick="downloadLauncher()"><i class="fas fa-download"></i> Download FearLauncher</button>
+          <button class="btn-hero ghost" onclick="showSection('skins')"><i class="fas fa-shirt"></i> Open skin studio</button>
           <button class="btn-hero ghost" onclick="showSection('daily-rewards')"><i class="fas fa-gift"></i> Claim daily reward</button>
         </div>
       </div>
@@ -413,9 +424,29 @@
         <p>FearLauncher runs Minecraft: Java Edition on Android with tuned render resolution, an uncapped FPS profile and live skin sync.</p>
         <div class="sx-head-chips"><span class="sx-chip"><i class="fas fa-check"></i>Auto-updating mods</span><span class="sx-chip"><i class="fas fa-check"></i>Shader ready</span><span class="sx-chip"><i class="fas fa-check"></i>Android build</span></div>
       </div>
+      <div class="card dl-card" data-reveal>
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-download"></i> Get FearLauncher</div>
+          <span class="tier-badge tier-premium"><i class="fas fa-shield-halved"></i> virus-free</span>
+        </div>
+        <div class="dl-grid">
+          <div class="dl-main">
+            <h2>Play Minecraft: Java Edition on your phone</h2>
+            <p>FearLauncher is the Android client for CraftynMC. Install it once, log in with your CraftynMC account, and your skin, cape and mods come with you.</p>
+            <button class="dl-btn" onclick="downloadLauncher()"><i class="fas fa-download"></i> Download FearLauncher</button>
+            <span class="dl-note">Free · no ads inside the launcher · works on Android 8+</span>
+          </div>
+          <ol class="dl-steps">
+            <li><b>Download</b><span>Tap the button — the APK starts downloading.</span></li>
+            <li><b>Allow install</b><span>Android asks once for "install unknown apps".</span></li>
+            <li><b>Log in</b><span>Use your CraftynMC username and password.</span></li>
+          </ol>
+        </div>
+      </div>
+
       <div class="card" data-reveal>
         <div class="card-header">
-          <div class="card-title"><i class="fas fa-rocket"></i> FearLauncher Client Hub</div>
+          <div class="card-title"><i class="fas fa-rocket"></i> All releases</div>
           <span class="tier-badge tier-premium"><i class="fas fa-bolt"></i> Official client</span>
         </div>
         <p style="color:var(--ink-2);margin:0 0 20px;font-size:13.5px;max-width:720px">
@@ -1039,7 +1070,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06p</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06q</div>
   </main>
 </div>
 
@@ -1100,7 +1131,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-06p"></script>
-<script src="/js/scroll-fx.js?v=2026-12-06p"></script>
+<script src="/js/app-main.js?v=2026-12-06q"></script>
+<script src="/js/scroll-fx.js?v=2026-12-06q"></script>
 </body>
 </html>

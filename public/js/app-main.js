@@ -553,6 +553,28 @@ document.addEventListener("click", function (e) {
   loadTransactions();
 });
 
+
+/* One obvious path for a first-time visitor: open the launcher panel and put
+   the release button right under their thumb. */
+async function downloadLauncher() {
+  showSection("fearlauncher");
+  var wrap = document.getElementById("fearlauncherContainer");
+  if (!wrap) return;
+  try { await loadPublicAssets("fearlauncher"); } catch (e) { /* keep going */ }
+  await new Promise(function (r) { setTimeout(r, 200); });
+
+  var btn = wrap.querySelector("button");
+  if (!btn) {
+    var empty = wrap.querySelector(".search-empty");
+    if (empty) empty.textContent = "Koi release abhi publish nahi hui — admin panel se upload karo.";
+    return;
+  }
+  btn.scrollIntoView({ behavior: "smooth", block: "center" });
+  btn.classList.add("pulse-cta");
+  setTimeout(function () { btn.classList.remove("pulse-cta"); }, 2200);
+}
+window.downloadLauncher = downloadLauncher;
+
 async function loadDashboard() {
   const token = getToken();
   if (!token) { showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }
