@@ -19,6 +19,7 @@ const assetRoutes = require("./routes/assets");
 const presenceRoutes = require("./routes/presence");
 const analyticsRoutes = require("./routes/analytics");
 const recommendRoutes = require("./routes/recommend");
+const chatRoutes = require("./routes/chat");
 const leaderboardRoutes = require("./routes/leaderboard");
 const followRoutes = require("./routes/follow");
 const notificationRoutes = require("./routes/notifications");
@@ -526,6 +527,7 @@ async function main() {
     // Parse once up front so the NoSQL-injection guard can inspect the body.
     app.use(express.json({ limit: "2mb" }));
     app.use(recommendRoutes);
+    app.use(chatRoutes);
     app.use(noSqlGuard);
 
     // Per-IP limits on the sensitive endpoints.
@@ -534,6 +536,7 @@ async function main() {
     app.use("/api/presence", rateLimiter({ windowMs: 60000, max: 45 }));
     app.use("/api/launcher/heartbeat", rateLimiter({ windowMs: 60000, max: 45 }));
     app.use("/api/coins/watch-ad", rateLimiter({ windowMs: 60000, max: 12 }));
+    app.use("/api/chat", rateLimiter({ windowMs: 60000, max: 60 }));
     app.use("/admin", rateLimiter({ windowMs: 60000, max: 300 }));
 
     app.use("/", authRoutes);

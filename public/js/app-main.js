@@ -506,6 +506,7 @@ function showSection(sectionId) {
   if (sectionId === "daily-rewards") render10DayRewards();
   if (sectionId === "coins") loadTransactions();
   if (sectionId === "profile") loadCustomization();
+  if (sectionId === "player-lookup") loadPlayers(1, plSort);
   if (sectionId === "leaderboard") loadLeaderboard();
   if (sectionId === "earn") loadEarn();
   if (sectionId === "admin-dashboard") loadAnalytics();
@@ -1195,6 +1196,344 @@ document.addEventListener("input", function (e) {
 
 document.addEventListener("keydown", function (e) {
   if (e.key === "Enter" && e.target && e.target.id === "plInput") { lookupPlayer(); }
+});
+
+
+/* ============================================================
+   PLAYER DIRECTORY — every player, paged
+   ============================================================ */
+var plPage = 1;
+var plSort = "new";
+var plTotalPages = 1;
+
+function plFaceHtml(p, size) {
+  var letter = String(p.displayName || p.username || "?").charAt(0).toUpperCase();
+  if (p.hasSkin && p.uuid) {
+    return '<img alt="" src="/skins/' + p.uuid + '_head.png" onerror="this.remove()">' + letter;
+  }
+  return letter;
+}
+
+async function loadPlayers(page, sort) {
+  var grid = document.getElementById("plGrid");
+  var pager = document.getElementById("plPager");
+  var count = document.getElementById("plCount");
+  if (!grid) return;
+
+  plPage = Math.max(1, page || 1);
+  plSort = sort || plSort;
+  grid.innerHTML = '<div class="search-empty">Players load ho rahe hain...</div>';
+
+  try {
+    var r = await fetch(API + "/api/players?page=" + plPage + "&limit=24&sort=" + encodeURIComponent(plSort));
+    var data = await r.json();
+    if (!r.ok) throw new Error("failed");
+
+    var players = data.players || [];
+    plTotalPages = data.pages || 1;
+
+    if (count) count.innerHTML = '<i class="fas fa-users"></i> ' + fmtNum(data.total || 0) + " players";
+
+    if (!players.length) {
+      grid.innerHTML = '<div class="search-empty">Koi player nahi mila.</div>';
+      if (pager) pager.innerHTML = "";
+      return;
+    }
+
+    grid.innerHTML = players.map(function (p) {
+      return '<button class="pl-tile" data-player="' + p.username + '">' +
+        '<span class="pl-tile-face">' + plFaceHtml(p) + '</span>' +
+        '<span class="pl-tile-meta"><b>' + (p.displayName || p.username) + '</b>' +
+        '<span>@' + p.username + '</span></span>' +
+        (p.role && p.role !== "user" ? '<span class="pl-badge">' + p.role + '</span>' : '') +
+        '</button>';
+    }).join("");
+
+    if (pager) {
+      var buttons = [];
+      buttons.push('<button data-page="' + Math.max(1, plPage - 1) + '"' + (plPage <= 1 ? " disabled" : "") + '><i class="fas fa-chevron-left"></i></button>');
+      var start = Math.max(1, plPage - 2), end = Math.min(plTotalPages, start + 4);
+      start = Math.max(1, end - 4);
+      for (var i = start; i <= end; i++) {
+        buttons.push('<button data-page="' + i + '" class="' + (i === plPage ? "on" : "") + '">' + i + '</button>');
+      }
+      buttons.push('<button data-page="' + Math.min(plTotalPages, plPage + 1) + '"' + (plPage >= plTotalPages ? " disabled" : "") + '><i class="fas fa-chevron-right"></i></button>');
+      buttons.push('<span class="pl-page-info">page ' + plPage + " / " + plTotalPages + '</span>');
+      pager.innerHTML = buttons.join("");
+    }
+  } catch (e) {
+    grid.innerHTML = '<div class="search-empty">Players load nahi ho paye.</div>';
+  }
+}
+
+/* ---------- suggestions while typing ---------- */
+var plSuggestTimer = null;
+
+function plSuggest(query) {
+  var box = document.getElementById("plSuggest");
+  if (!box) return;
+  var q = String(query || "").trim();
+  if (q.length < 1) { box.classList.remove("show"); box.innerHTML = ""; return; }
+
+  clearTimeout(plSuggestTimer);
+  plSuggestTimer = setTimeout(async function () {
+    try {
+      var r = await fetch(API + "/api/player/search?q=" + encodeURIComponent(q));
+      var data = await r.json();
+      var rows = (data.players || data.results || []).slice(0, 6);
+      if (!rows.length) { box.classList.remove("show"); return; }
+      box.innerHTML = rows.map(function (p) {
+        var name = p.username || p;
+        var head = p.uuid && p.hasSkin ? '<img alt="" src="/skins/' + p.uuid + '_head.png">' : "";
+        return '<button data-player="' + name + '">' + head + '<span>' + (p.displayName || name) + '</span><small>@' + name + '</small></button>';
+      }).join("");
+      box.classList.add("show");
+    } catch (e) { box.classList.remove("show"); }
+  }, 180);
+}
+
+/* ============================================================
+   PLAYER DASHBOARD — big 3D character, emote, follow, chat
+   ============================================================ */
+var pdmViewer = null;
+var pdmUser = null;
+
+function pdmEmote(kind) {
+  if (!pdmViewer) return;
+  try {
+    if (kind === "wave" && window.skinview3d && skinview3d.WaveAnimation) {
+      pdmViewer.animation = new skinview3d.WaveAnimation();
+      pdmViewer.autoRotate = false;
+    } else if (kind === "idle" && window.skinview3d && skinview3d.IdleAnimation) {
+      pdmViewer.animation = new skinview3d.IdleAnimation();
+      pdmViewer.autoRotate = true;
+      pdmViewer.autoRotateSpeed = 0.4;
+    } else {
+      pdmViewer.animation = null;
+      pdmViewer.autoRotate = true;
+      pdmViewer.autoRotateSpeed = kind === "spin" ? 2.4 : 0.8;
+    }
+  } catch (e) { /* older skinview3d builds just keep rotating */ }
+
+  document.querySelectorAll(".pdm-emote").forEach(function (b) {
+    b.classList.toggle("on", b.getAttribute("data-emote") === kind);
+  });
+}
+
+async function openPlayerDashboard(username) {
+  var overlay = document.getElementById("pdmOverlay");
+  if (!overlay) return;
+  pdmUser = username;
+  overlay.classList.add("open");
+  overlay.setAttribute("aria-hidden", "false");
+  document.body.classList.add("nav-open");
+
+  var nameEl = document.getElementById("pdmName");
+  if (nameEl) nameEl.textContent = username;
+  var chatBox = document.getElementById("pdmChat");
+  if (chatBox) chatBox.hidden = true;
+
+  try {
+    var r = await fetch(API + "/api/profile/" + encodeURIComponent(username));
+    var data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Player not found");
+    var p = data.profile || {};
+
+    document.getElementById("pdmName").textContent = p.displayName || p.username;
+    document.getElementById("pdmUser").textContent = "@" + p.username + (p.role && p.role !== "user" ? " · " + p.role : "");
+    document.getElementById("pdmStatus").textContent = p.status || "";
+    document.getElementById("pdmBio").textContent = p.bio || "";
+    document.getElementById("pdmDesc").textContent = p.description || "";
+
+    var face = document.getElementById("pdmFace");
+    face.innerHTML = "";
+    if (p.hasSkin) {
+      var img = document.createElement("img");
+      img.alt = "";
+      img.src = "/skins/" + p.uuid + "_head.png";
+      img.onerror = function () { img.remove(); face.textContent = (p.username || "?").charAt(0).toUpperCase(); };
+      face.appendChild(img);
+    } else {
+      face.textContent = (p.username || "?").charAt(0).toUpperCase();
+    }
+
+    var stats = [
+      ["fa-eye", fmtNum(p.profileViews || 0) + " views"],
+      ["fa-calendar", "joined " + new Date(p.createdAt).toLocaleDateString("en-IN", { month: "short", year: "numeric" })],
+    ];
+    if (p.hasSkin) stats.push(["fa-shirt", "custom skin"]);
+    if (p.hasCape) stats.push(["fa-flag", "cape"]);
+    if (p.premium) stats.push(["fa-star", "premium"]);
+    if (p.region) stats.push(["fa-location-dot", p.region]);
+    if (p.favouriteMode) stats.push(["fa-gamepad", p.favouriteMode]);
+    document.getElementById("pdmStats").innerHTML = stats.map(function (x) {
+      return '<span><i class="fas ' + x[0] + '"></i> ' + x[1] + "</span>";
+    }).join("");
+
+    var links = p.links || {};
+    var chips = ["youtube", "discord", "twitch", "x", "github", "website"]
+      .map(function (k) { return plLinkChip(k, links[k]); }).join("");
+    document.getElementById("pdmLinks").innerHTML = chips;
+
+    var cape = document.getElementById("pdmCape");
+    if (p.hasCape && cape) { cape.hidden = false; cape.querySelector("img").src = "/skins/" + p.uuid + "_cape.png"; }
+    else if (cape) cape.hidden = true;
+
+    /* 3D character with an emote on open */
+    if (window.skinview3d && p.hasSkin) {
+      try {
+        var canvas = document.getElementById("pdmCanvas");
+        if (pdmViewer && pdmViewer.dispose) pdmViewer.dispose();
+        pdmViewer = new skinview3d.SkinViewer({
+          canvas: canvas, width: 320, height: 400,
+          skin: "/skins/" + p.uuid + ".png?t=" + Date.now(),
+          model: p.skinModel === "slim" ? "slim" : "classic",
+        });
+        pdmEmote("wave");
+        setTimeout(function () { if (pdmViewer) { pdmViewer.animation = null; pdmViewer.autoRotate = true; pdmViewer.autoRotateSpeed = 0.7; } }, 2600);
+      } catch (e) { /* still shows the card */ }
+    }
+
+    /* follow state */
+    var followBtn = document.getElementById("pdmFollow");
+    var followersEl = document.getElementById("pdmFollowers");
+    try {
+      var fr = await fetch(API + "/api/follow/" + encodeURIComponent(username));
+      var fd = await fr.json();
+      if (fr.ok) {
+        var following = !!(fd.following || fd.isFollowing);
+        followBtn.classList.toggle("on", following);
+        followBtn.innerHTML = following ? '<i class="fas fa-check"></i> Following' : '<i class="fas fa-user-plus"></i> Follow';
+        if (followersEl) followersEl.textContent = fmtNum(fd.followers || fd.followerCount || 0) + " followers";
+      }
+    } catch (e) { /* follow button still works on click */ }
+  } catch (e) {
+    document.getElementById("pdmName").textContent = "Not found";
+    document.getElementById("pdmBio").textContent = e.message || "Player not found.";
+  }
+}
+
+function closePlayerDashboard() {
+  var overlay = document.getElementById("pdmOverlay");
+  if (!overlay) return;
+  overlay.classList.remove("open");
+  overlay.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("nav-open");
+  if (pdmViewer && pdmViewer.dispose) { try { pdmViewer.dispose(); } catch (e) {} pdmViewer = null; }
+}
+
+/* ---------- chat ---------- */
+async function loadChat(username) {
+  var body = document.getElementById("pdmChatBody");
+  var note = document.getElementById("pdmChatNote");
+  if (!body) return;
+  var token = getToken();
+  if (!token) { body.innerHTML = '<div class="search-empty">Chat ke liye login karo.</div>'; return; }
+  body.innerHTML = '<div class="search-empty">Loading...</div>';
+
+  try {
+    var r = await fetch(API + "/api/chat/" + encodeURIComponent(username), { headers: { Authorization: "Bearer " + token } });
+    var data = await r.json();
+    if (!r.ok) throw new Error(data.error || "failed");
+    var msgs = data.messages || [];
+    if (note) note.textContent = "Messages " + (data.keepDays || 7) + " din baad delete ho jaate hain agar baat nahi hoti.";
+    body.innerHTML = msgs.length ? msgs.map(function (m) {
+      return '<div class="pdm-msg' + (m.mine ? " mine" : "") + '">' + m.text +
+        '<time>' + new Date(m.at).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) + '</time></div>';
+    }).join("") : '<div class="search-empty">Abhi koi message nahi. Pehla message bhejo.</div>';
+    body.scrollTop = body.scrollHeight;
+  } catch (e) {
+    body.innerHTML = '<div class="search-empty">Chat load nahi hui.</div>';
+  }
+}
+
+async function sendChat() {
+  var input = document.getElementById("pdmChatText");
+  var msg = document.getElementById("pdmChatMsg");
+  var token = getToken();
+  if (!input || !token) return;
+  var text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  try {
+    var r = await fetch(API + "/api/chat/" + encodeURIComponent(pdmUser), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ text: text }),
+    });
+    var data = await r.json();
+    if (!r.ok) throw new Error(data.error || "failed");
+    if (msg) { msg.className = "msg success"; msg.textContent = "Sent. Ye chat 7 din tak rahegi."; }
+    loadChat(pdmUser);
+  } catch (e) {
+    if (msg) { msg.className = "msg error"; msg.textContent = e.message || "Message nahi gaya."; }
+  }
+}
+
+/* ---------- wiring ---------- */
+document.addEventListener("click", function (e) {
+  var tile = e.target.closest && e.target.closest("[data-player]");
+  if (tile) {
+    var name = tile.getAttribute("data-player");
+    var sug = document.getElementById("plSuggest");
+    if (sug) { sug.classList.remove("show"); sug.innerHTML = ""; }
+    openPlayerDashboard(name);
+    return;
+  }
+
+  var pageBtn = e.target.closest && e.target.closest("#plPager button[data-page]");
+  if (pageBtn && !pageBtn.disabled) { loadPlayers(parseInt(pageBtn.getAttribute("data-page"), 10), plSort); return; }
+
+  var sortBtn = e.target.closest && e.target.closest("#plSort .an-range-btn");
+  if (sortBtn) {
+    document.querySelectorAll("#plSort .an-range-btn").forEach(function (b) { b.classList.remove("on"); });
+    sortBtn.classList.add("on");
+    loadPlayers(1, sortBtn.getAttribute("data-sort"));
+    return;
+  }
+
+  if (e.target.closest && e.target.closest("#pdmClose")) { closePlayerDashboard(); return; }
+  if (e.target.closest && e.target.closest("#pdmChatToggle")) {
+    var box = document.getElementById("pdmChat");
+    if (box) { box.hidden = !box.hidden; if (!box.hidden) loadChat(pdmUser); }
+    return;
+  }
+  if (e.target.closest && e.target.closest("#pdmChatSend")) { sendChat(); return; }
+
+  var emote = e.target.closest && e.target.closest(".pdm-emote");
+  if (emote) { pdmEmote(emote.getAttribute("data-emote")); return; }
+
+  var follow = e.target.closest && e.target.closest("#pdmFollow");
+  if (follow) {
+    var token = getToken();
+    if (!token) { roleToast("Follow karne ke liye login karo."); return; }
+    var isOn = follow.classList.contains("on");
+    fetch(API + "/api/follow/" + encodeURIComponent(pdmUser), {
+      method: isOn ? "DELETE" : "POST",
+      headers: { Authorization: "Bearer " + token },
+    }).then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.d.error || "failed");
+        follow.classList.toggle("on", !isOn);
+        follow.innerHTML = !isOn ? '<i class="fas fa-check"></i> Following' : '<i class="fas fa-user-plus"></i> Follow';
+        roleToast(!isOn ? "Followed " + pdmUser : "Unfollowed " + pdmUser);
+      })
+      .catch(function (err) { roleToast(err.message || "Follow nahi hua."); });
+    return;
+  }
+});
+
+document.addEventListener("input", function (e) {
+  if (e.target && e.target.id === "plInput") plSuggest(e.target.value);
+});
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") closePlayerDashboard();
+  if (e.key === "Enter" && e.target && e.target.id === "plInput") {
+    var v = e.target.value.trim();
+    if (v) openPlayerDashboard(v);
+  }
+  if (e.key === "Enter" && e.target && e.target.id === "pdmChatText") sendChat();
 });
 
 async function loadDashboard() {

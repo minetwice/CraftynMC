@@ -124,7 +124,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-06v" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-06w" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -1113,25 +1113,95 @@
     <!-- ================= PLAYER LOOKUP ================= -->
     <div id="player-lookup" class="section">
       <div class="sx-head sx-head--cyan" data-reveal>
-        <span class="sx-head-kicker"><i class="fas fa-magnifying-glass"></i> Player lookup</span>
-        <h1>Look up any player</h1>
-        <p>Type a username to see their character in 3D, their skin and cape, their badges and the links they shared.</p>
+        <span class="sx-head-kicker"><i class="fas fa-users"></i> Players</span>
+        <h1>Find anyone on CraftynMC</h1>
+        <p>Har player yahan hai. Naam ka aadha hissa likho to suggestion aayega, ya poora grid browse karo. Kisi card pe click karo — unka profile dashboard khulega.</p>
         <div class="sx-head-chips">
           <span class="sx-chip"><i class="fas fa-cube"></i>3D character</span>
-          <span class="sx-chip"><i class="fas fa-link"></i>Social links</span>
-          <span class="sx-chip"><i class="fas fa-medal"></i>Badges</span>
+          <span class="sx-chip"><i class="fas fa-user-plus"></i>Follow</span>
+          <span class="sx-chip"><i class="fas fa-comment"></i>Chat</span>
         </div>
       </div>
 
       <div class="card" data-reveal>
         <div class="pl-search">
-          <label class="search-field" style="flex:1">
-            <i class="fas fa-magnifying-glass"></i>
-            <input type="text" id="plInput" placeholder="Username, e.g. Sikandar" autocomplete="off" />
-          </label>
+          <div class="pl-suggest-wrap">
+            <label class="search-field" style="flex:1">
+              <i class="fas fa-magnifying-glass"></i>
+              <input type="text" id="plInput" placeholder="Type a name, e.g. sik" autocomplete="off" />
+            </label>
+            <div class="pl-suggest" id="plSuggest"></div>
+          </div>
           <button id="plSearchBtn"><i class="fas fa-search"></i> Look up</button>
         </div>
-        <div id="plResult"><div class="search-empty">Search a username to see their profile card.</div></div>
+
+        <div class="pl-toolbar">
+          <div class="an-range" id="plSort">
+            <button class="an-range-btn on" data-sort="new">Newest</button>
+            <button class="an-range-btn" data-sort="coins">Most coins</button>
+            <button class="an-range-btn" data-sort="name">A to Z</button>
+          </div>
+          <span class="tier-badge tier-free" id="plCount">loading...</span>
+        </div>
+
+        <div class="pl-grid" id="plGrid"><div class="search-empty">Players load ho rahe hain...</div></div>
+
+        <div class="pl-pager" id="plPager"></div>
+      </div>
+    </div>
+
+    <!-- ================= PLAYER DASHBOARD (overlay) ================= -->
+    <div class="pdm-overlay" id="pdmOverlay" aria-hidden="true">
+      <div class="pdm" role="dialog" aria-label="Player profile">
+        <button class="pdm-close" id="pdmClose" aria-label="Close"><i class="fas fa-xmark"></i></button>
+
+        <div class="pdm-left">
+          <div class="pdm-viewer" id="pdmViewerWrap">
+            <canvas id="pdmCanvas" width="320" height="420"></canvas>
+            <div class="pdm-emote-bar">
+              <button class="pdm-emote" data-emote="wave" title="Wave"><i class="fas fa-hand"></i></button>
+              <button class="pdm-emote" data-emote="spin" title="Spin"><i class="fas fa-rotate"></i></button>
+              <button class="pdm-emote" data-emote="idle" title="Idle"><i class="fas fa-pause"></i></button>
+            </div>
+          </div>
+          <div class="pdm-cape" id="pdmCape" hidden><img alt="Cape" /></div>
+        </div>
+
+        <div class="pdm-right">
+          <div class="pdm-head">
+            <div class="pdm-face" id="pdmFace">?</div>
+            <div>
+              <h2 id="pdmName">Player</h2>
+              <div class="pdm-user" id="pdmUser">@player</div>
+              <div class="pdm-status" id="pdmStatus"></div>
+            </div>
+          </div>
+
+          <p class="pdm-bio" id="pdmBio"></p>
+          <p class="pdm-desc" id="pdmDesc"></p>
+
+          <div class="pl-stats" id="pdmStats"></div>
+          <div class="pl-links" id="pdmLinks"></div>
+
+          <div class="pdm-actions">
+            <button id="pdmFollow"><i class="fas fa-user-plus"></i> Follow</button>
+            <button class="secondary" id="pdmChatToggle"><i class="fas fa-comment"></i> Chat</button>
+            <span class="pdm-followers" id="pdmFollowers"></span>
+          </div>
+
+          <div class="pdm-chat" id="pdmChat" hidden>
+            <div class="pdm-chat-head">
+              <b><i class="fas fa-comment-dots"></i> Chat</b>
+              <span id="pdmChatNote">Messages 7 din baad delete ho jaate hain agar baat nahi hoti.</span>
+            </div>
+            <div class="pdm-chat-body" id="pdmChatBody"><div class="search-empty">Loading...</div></div>
+            <div class="pdm-chat-input">
+              <input type="text" id="pdmChatText" placeholder="Message likho..." maxlength="500" autocomplete="off" />
+              <button id="pdmChatSend"><i class="fas fa-paper-plane"></i></button>
+            </div>
+            <div class="msg" id="pdmChatMsg"></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1364,7 +1434,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06v</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06w</div>
   </main>
 </div>
 
@@ -1425,7 +1495,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-06v"></script>
-<script src="/js/scroll-fx.js?v=2026-12-06v"></script>
+<script src="/js/app-main.js?v=2026-12-06w"></script>
+<script src="/js/scroll-fx.js?v=2026-12-06w"></script>
 </body>
 </html>
