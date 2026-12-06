@@ -3324,6 +3324,19 @@ async function unlockInline() {
 }
 window.unlockInline = unlockInline;
 
+
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("[data-booklogin]");
+  if (!b) return;
+  var mode = b.getAttribute("data-booklogin");
+  showSection("authView");
+  setTimeout(function () {
+    var id = mode === "register" ? "regUsername" : "loginUsername";
+    var el = document.getElementById(id);
+    if (el) { el.focus(); el.scrollIntoView({ behavior: "smooth", block: "center" }); }
+  }, 260);
+});
+
 async function loadDashboard() {
   const token = getToken();
   if (!token) { showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }

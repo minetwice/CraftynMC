@@ -127,7 +127,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-07q" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-07r" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -274,6 +274,90 @@
       </section>
 
       <!-- pinned scene 1: skin studio -->
+      <section class="book-scene" id="bookScene" data-book>
+        <div class="book-sticky">
+          <div class="book-head">
+            <span class="book-kicker"><i class="fas fa-book-open"></i> The handbook</span>
+            <h2>Scroll to open it</h2>
+            <p>Every page is one part of CraftynMC. Keep scrolling and the pages turn by themselves.</p>
+          </div>
+
+          <div class="book-stage">
+            <div class="book" id="book">
+              <div class="book-spine"></div>
+              <div class="book-block"></div>
+
+              <div class="book-pages" id="bookPages">
+            <div class="book-page" data-page="0">
+              <span class="book-page-no">01</span>
+              <div class="book-page-icon"><i class="fas fa-rocket"></i></div>
+              <h3>FearLauncher</h3>
+              <p>One download, one login. Your skin, cape, cosmetics and mods arrive already signed in — no launcher setup, no folder hunting.</p>
+              <ul class="book-points"><li><i class="fas fa-check"></i>Android 8+ signed APK</li><li><i class="fas fa-check"></i>Auto-updating mods</li><li><i class="fas fa-check"></i>Built-in server list</li></ul>
+            </div>
+            <div class="book-page" data-page="1">
+              <span class="book-page-no">02</span>
+              <div class="book-page-icon"><i class="fas fa-shirt"></i></div>
+              <h3>3D skin &amp; cape studio</h3>
+              <p>Paint a 64x64 skin, hang a cape, and spin it on a real 3D model before you save. Slim and classic both supported.</p>
+              <ul class="book-points"><li><i class="fas fa-check"></i>Live 3D preview</li><li><i class="fas fa-check"></i>Cape toggle</li><li><i class="fas fa-check"></i>1-click apply in game</li></ul>
+            </div>
+            <div class="book-page" data-page="2">
+              <span class="book-page-no">03</span>
+              <div class="book-page-icon"><i class="fas fa-cube"></i></div>
+              <h3>The store</h3>
+              <p>Mods, plugins, resource packs and shaders with real versions, real download counts and player ratings.</p>
+              <ul class="book-points"><li><i class="fas fa-check"></i>Filters per loader</li><li><i class="fas fa-check"></i>Coin or free</li><li><i class="fas fa-check"></i>Version history</li></ul>
+            </div>
+            <div class="book-page" data-page="3">
+              <span class="book-page-no">04</span>
+              <div class="book-page-icon"><i class="fas fa-ranking-star"></i></div>
+              <h3>Weekly coin races</h3>
+              <p>Earn coins during the week to climb the board. Top three take 1000, 500 and 100 coins every Monday.</p>
+              <ul class="book-points"><li><i class="fas fa-check"></i>Resets Monday</li><li><i class="fas fa-check"></i>Past winners kept</li><li><i class="fas fa-check"></i>Launcher-time board too</li></ul>
+            </div>
+            <div class="book-page" data-page="4">
+              <span class="book-page-no">05</span>
+              <div class="book-page-icon"><i class="fas fa-comment-dots"></i></div>
+              <h3>Messages</h3>
+              <p>A real inbox: group chats, reactions, quoted replies, seen ticks, typing dots and coin gifting, live.</p>
+              <ul class="book-points"><li><i class="fas fa-check"></i>Real-time</li><li><i class="fas fa-check"></i>7-day cleanup</li><li><i class="fas fa-check"></i>Presence in the header</li></ul>
+            </div>
+            <div class="book-page" data-page="5">
+              <span class="book-page-no">06</span>
+              <div class="book-page-icon"><i class="fas fa-id-card"></i></div>
+              <h3>Profiles</h3>
+              <p>A 3D character dashboard with badges earned from real activity, a featured project and followers you can browse.</p>
+              <ul class="book-points"><li><i class="fas fa-check"></i>Badges from real data</li><li><i class="fas fa-check"></i>Featured project</li><li><i class="fas fa-check"></i>Follower lists</li></ul>
+            </div>
+            <div class="book-page book-page--login" data-page="6">
+              <span class="book-page-no">07</span>
+              <div class="book-page-icon"><i class="fas fa-right-to-bracket"></i></div>
+              <h3>Your turn</h3>
+              <p>Everything above is one account away. Sign in and the launcher, skins, coins and messages are already waiting.</p>
+              <div class="book-login-actions">
+                <button class="book-login-btn" data-booklogin="login"><i class="fas fa-right-to-bracket"></i> Log in</button>
+                <button class="book-login-btn secondary" data-booklogin="register"><i class="fas fa-user-plus"></i> Create account</button>
+              </div>
+              <small class="book-login-note"><i class="fas fa-shield-halved"></i> Admin accounts unlock the panel after the security code.</small>
+            </div>
+              </div>
+
+              <div class="book-cover" id="bookCover">
+                <div class="book-cover-front">
+                  <img src="/logo.png?v=3" alt="" class="book-cover-logo" />
+                  <b>Craftyn<span>MC</span></b>
+                  <small>FearLauncher handbook</small>
+                </div>
+                <div class="book-cover-back"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="book-dots" id="bookDots"></div>
+        </div>
+      </section>
+
       <section class="sx-pin" id="scenes" data-pin data-steps="3">
         <div class="pin-sticky">
           <div class="pin-copy">
@@ -1784,7 +1868,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07q</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07r</div>
   </main>
 </div>
 
@@ -1869,7 +1953,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-07q"></script>
-<script src="/js/scroll-fx.js?v=2026-12-07q"></script>
+<script src="/js/app-main.js?v=2026-12-07r"></script>
+<script src="/js/scroll-fx.js?v=2026-12-07r"></script>
 </body>
 </html>

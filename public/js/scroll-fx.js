@@ -413,4 +413,66 @@
     }, { passive: true });
     paint();
   })();
+
+  /* ------------------------------------------------------------
+     The handbook: a 3D book that opens as you scroll and flips one
+     feature page at a time.
+     ------------------------------------------------------------ */
+  (function handbook() {
+    var sec = document.querySelector("[data-book]");
+    if (!sec) return;
+
+    var cover = sec.querySelector("#bookCover");
+    var pages = Array.prototype.slice.call(sec.querySelectorAll(".book-page"));
+    var dots = sec.querySelector("#bookDots");
+    if (!pages.length) return;
+
+    /* the first page must sit on top of the stack */
+    pages.forEach(function (pg, i) { pg.style.zIndex = String(pages.length - i); });
+
+    if (dots) dots.innerHTML = pages.map(function () { return "<i></i>"; }).join("");
+    var dotEls = dots ? Array.prototype.slice.call(dots.children) : [];
+
+    var top = 0, height = 0;
+
+    function measure() {
+      var r = sec.getBoundingClientRect();
+      top = r.top + window.scrollY;
+      height = sec.offsetHeight;
+    }
+
+    var lastP = -1;
+    function update() {
+      var vh = window.innerHeight;
+      var p = (window.scrollY - top) / Math.max(1, height - vh);
+      p = Math.max(0, Math.min(1, p));
+      if (Math.abs(p - lastP) < 0.0005) return;
+      lastP = p;
+
+      /* the cover swings open over the first fifth of the section */
+      var open = Math.min(1, p / 0.18);
+      var eased = 1 - Math.pow(1 - open, 3);
+      if (cover) cover.style.transform = "rotateY(" + (-168 * eased).toFixed(2) + "deg)";
+
+      /* then the pages turn, one after another */
+      var n = pages.length;
+      var start = 0.16, span = 0.80;
+      var active = 0;
+
+      pages.forEach(function (pg, i) {
+        var at = start + (span / n) * i;
+        var flipped = p >= at;
+        if (flipped !== pg.classList.contains("flipped")) pg.classList.toggle("flipped", flipped);
+        if (p >= at) active = Math.min(n - 1, i + (p >= at + (span / n) ? 1 : 0));
+      });
+
+      dotEls.forEach(function (d, i) { d.classList.toggle("on", i === active); });
+    }
+
+    measure();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", function () { measure(); update(); });
+    window.addEventListener("load", function () { measure(); update(); });
+    update();
+  })();
 })();

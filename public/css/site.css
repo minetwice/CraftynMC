@@ -4867,3 +4867,232 @@ html { overflow-x: hidden; }
 /* the logo tile now carries the book mark */
 .brand-tile { overflow: hidden; }
 .brand-tile img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+
+/* ============================================================
+   THE HANDBOOK — a 3D book that opens as you scroll
+   ============================================================ */
+.book-scene {
+  position: relative;
+  height: 360vh;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(139, 92, 246, .18), transparent 55%),
+    radial-gradient(circle at 85% 80%, rgba(34, 211, 238, .14), transparent 55%),
+    linear-gradient(180deg, #0b0518 0%, #170a2e 45%, #0a1622 100%);
+}
+.book-sticky {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px;
+  overflow: hidden;
+}
+.book-head { text-align: center; color: #fff; max-width: 640px; }
+.book-kicker {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 14px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase;
+  color: #f5e9ff; background: rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255, 255, 255, .22);
+}
+.book-head h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(24px, 3.4vw, 38px);
+  font-weight: 900; margin: 12px 0 6px; line-height: 1.1;
+  background: linear-gradient(120deg, #fff, #d8c7ff 55%, #7ff0ff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.book-head p { margin: 0; font-size: 13.5px; color: rgba(255, 255, 255, .72); }
+
+.book-stage {
+  perspective: 2400px;
+  perspective-origin: 50% 45%;
+  width: min(760px, 94vw);
+}
+.book {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 760 / 470;
+  transform-style: preserve-3d;
+  transform: rotateX(9deg) rotateZ(-1deg);
+  transition: transform 200ms ease-out;
+}
+
+/* the closed stack under the pages */
+.book-block {
+  position: absolute;
+  left: 0; top: 6%;
+  width: 50%; height: 88%;
+  border-radius: 6px 12px 12px 6px;
+  background:
+    repeating-linear-gradient(90deg, #f3ecff 0 2px, #e6dcff 2px 4px),
+    linear-gradient(180deg, #fff, #eee6ff);
+  box-shadow: 0 40px 70px -30px rgba(0, 0, 0, .85);
+  transform: translateZ(-6px);
+}
+.book-spine {
+  position: absolute;
+  left: 0; top: 6%;
+  width: 18px; height: 88%;
+  border-radius: 8px 0 0 8px;
+  background: linear-gradient(90deg, #1b0f33, #4c1d95 55%, #6d28d9);
+  box-shadow: inset -6px 0 12px rgba(0, 0, 0, .5);
+  transform: translateZ(-4px);
+}
+
+/* pages */
+.book-pages {
+  position: absolute;
+  left: 50%; top: 6%;
+  width: 50%; height: 88%;
+  transform-style: preserve-3d;
+}
+.book-page {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  border-radius: 4px 12px 12px 4px;
+  padding: 20px 22px;
+  background:
+    radial-gradient(circle at 85% 10%, rgba(139, 92, 246, .10), transparent 55%),
+    linear-gradient(180deg, #fffdfa, #f6f1ff);
+  box-shadow: 0 20px 40px -24px rgba(0, 0, 0, .7);
+  border: 1px solid rgba(120, 80, 200, .14);
+  transition: transform 620ms cubic-bezier(.22, 1, .36, 1), box-shadow 620ms ease;
+  overflow: hidden;
+}
+.book-page::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(109, 40, 217, .12), transparent 22%);
+  pointer-events: none;
+}
+.book-page.flipped {
+  transform: rotateY(-178deg);
+  box-shadow: -18px 20px 40px -26px rgba(0, 0, 0, .8);
+}
+.book-page-no {
+  position: absolute; right: 16px; bottom: 12px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 10px; font-weight: 900; letter-spacing: .1em;
+  color: rgba(109, 40, 217, .45);
+}
+.book-page-icon {
+  width: 44px; height: 44px;
+  border-radius: 14px;
+  display: grid; place-items: center;
+  font-size: 17px; color: #fff;
+  background: linear-gradient(135deg, #6d28d9, #0e7490);
+  box-shadow: 0 14px 26px -14px rgba(109, 40, 217, .9);
+  margin-bottom: 12px;
+}
+.book-page h3 {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(15px, 1.6vw, 19px);
+  font-weight: 900; margin: 0 0 7px; line-height: 1.2; color: #221036;
+}
+.book-page p { margin: 0 0 12px; font-size: 12px; line-height: 1.55; color: #4b3a63; }
+.book-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.book-points li { display: flex; gap: 7px; align-items: flex-start; font-size: 11px; font-weight: 700; color: #3b2a55; }
+.book-points li i { color: #0f766e; font-size: 9px; margin-top: 3px; }
+
+/* the login page */
+.book-page--login { display: flex; flex-direction: column; }
+.book-login-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.book-login-btn {
+  padding: 10px 16px;
+  font-size: 11.5px; font-weight: 800;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(135deg, #6d28d9, #0e7490);
+  border: none; box-shadow: 0 12px 24px -14px rgba(109, 40, 217, .9);
+  cursor: pointer;
+}
+.book-login-btn.secondary {
+  color: #4c1d95;
+  background: #fff;
+  border: 1.5px solid rgba(109, 40, 217, .3);
+  box-shadow: none;
+}
+.book-login-note { display: block; margin-top: 8px; font-size: 9.5px; font-weight: 700; color: #6b5a85; }
+
+/* cover */
+.book-cover {
+  position: absolute;
+  left: 50%; top: 6%;
+  width: 50%; height: 88%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  border-radius: 4px 12px 12px 4px;
+  transition: transform 120ms linear;
+  z-index: 5;
+}
+.book-cover-front, .book-cover-back {
+  position: absolute; inset: 0;
+  border-radius: 4px 12px 12px 4px;
+  backface-visibility: hidden;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 8px;
+  overflow: hidden;
+}
+.book-cover-front {
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, .22), transparent 55%),
+    linear-gradient(150deg, #4c1d95 0%, #6d28d9 45%, #0e7490 100%);
+  box-shadow: 0 40px 70px -30px rgba(0, 0, 0, .9), inset -10px 0 22px rgba(0, 0, 0, .35);
+  border: 1px solid rgba(255, 255, 255, .16);
+}
+.book-cover-front::before {
+  content: '';
+  position: absolute; inset: 12px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  border-radius: 3px 9px 9px 3px;
+}
+.book-cover-logo {
+  width: 74px; height: 74px;
+  border-radius: 18px;
+  object-fit: cover;
+  box-shadow: 0 18px 30px -16px rgba(0, 0, 0, .9);
+  border: 2px solid rgba(255, 255, 255, .5);
+}
+.book-cover-front b {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(17px, 2vw, 23px);
+  font-weight: 900; color: #fff; letter-spacing: .02em;
+}
+.book-cover-front b span { color: #7ff0ff; }
+.book-cover-front small {
+  font-size: 9.5px; font-weight: 800; letter-spacing: .14em;
+  text-transform: uppercase; color: rgba(255, 255, 255, .72);
+}
+.book-cover-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(160deg, #f6f1ff, #e9e0ff);
+  box-shadow: inset 10px 0 22px rgba(0, 0, 0, .18);
+}
+
+/* dots */
+.book-dots { display: flex; gap: 7px; }
+.book-dots i {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: rgba(255, 255, 255, .28);
+  transition: all 260ms ease;
+}
+.book-dots i.on { width: 22px; border-radius: 99px; background: linear-gradient(90deg, #a78bfa, #22d3ee); }
+
+@media (max-width: 720px) {
+  .book-stage { width: 92vw; }
+  .book-page { padding: 14px 14px; }
+  .book-page h3 { font-size: 14px; }
+  .book-page p { font-size: 10.5px; }
+  .book-points li { font-size: 9.5px; }
+  .book-cover-logo { width: 56px; height: 56px; border-radius: 14px; }
+  .book-head p { font-size: 12px; }
+}
