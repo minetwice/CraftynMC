@@ -203,6 +203,45 @@
     }
   }
 
+  /* ---------------- panel search ---------------- */
+
+  function setupSearch() {
+    var box = document.getElementById("navSearch");
+    if (!box) return;
+    var items = Array.prototype.slice.call(document.querySelectorAll(".nav-item[data-section]"));
+
+    function filter() {
+      var q = (box.value || "").trim().toLowerCase();
+      var shown = 0;
+      items.forEach(function (item) {
+        var label = (item.textContent || "").trim().toLowerCase();
+        var hit = !q || label.indexOf(q) !== -1;
+        item.style.display = hit ? "" : "none";
+        if (hit) shown++;
+      });
+      Array.prototype.forEach.call(document.querySelectorAll(".nav-section"), function (sec) {
+        var any = Array.prototype.some.call(sec.querySelectorAll(".nav-item"), function (i) {
+          return i.style.display !== "none";
+        });
+        sec.style.display = any ? "" : "none";
+      });
+      if (q && !shown) box.setAttribute("data-empty", "1");
+      else box.removeAttribute("data-empty");
+    }
+
+    box.addEventListener("input", filter);
+    box.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") { box.value = ""; filter(); box.blur(); return; }
+      if (e.key !== "Enter") return;
+      var first = items.filter(function (i) { return i.style.display !== "none"; })[0];
+      if (first) {
+        window.showSection(first.getAttribute("data-section"));
+        box.value = "";
+        filter();
+      }
+    });
+  }
+
   /* ---------------- boot ---------------- */
 
   function boot() {
@@ -210,6 +249,7 @@
     measurePins();
     setupReveals();
     mirrorWallet();
+    setupSearch();
     onScroll();
 
     window.addEventListener("scroll", onScroll, { passive: true });

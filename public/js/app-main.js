@@ -298,7 +298,7 @@ function render10DayRewards() {
       </div>
       <div class="reward-coins">+${amount}</div>
       <div style="font-size:11px;color:var(--text-secondary);font-weight:600">
-        ${isClaimed ? '<span style="color:var(--forest)">Claimed</span>' : (isActive ? (rewardClaimedToday ? '<span id="rewardCountdownTimer" style="color:gold">24:00:00</span>' : '<span style="color:var(--gold)">Ready!</span>') : 'Locked')}
+        ${isClaimed ? '<span style="color:var(--forest)">Claimed</span>' : (isActive ? (rewardClaimedToday ? '<span id="rewardCountdownTimer" style="color:var(--violet-deep)">24:00:00</span>' : '<span style="color:var(--gold)">Ready!</span>') : 'Locked')}
       </div>
     `;
     grid.appendChild(card);
@@ -453,7 +453,7 @@ async function loadUsersList() {
     if (!data.users || !data.users.length) { tbody.innerHTML = "<tr><td colspan=5 style='padding:20px;text-align:center;color:var(--text-secondary)'>No users</td></tr>"; return; }
     tbody.innerHTML = data.users.map(u => `<tr style="border-bottom:1px solid var(--border-color)">
       <td style="padding:14px;font-weight:600">${u.username}</td>
-      <td style="padding:14px;color:gold"><i class="fas fa-coins"></i> ${u.coins}</td>
+      <td style="padding:14px;color:var(--violet-deep)"><i class="fas fa-coins"></i> ${u.coins}</td>
       <td style="padding:14px"><span class="tier-badge ${u.role === 'admin' || u.role === 'superadmin' ? 'tier-premium' : 'tier-free'}">${u.role}</span></td>
       <td style="padding:14px">${u.isBanned ? '<span style="color:var(--danger);font-weight:700">Banned</span>' : '<span style="color:var(--forest);font-weight:700">Active</span>'}</td>
       <td style="padding:14px"><button class="secondary" style="padding:6px 12px;font-size:12px" onclick="openUserActionModal('${u._id}','${u.username}','${u.role}',${!!u.isBanned})"><i class="fas fa-cog"></i></button></td>
@@ -549,7 +549,7 @@ async function loadAdminAssets() {
     tbody.innerHTML = assets.map(a => `<tr style="border-bottom:1px solid var(--border-color)">
       <td style="padding:14px;font-weight:600">${a.name} (${a.version})</td>
       <td style="padding:14px;text-transform:capitalize">${a.category}</td>
-      <td style="padding:14px;color:gold">${a.coinCost > 0 ? '<i class="fas fa-coins"></i> ' + a.coinCost : 'Free'}</td>
+      <td style="padding:14px;color:var(--violet-deep)">${a.coinCost > 0 ? '<i class="fas fa-coins"></i> ' + a.coinCost : 'Free'}</td>
       <td style="padding:14px"><button style="padding:6px 12px;font-size:12px;background:linear-gradient(150deg,#37493f,#1b2a22)" onclick="deleteAsset('${a._id}')"><i class="fas fa-trash"></i> Delete</button></td>
     </tr>`).join("");
   } catch (e) { tbody.innerHTML = "<tr><td colspan=4 style='color:var(--danger);text-align:center'>Error loading assets</td></tr>"; }

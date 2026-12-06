@@ -7,7 +7,7 @@
 <meta name="description" content="CraftynMC: 3D skins, capes, cosmetics, mods, shaders and daily coin rewards for the FearLauncher client." />
 <link rel="icon" href="/favicon.ico" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-06f" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-06g" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -83,7 +83,13 @@
           <div class="user-details"><h3 id="dashUsername">Guest</h3><p id="userRole">Player</p></div>
         </div>
       </div>
-      <div class="coin-display"><i class="fas fa-coins"></i><span id="dashCoins">0</span></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <label class="search-field search-field--top">
+          <i class="fas fa-magnifying-glass"></i>
+          <input type="text" id="navSearch" placeholder="Search panels..." autocomplete="off" aria-label="Search panels" />
+        </label>
+        <div class="coin-display"><i class="fas fa-coins"></i><span id="dashCoins">0</span></div>
+      </div>
     </div>
 
     <!-- ================= LANDING (logged out) ================= -->
@@ -714,7 +720,10 @@
       <div class="card" data-reveal>
         <div class="card-header">
           <div class="card-title"><i class="fas fa-users"></i> Registered Users</div>
-          <input type="text" id="searchUserInput" placeholder="Search user..." style="width:200px;margin:0;padding:10px 14px" />
+          <label class="search-field search-field--table">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="text" id="searchUserInput" placeholder="Search user..." autocomplete="off" />
+          </label>
         </div>
         <div class="table-wrap">
           <table>
@@ -832,7 +841,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06f</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06g</div>
   </main>
 </div>
 
@@ -893,7 +902,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-06f"></script>
-<script src="/js/scroll-fx.js?v=2026-12-06f"></script>
+<script src="/js/app-main.js?v=2026-12-06g"></script>
+<script src="/js/scroll-fx.js?v=2026-12-06g"></script>
 </body>
 </html>
