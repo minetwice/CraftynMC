@@ -2395,3 +2395,165 @@ html { background: var(--canvas); }
   .main-content { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
   .build-stamp { margin-bottom: 6px; }
 }
+
+/* ============================================================
+   PANEL COLOURS — every channel gets its own accent
+   ============================================================ */
+.section { --pa: #6d28d9; --pa2: #4338ca; --pa-soft: #f3ecff; }
+
+#mods, #skins        { --pa: #0e7490; --pa2: #1d4ed8; --pa-soft: #e2f4fb; }
+#plugins, #achievements { --pa: #4d7c0f; --pa2: #0f766e; --pa-soft: #eefbdc; }
+#resources, #cosmetics-shop { --pa: #9d174d; --pa2: #6d28d9; --pa-soft: #ffe9f5; }
+#shaders             { --pa: #1d4ed8; --pa2: #0e7490; --pa-soft: #e6efff; }
+#fearlauncher        { --pa: #4338ca; --pa2: #0e7490; --pa-soft: #e9e7ff; }
+#capes               { --pa: #0f766e; --pa2: #0e7490; --pa-soft: #e0f7f4; }
+#profile             { --pa: #4f46e5; --pa2: #7c3aed; --pa-soft: #eceaff; }
+#daily-rewards       { --pa: #6d28d9; --pa2: #9d174d; --pa-soft: #f6eaff; }
+#coins, #earn        { --pa: #0e7490; --pa2: #0f766e; --pa-soft: #e3f6f7; }
+#leaderboard         { --pa: #7c3aed; --pa2: #0e7490; --pa-soft: #f0e9ff; }
+#admin-dashboard, #admin-settings { --pa: #312e81; --pa2: #6d28d9; --pa-soft: #ecebff; }
+#admin-users         { --pa: #0e7490; --pa2: #4338ca; --pa-soft: #e4f5fb; }
+#admin-bans          { --pa: #9d174d; --pa2: #4c1d95; --pa-soft: #ffe9f5; }
+#admin-assets        { --pa: #4d7c0f; --pa2: #1d4ed8; --pa-soft: #eefbdc; }
+
+/* headers, hairlines and icon chips follow the panel accent */
+.section .sx-head { background: linear-gradient(135deg, var(--pa) 0%, var(--pa2) 100%); }
+.section .card::before { background: linear-gradient(90deg, var(--pa), var(--pa2) 60%, var(--pa)); }
+.section .card-title i { background: linear-gradient(135deg, var(--pa), var(--pa2)); }
+.section .card-title i { color: #fff; }
+.section .stat-card { background: linear-gradient(135deg, var(--pa) 0%, var(--pa2) 100%); }
+.section .stat-card:nth-child(2) { background: linear-gradient(135deg, var(--pa2) 0%, var(--pa) 100%); }
+.section .stat-card:nth-child(3) { background: linear-gradient(135deg, var(--pa) 10%, #0f766e 100%); }
+.section .stat-card:nth-child(4) { background: linear-gradient(135deg, #9d174d 0%, var(--pa2) 100%); }
+.section .hub-icon { background: linear-gradient(135deg, var(--pa), var(--pa2)); }
+.section .board-rail { background: linear-gradient(180deg, var(--pa), var(--pa2)); }
+.section .wallet-card { background: linear-gradient(135deg, var(--pa), var(--pa2)); }
+.section .shop-item::before { background: linear-gradient(225deg, var(--pa-soft) 50%, transparent 50%); }
+.section .badge i { background: linear-gradient(135deg, var(--pa), var(--pa2)); }
+.section .earn-row i { background: linear-gradient(135deg, var(--pa), var(--pa2)); }
+.section .tier-badge.tier-free { background: var(--pa-soft); color: var(--pa); border-color: var(--pa-soft); }
+.section .sx-chip i { color: var(--pa); }
+.section .sx-head-kicker { color: var(--pa); }
+.section .viewer3d-hint { color: var(--pa); }
+.section .nav-item.active { background: linear-gradient(135deg, var(--pa), var(--pa2)); }
+
+/* ---------- leaderboard ---------- */
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+  margin-bottom: 18px;
+}
+.podium-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 14px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-1);
+  text-align: center;
+}
+.podium-card .rank {
+  display: grid;
+  place-items: center;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(135deg, var(--pa), var(--pa2));
+}
+.podium-card .who { font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 800; }
+.podium-card .val { font-size: 12.5px; font-weight: 800; color: var(--pa); }
+.podium-card.first {
+  padding: 26px 16px;
+  background: linear-gradient(160deg, #fff, var(--pa-soft));
+  border-color: var(--pa-soft);
+  box-shadow: var(--sh-2);
+  transform: translateY(-6px);
+}
+.podium-card.first .rank { width: 42px; height: 42px; font-size: 17px; }
+
+.lb-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  margin-bottom: 10px;
+}
+.lb-row .pos {
+  width: 28px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--ink-3);
+  text-align: center;
+}
+.lb-row .who { font-weight: 800; font-size: 14px; }
+.lb-row .val { margin-left: auto; font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 14px; color: var(--pa); }
+.lb-row .bar { flex: 1 1 40%; height: 6px; border-radius: 99px; background: var(--pa-soft); overflow: hidden; }
+.lb-row .bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--pa), var(--pa2)); }
+
+/* ---------- earn coins ---------- */
+.earn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+.earn-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-1);
+  transition: var(--transition);
+}
+.earn-card:hover { transform: translateY(-3px); box-shadow: var(--sh-2); }
+.earn-card i.ico {
+  display: grid;
+  place-items: center;
+  width: 44px; height: 44px;
+  border-radius: 14px;
+  font-size: 17px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--pa), var(--pa2));
+}
+.earn-card b { font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 800; }
+.earn-card p { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+.earn-card .amt { font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 900; color: var(--pa); }
+.ref-box {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--pa-soft);
+  border: 1px dashed var(--pa);
+  margin-top: 16px;
+}
+.ref-box code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pa);
+  background: #fff;
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+  .podium { grid-template-columns: 1fr; }
+  .podium-card.first { transform: none; order: -1; }
+  .lb-row .bar { display: none; }
+}
+
+/* dashboard hero follows the panel accent too */
+.section .hero { background: linear-gradient(135deg, var(--pa) 0%, var(--pa2) 62%, #0e7490 100%); }

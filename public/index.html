@@ -7,7 +7,7 @@
 <meta name="description" content="CraftynMC: 3D skins, capes, cosmetics, mods, shaders and daily coin rewards for the FearLauncher client." />
 <link rel="icon" href="/favicon.ico" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-06i" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-06j" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -52,6 +52,8 @@
       <a class="nav-item" data-section="daily-rewards"><i class="fas fa-gift"></i><span>Daily Rewards</span></a>
       <a class="nav-item" data-section="coins"><i class="fas fa-coins"></i><span>Coin Wallet</span></a>
       <a class="nav-item" data-section="achievements"><i class="fas fa-trophy"></i><span>Achievements</span></a>
+      <a class="nav-item" data-section="leaderboard"><i class="fas fa-ranking-star"></i><span>Leaderboard</span></a>
+      <a class="nav-item" data-section="earn"><i class="fas fa-sack-dollar"></i><span>Earn Coins</span></a>
     </nav>
 
     <nav class="nav-section" id="adminNav" style="display:none">
@@ -628,6 +630,96 @@
       </div>
     </div>
 
+
+    <!-- ================= LEADERBOARD ================= -->
+    <div id="leaderboard" class="section">
+      <div class="sx-head" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-ranking-star"></i> Season board</span>
+        <h1>Leaderboard</h1>
+        <p>Two boards run every week: coins earned and time online. Staff never compete, and prizes are paid automatically.</p>
+        <div class="sx-head-chips">
+          <span class="sx-chip"><i class="fas fa-coins"></i>Coins earned</span>
+          <span class="sx-chip"><i class="fas fa-clock"></i>Time online</span>
+          <span class="sx-chip"><i class="fas fa-trophy"></i>Weekly prizes</span>
+        </div>
+      </div>
+
+      <div class="board" data-reveal>
+        <div class="board-rail">
+          <span class="rail-ico"><i class="fas fa-ranking-star"></i></span>
+          <span class="rail-label">This week</span>
+          <span class="rail-count" id="lbWeek">-</span>
+        </div>
+        <div class="board-body">
+          <div class="board-head">
+            <div>
+              <h2 id="lbTitle">Most coins earned</h2>
+              <p id="lbSub">Season standings update as players earn.</p>
+            </div>
+            <span class="tier-badge tier-free" id="lbSeason"><i class="fas fa-calendar"></i> season</span>
+          </div>
+          <div class="podium" id="lbPodium">
+            <div class="podium-card"><span class="rank">2</span><span class="who">-</span><span class="val">0</span></div>
+            <div class="podium-card first"><span class="rank">1</span><span class="who">-</span><span class="val">0</span></div>
+            <div class="podium-card"><span class="rank">3</span><span class="who">-</span><span class="val">0</span></div>
+          </div>
+          <div id="lbList"><div class="search-empty">Loading standings...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= EARN COINS ================= -->
+    <div id="earn" class="section">
+      <div class="sx-head" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-sack-dollar"></i> Earn</span>
+        <h1>Earn coins</h1>
+        <p>Four ways to fill the wallet without paying: streak, ads, referrals and achievements.</p>
+        <div class="sx-head-chips">
+          <span class="sx-chip"><i class="fas fa-fire"></i>Daily streak</span>
+          <span class="sx-chip"><i class="fas fa-video"></i>Watch an ad</span>
+          <span class="sx-chip"><i class="fas fa-user-group"></i>Referrals</span>
+        </div>
+      </div>
+
+      <div class="earn-grid" data-reveal>
+        <div class="earn-card">
+          <i class="ico fas fa-fire"></i>
+          <b>Daily streak</b>
+          <p>One claim every 24 hours, payout climbs to 1500 on day 10.</p>
+          <span class="amt">+100 → +1500</span>
+          <button class="full-width secondary" onclick="showSection('daily-rewards')"><i class="fas fa-gift"></i> Open rewards</button>
+        </div>
+        <div class="earn-card">
+          <i class="ico fas fa-video"></i>
+          <b>Watch an ad</b>
+          <p id="earnAdText">Rewarded ads with a short cooldown between views.</p>
+          <span class="amt" id="earnAdAmt">-</span>
+          <button class="full-width" id="earnAdBtn"><i class="fas fa-play"></i> Watch &amp; earn</button>
+        </div>
+        <div class="earn-card">
+          <i class="ico fas fa-user-group"></i>
+          <b>Invite a friend</b>
+          <p>Both sides get coins when someone joins with your code.</p>
+          <span class="amt" id="earnRefAmt">-</span>
+          <button class="full-width secondary" onclick="showSection('coins')"><i class="fas fa-share-nodes"></i> Get my code</button>
+        </div>
+        <div class="earn-card">
+          <i class="ico fas fa-trophy"></i>
+          <b>Achievements</b>
+          <p>Badges drop a one-off coin bonus when they unlock.</p>
+          <span class="amt">+50 → +500</span>
+          <button class="full-width secondary" onclick="showSection('achievements')"><i class="fas fa-medal"></i> See badges</button>
+        </div>
+      </div>
+
+      <div class="ref-box" data-reveal>
+        <b style="font-size:13px">Your referral code</b>
+        <code id="earnRefCode">loading...</code>
+        <span style="font-size:12.5px;color:var(--ink-2)" id="earnRefStats">-</span>
+      </div>
+      <div class="msg" id="earnMsg"></div>
+    </div>
+
     <!-- ================= ACHIEVEMENTS ================= -->
     <div id="achievements" class="section">
       <div class="sx-head sx-head--cyan" data-reveal>
@@ -865,7 +957,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06i</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-06j</div>
   </main>
 </div>
 
@@ -926,7 +1018,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-06i"></script>
-<script src="/js/scroll-fx.js?v=2026-12-06i"></script>
+<script src="/js/app-main.js?v=2026-12-06j"></script>
+<script src="/js/scroll-fx.js?v=2026-12-06j"></script>
 </body>
 </html>

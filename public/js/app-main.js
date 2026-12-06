@@ -128,12 +128,150 @@ document.querySelectorAll(".nav-item[data-section]").forEach(item => {
   });
 });
 
+
+/* ============================================================
+   Leaderboard + Earn panels
+   ============================================================ */
+
+function fmtNum(n) {
+  return Number(n || 0).toLocaleString("en-IN");
+}
+
+function fmtTime(sec) {
+  var s = Math.max(0, Math.round(Number(sec) || 0));
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  if (h) return h + "h " + m + "m";
+  if (m) return m + "m";
+  return s + "s";
+}
+
+async function loadLeaderboard() {
+  var podium = document.getElementById("lbPodium");
+  var list = document.getElementById("lbList");
+  if (!podium || !list) return;
+  try {
+    var r = await fetch(API + "/api/leaderboard");
+    var data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Failed");
+
+    var board = (data.boards && data.boards[0]) || null;
+    var top = (board && board.top) || data.top || [];
+    var unit = board && board.unit === "seconds" ? "time" : "coins";
+
+    if (board) {
+      document.getElementById("lbTitle").textContent = board.title || "Leaderboard";
+    }
+    var seasonEl = document.getElementById("lbSeason");
+    if (seasonEl && data.season) seasonEl.innerHTML = '<i class="fas fa-calendar"></i> ' + data.season;
+    var weekEl = document.getElementById("lbWeek");
+    if (weekEl && data.weekStart) {
+      var d = new Date(data.weekStart);
+      weekEl.textContent = d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+    }
+    var sub = document.getElementById("lbSub");
+    if (sub && data.seasonRange) sub.textContent = data.seasonRange + " · prizes paid every week";
+
+    var rows = top.slice(0, 3);
+    var order = [1, 0, 2]; /* 2nd, 1st, 3rd for the podium shape */
+    podium.innerHTML = order.map(function (i) {
+      var p = rows[i];
+      var place = i + 1;
+      var val = p ? (unit === "time" ? fmtTime(p.value) : fmtNum(p.value) + " coins") : "0";
+      return '<div class="podium-card' + (place === 1 ? " first" : "") + '">' +
+        '<span class="rank">' + place + '</span>' +
+        '<span class="who">' + (p ? (p.displayName || p.username) : "—") + '</span>' +
+        '<span class="val">' + val + '</span></div>';
+    }).join("");
+
+    var rest = top.slice(3);
+    if (!rest.length) {
+      list.innerHTML = '<div class="search-empty">The board is wide open — earn coins this week to take it.</div>';
+    } else {
+      var max = Math.max.apply(null, top.map(function (t) { return t.value || 0; })) || 1;
+      list.innerHTML = rest.map(function (p, i) {
+        var pct = Math.round(((p.value || 0) / max) * 100);
+        return '<div class="lb-row"><span class="pos">' + (i + 4) + '</span>' +
+          '<span class="who">' + (p.displayName || p.username) + '</span>' +
+          '<span class="bar"><span style="width:' + pct + '%"></span></span>' +
+          '<span class="val">' + (unit === "time" ? fmtTime(p.value) : fmtNum(p.value)) + '</span></div>';
+      }).join("");
+    }
+  } catch (e) {
+    list.innerHTML = '<div class="search-empty">Could not load the board right now.</div>';
+  }
+}
+
+async function loadEarn() {
+  var token = getToken();
+  var adBtn = document.getElementById("earnAdBtn");
+  var adText = document.getElementById("earnAdText");
+  var adAmt = document.getElementById("earnAdAmt");
+  var refCode = document.getElementById("earnRefCode");
+  var refStats = document.getElementById("earnRefStats");
+  if (!token) return;
+
+  try {
+    var ar = await fetch(API + "/api/coins/ad-status", { headers: { Authorization: "Bearer " + token } });
+    var ad = await ar.json();
+    if (ar.ok) {
+      if (adAmt) adAmt.textContent = "+" + fmtNum(ad.coinsPerAd) + " per ad";
+      if (adText) {
+        adText.textContent = "Today " + (ad.watchedToday || 0) + "/" + (ad.dailyLimit || 0) +
+          (ad.cooldownSeconds ? " · next in " + ad.cooldownSeconds + "s" : " · ready now");
+      }
+      if (adBtn) {
+        adBtn.disabled = !!ad.cooldownSeconds || (ad.watchedToday || 0) >= (ad.dailyLimit || 0) || !!ad.adFree;
+        adBtn.innerHTML = ad.adFree
+          ? '<i class="fas fa-check"></i> Ad-free pass active'
+          : (ad.cooldownSeconds ? '<i class="fas fa-clock"></i> Wait ' + ad.cooldownSeconds + "s" : '<i class="fas fa-play"></i> Watch &amp; earn');
+      }
+    }
+  } catch (e) { /* silent: panel still works for streak + referral */ }
+
+  try {
+    var rr = await fetch(API + "/api/referral", { headers: { Authorization: "Bearer " + token } });
+    var ref = await rr.json();
+    if (rr.ok) {
+      if (refCode) refCode.textContent = ref.code || "—";
+      if (refStats) refStats.textContent = (ref.referralCount || 0) + " invited · " + fmtNum(ref.coinsEarned || 0) + " coins earned";
+      var refAmt = document.getElementById("earnRefAmt");
+      if (refAmt) refAmt.textContent = "+" + fmtNum(ref.reward || 200) + " per friend";
+    }
+  } catch (e) { /* ignore */ }
+}
+
+document.addEventListener("click", async function (e) {
+  var btn = e.target.closest && e.target.closest("#earnAdBtn");
+  if (!btn) return;
+  var msg = document.getElementById("earnMsg");
+  var token = getToken();
+  if (!token) return;
+  btn.disabled = true;
+  try {
+    var r = await fetch(API + "/api/coins/watch-ad", { method: "POST", headers: { Authorization: "Bearer " + token } });
+    var data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Could not credit the reward.");
+    if (data.coins != null) {
+      document.getElementById("dashCoins").textContent = data.coins;
+      var wallet = document.getElementById("coinsBalance");
+      if (wallet) wallet.textContent = data.coins;
+    }
+    if (msg) { msg.className = "msg success"; msg.textContent = "Coins added to your wallet."; }
+    loadEarn();
+  } catch (err) {
+    if (msg) { msg.className = "msg error"; msg.textContent = err.message || "Could not credit the reward."; }
+    btn.disabled = false;
+  }
+});
+
 function showSection(sectionId) {
   document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
   const t = document.getElementById(sectionId);
   if (t) { t.classList.add("active"); currentSection = sectionId; }
   document.querySelectorAll(".nav-item").forEach(item => item.classList.toggle("active", item.dataset.section === sectionId));
   if (sectionId === "daily-rewards") render10DayRewards();
+  if (sectionId === "leaderboard") loadLeaderboard();
+  if (sectionId === "earn") loadEarn();
   if (sectionId === "admin-dashboard") loadAdminStats();
   if (sectionId === "admin-users") loadUsersList();
   if (sectionId === "admin-bans") loadBanList();
