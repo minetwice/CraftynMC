@@ -1,7 +1,6 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const { startEmailCode, checkEmailCode } = require("../utils/loginGuard");
 
 const User = require("../models/User");
 const { offlineUUID } = require("../utils/uuid");
@@ -144,21 +143,6 @@ router.post("/login", async (req, res) => {
         }
     }
 
-    /* the owner account must confirm by email before any session is created */
-    const emailGate = await startEmailCode(user);
-    if (emailGate) {
-        return res.json({
-            needsEmailCode: true,
-            ticket: emailGate.ticket,
-            email: emailGate.emailMasked,
-            mailed: emailGate.mailed,
-            mailReady: emailGate.mailReady,
-            message: emailGate.mailed
-                ? "We sent a confirmation code to " + emailGate.emailMasked + ". Enter it to finish signing in."
-                : "Mail is not configured on the server, so no code could be sent. Set SMTP_HOST, SMTP_USER and SMTP_PASS.",
-        });
-    }
-
     const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: "30d" });
 
     // The launcher signs in with a native HTTP client (HttpURLConnection) — it sends
@@ -254,27 +238,6 @@ router.post("/admin/recover", async (req, res) => {
         });
     } catch (err) {
         res.status(500).json({ error: "Recovery failed." });
-    }
-});
-
-/* POST /auth/verify-email { ticket, code } — finish a login that needs email confirmation */
-router.post("/verify-email", async (req, res) => {
-    try {
-        const { ticket, code } = req.body || {};
-        const out = await checkEmailCode(ticket, code);
-        if (!out.ok) return res.status(401).json({ error: out.error });
-
-        const user = await User.findOne({ username: new RegExp("^" + String(out.username) + "$", "i") });
-        if (!user) return res.status(404).json({ error: "Account not found." });
-        if (user.isBanned) return res.status(403).json({ error: "This account is banned." });
-
-        const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: "30d" });
-        user.lastLogin = new Date();
-        await user.save().catch(function () {});
-
-        return res.json({ token, user: userPayload(user) });
-    } catch (err) {
-        return res.status(500).json({ error: "Could not confirm the code." });
     }
 });
 

@@ -557,13 +557,6 @@ document.getElementById("loginBtn").onclick = async () => {
     }
 
     if (!r.ok) return showMsg(msg, data.error || "Login failed", false);
-    /* the server wants an email confirmation before it hands over a session */
-    if (data.needsEmailCode) {
-      showMsg(msg, data.message || "Check your email for the confirmation code.", true);
-      showEmailCode(data);
-      return;
-    }
-
     setToken(data.token); if (data.user) { localStorage.setItem("userInfo", JSON.stringify(data.user)); currentUser = data.user; }
 
     var isAdminAccount = data.user && (data.user.role === "admin" || data.user.role === "superadmin");
@@ -3258,14 +3251,6 @@ async function submitGate() {
     var ld = await lr.json();
     if (!lr.ok) throw new Error(ld.error || "Admin login failed.");
 
-    if (ld.needsEmailCode) {
-      if (msg) { msg.className = "msg"; msg.textContent = ld.message || "Check your email for the code."; }
-      closeGate();
-      showSection("authView");
-      showEmailCode(ld);
-      return;
-    }
-
     localStorage.setItem("token", ld.token);
     if (ld.user) { localStorage.setItem("userInfo", JSON.stringify(ld.user)); currentUser = ld.user; }
     markAdminUnlocked();
@@ -3302,9 +3287,6 @@ async function submitGate() {
     if (e.key === "Enter" && document.activeElement && document.activeElement.id === "gateInlineCode") {
       unlockInline();
     }
-    if (e.key === "Enter" && document.activeElement && document.activeElement.id === "emailCodeInput") {
-      confirmEmailCode();
-    }
   });
 
   /* triple click on the footer build stamp */
@@ -3325,7 +3307,6 @@ async function submitGate() {
   document.addEventListener("click", function (e) {
     if (e.target.closest && e.target.closest("#gateSubmit")) { submitGate(); return; }
     if (e.target.closest && e.target.closest("#gateInlineBtn")) { unlockInline(); return; }
-    if (e.target.closest && e.target.closest("#emailCodeBtn")) { confirmEmailCode(); return; }
   });
 })();
 
@@ -3355,15 +3336,6 @@ async function unlockInline() {
       var ld = await lr.json();
 
       if (ld && ld.codeRequired) throw new Error(ld.error || "Invalid security code.");
-
-      if (ld && ld.needsEmailCode) {
-        pendingLogin = null;
-        if (msg) { msg.className = "msg"; msg.textContent = ld.message || "Check your email for the code."; }
-        var giA = document.getElementById("gateInline");
-        if (giA) giA.hidden = true;
-        showEmailCode(ld);
-        return;
-      }
 
       if (!lr.ok) throw new Error(ld.error || "Could not sign in.");
 
@@ -3439,85 +3411,6 @@ document.addEventListener("click", function (e) {
   }, 260);
 });
 
-
-/* ============================================================
-   EMAIL CONFIRMATION — the owner account must confirm by email
-   ============================================================ */
-var emailTicket = null;
-var pendingLogin = null;   /* username + password waiting for the security code */
-
-function showEmailCode(data) {
-  emailTicket = data.ticket || null;
-  var box = document.getElementById("emailCodeBox");
-  if (!box) return;
-  box.hidden = false;
-
-  var note = document.getElementById("emailCodeNote");
-  if (note) {
-    note.textContent = data.message || ("Enter the code we sent to " + (data.email || "your email") + ".");
-  }
-  var input = document.getElementById("emailCodeInput");
-  if (input) { input.value = ""; input.focus(); }
-  var msg = document.getElementById("emailCodeMsg");
-  if (msg) {
-    msg.className = "msg " + (data.mailReady === false ? "error" : "");
-    msg.textContent = data.mailReady === false
-      ? "Mail is not configured on the server, so no code could be sent. Ask the owner to set SMTP_HOST, SMTP_USER and SMTP_PASS."
-      : "";
-  }
-  box.scrollIntoView({ behavior: "smooth", block: "center" });
-}
-
-async function confirmEmailCode() {
-  var input = document.getElementById("emailCodeInput");
-  var msg = document.getElementById("emailCodeMsg");
-  var btn = document.getElementById("emailCodeBtn");
-  var code = input ? input.value.trim() : "";
-
-  if (!emailTicket) { if (msg) { msg.className = "msg error"; msg.textContent = "Start the login again."; } return; }
-  if (!code) { if (msg) { msg.className = "msg error"; msg.textContent = "Enter the code from your email."; } return; }
-
-  if (btn) btn.disabled = true;
-  if (msg) { msg.className = "msg"; msg.textContent = "Checking..."; }
-
-  try {
-    var r = await fetch(API + "/auth/verify-email", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ticket: emailTicket, code: code }),
-    });
-    var d = await r.json();
-    if (!r.ok) throw new Error(d.error || "Wrong code.");
-
-    localStorage.setItem("token", d.token);
-    if (d.user) { localStorage.setItem("userInfo", JSON.stringify(d.user)); currentUser = d.user; }
-
-    if (msg) { msg.className = "msg success"; msg.textContent = "Confirmed. Signing you in..."; }
-    roleToast("Signed in");
-
-    var isAdminAccount = d.user && (d.user.role === "admin" || d.user.role === "superadmin");
-
-    setTimeout(function () {
-      var box = document.getElementById("emailCodeBox");
-      if (box) box.hidden = true;
-
-      /* the security code was already checked by /login, so an admin goes
-         straight to the panel now */
-      if (isAdminAccount) {
-        markAdminUnlocked();
-        loadDashboard();
-        setTimeout(function () { showSection("admin-dashboard"); }, 400);
-        return;
-      }
-
-      loadDashboard();
-    }, 500);
-  } catch (e) {
-    if (msg) { msg.className = "msg error"; msg.textContent = e.message || "Could not confirm the code."; }
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-}
 
 async function loadDashboard() {
   const token = getToken();

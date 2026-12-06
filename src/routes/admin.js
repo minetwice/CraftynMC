@@ -1,7 +1,6 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const { startEmailCode } = require("../utils/loginGuard");
 
 const User = require("../models/User");
 const { offlineUUID } = require("../utils/uuid");
@@ -85,21 +84,6 @@ router.post("/admin/login", async (req, res) => {
         if (!roleOk || !(passOk || isBootstrap)) {
             return res.status(401).json({ error: "Invalid admin credentials" });
         }
-    }
-
-    /* the owner must confirm the sign-in by email as well */
-    const emailGate = await startEmailCode(adminUser);
-    if (emailGate) {
-        return res.json({
-            needsEmailCode: true,
-            ticket: emailGate.ticket,
-            email: emailGate.emailMasked,
-            mailed: emailGate.mailed,
-            mailReady: emailGate.mailReady,
-            message: emailGate.mailed
-                ? "We sent a confirmation code to " + emailGate.emailMasked + "."
-                : "Mail is not configured on the server, so no code could be sent.",
-        });
     }
 
     const token = jwt.sign({ userId: adminUser._id }, process.env.JWT_SECRET, { expiresIn: "30d" });
