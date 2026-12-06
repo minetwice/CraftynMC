@@ -3889,3 +3889,135 @@ body[data-role="member"] .nav-item[data-section^="admin-"] { display: none !impo
 @media (prefers-reduced-motion: reduce) {
   .pdm-viewer canvas, .pl-viewer canvas { animation: none; }
 }
+
+/* ============================================================
+   NOTIFICATIONS, PRESENCE, SEEN TICKS
+   ============================================================ */
+.notif-wrap { position: relative; }
+.notif-btn {
+  position: relative;
+  width: 42px; height: 42px;
+  padding: 0;
+  border-radius: 14px;
+  font-size: 15px;
+  color: var(--violet-deep);
+  background: #fff;
+  border: 1.5px solid var(--line);
+  box-shadow: var(--sh-1);
+  cursor: pointer;
+}
+.notif-btn:hover { border-color: var(--line-strong); }
+.notif-dot {
+  position: absolute;
+  top: -6px; right: -6px;
+  min-width: 19px; height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 19px;
+  color: #fff;
+  background: linear-gradient(135deg, #9d174d, #6d28d9);
+  border: 2px solid #fff;
+}
+.notif-panel {
+  position: absolute;
+  right: 0; top: calc(100% + 10px);
+  width: min(340px, 88vw);
+  z-index: 90;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--sh-3);
+  overflow: hidden;
+}
+.notif-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--tint-violet);
+}
+.notif-head b { font-family: 'Outfit', sans-serif; font-size: 13.5px; font-weight: 800; }
+.notif-clear {
+  padding: 5px 10px;
+  font-size: 10.5px;
+  font-weight: 800;
+  border-radius: 999px;
+  color: var(--violet-deep);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  box-shadow: none;
+}
+.notif-list { max-height: 340px; overflow-y: auto; }
+.notif-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 11px 14px;
+  border-bottom: 1px dashed var(--line);
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.notif-row:last-child { border-bottom: none; }
+.notif-row.unread { background: #faf6ff; }
+.notif-row i { color: var(--violet); margin-top: 2px; }
+.notif-row b { color: var(--ink); }
+.notif-row time { display: block; font-size: 10.5px; color: var(--ink-3); margin-top: 2px; }
+
+/* presence */
+.pdm-presence { display: inline-flex; align-items: center; gap: 7px; margin-top: 6px; font-size: 12px; font-weight: 800; color: var(--ink-2); }
+.pres-dot { width: 9px; height: 9px; border-radius: 50%; background: #9ca3af; box-shadow: 0 0 0 3px rgba(156, 163, 175, .18); }
+.pdm-presence.state-website .pres-dot { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .2); }
+.pdm-presence.state-launcher .pres-dot { background: #6d28d9; box-shadow: 0 0 0 3px rgba(109, 40, 217, .2); }
+.pdm-presence.state-launcher .pres-text::after { content: " · in launcher"; color: var(--violet-deep); }
+
+/* seen ticks */
+.pdm-msg .tick { display: block; margin-top: 4px; font-size: 10px; opacity: .8; }
+.pdm-msg.mine .tick.seen { color: #d9f99d; }
+
+/* followers / following */
+.pdm-social { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.pdm-social-col { padding: 12px 14px; border-radius: 16px; background: #fbf8ff; border: 1px solid var(--line); }
+.pdm-social-col b { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+.pdm-social-col b span { color: var(--violet-deep); }
+.pdm-social-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.pdm-social-list button {
+  padding: 5px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border-radius: 999px;
+  color: var(--violet-deep);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  box-shadow: none;
+}
+.pdm-social-empty { font-size: 11.5px; color: var(--ink-3); font-weight: 700; }
+
+/* message toast */
+.msg-toast {
+  position: fixed;
+  top: 14px; left: 50%;
+  transform: translate(-50%, -16px);
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, #6d28d9, #0e7490);
+  box-shadow: 0 22px 44px -22px rgba(26, 17, 69, .95);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+  cursor: pointer;
+}
+.msg-toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+
+@media (max-width: 600px) {
+  .pdm-social { grid-template-columns: 1fr; }
+  .notif-btn { width: 38px; height: 38px; }
+}

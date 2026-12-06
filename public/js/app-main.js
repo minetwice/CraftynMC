@@ -1111,7 +1111,7 @@ async function lookupPlayer(name) {
   var box = document.getElementById("plResult");
   if (!box) return;
   var uname = String(name || custVal("plInput")).trim().replace(/^@/, "");
-  if (!uname) { box.innerHTML = '<div class="search-empty">Pehle username likho.</div>'; return; }
+  if (!uname) { box.innerHTML = '<div class="search-empty">Type a username first.</div>'; return; }
   box.innerHTML = '<div class="search-empty">Looking up ' + uname + "...</div>";
 
   try {
@@ -1232,7 +1232,7 @@ async function loadPlayers(page, sort) {
 
   plPage = Math.max(1, page || 1);
   plSort = sort || plSort;
-  grid.innerHTML = '<div class="search-empty">Players load ho rahe hain...</div>';
+  grid.innerHTML = '<div class="search-empty">Loading players...</div>';
 
   try {
     var r = await fetch(API + "/api/players?page=" + plPage + "&limit=24&sort=" + encodeURIComponent(plSort));
@@ -1245,7 +1245,7 @@ async function loadPlayers(page, sort) {
     if (count) count.innerHTML = '<i class="fas fa-users"></i> ' + fmtNum(data.total || 0) + " players";
 
     if (!players.length) {
-      grid.innerHTML = '<div class="search-empty">Koi player nahi mila.</div>';
+      grid.innerHTML = '<div class="search-empty">No players found.</div>';
       if (pager) pager.innerHTML = "";
       return;
     }
@@ -1272,7 +1272,7 @@ async function loadPlayers(page, sort) {
       pager.innerHTML = buttons.join("");
     }
   } catch (e) {
-    grid.innerHTML = '<div class="search-empty">Players load nahi ho paye.</div>';
+    grid.innerHTML = '<div class="search-empty">Could not load players.</div>';
   }
 }
 
@@ -1387,6 +1387,9 @@ async function openPlayerDashboard(username) {
     if (p.hasCape && cape) { cape.hidden = false; cape.querySelector("img").src = window.__pdmCapeUrl; }
     else if (cape) cape.hidden = true;
 
+    loadPresence(p.username);
+    loadSocial(p.username);
+
     var capeBtn = document.getElementById("pdmCapeToggle");
     if (capeBtn) {
       capeBtn.style.display = p.hasCape ? "" : "none";
@@ -1462,7 +1465,7 @@ async function loadChat(username) {
   var note = document.getElementById("pdmChatNote");
   if (!body) return;
   var token = getToken();
-  if (!token) { body.innerHTML = '<div class="search-empty">Chat ke liye login karo.</div>'; return; }
+  if (!token) { body.innerHTML = '<div class="search-empty">Sign in to use chat.</div>'; return; }
   body.innerHTML = '<div class="search-empty">Loading...</div>';
 
   try {
@@ -1470,14 +1473,15 @@ async function loadChat(username) {
     var data = await r.json();
     if (!r.ok) throw new Error(data.error || "failed");
     var msgs = data.messages || [];
-    if (note) note.textContent = "Messages " + (data.keepDays || 7) + " din baad delete ho jaate hain agar baat nahi hoti.";
+    if (note) note.textContent = "Messages are removed " + (data.keepDays || 7) + " days after the last reply.";
     body.innerHTML = msgs.length ? msgs.map(function (m) {
-      return '<div class="pdm-msg' + (m.mine ? " mine" : "") + '">' + m.text +
+      var tick = m.mine ? '<span class="tick' + (m.seen ? " seen" : "") + '">' + (m.seen ? "Seen" : "Sent") + "</span>" : "";
+      return '<div class="pdm-msg' + (m.mine ? " mine" : "") + '">' + m.text + tick +
         '<time>' + new Date(m.at).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) + '</time></div>';
-    }).join("") : '<div class="search-empty">Abhi koi message nahi. Pehla message bhejo.</div>';
+    }).join("") : '<div class="search-empty">No messages yet. Send the first one.</div>';
     body.scrollTop = body.scrollHeight;
   } catch (e) {
-    body.innerHTML = '<div class="search-empty">Chat load nahi hui.</div>';
+    body.innerHTML = '<div class="search-empty">Could not load the chat.</div>';
   }
 }
 
@@ -1497,10 +1501,10 @@ async function sendChat() {
     });
     var data = await r.json();
     if (!r.ok) throw new Error(data.error || "failed");
-    if (msg) { msg.className = "msg success"; msg.textContent = "Sent. Ye chat 7 din tak rahegi."; }
+    if (msg) { msg.className = "msg success"; msg.textContent = "Sent. This chat is kept for 7 days."; }
     loadChat(pdmUser);
   } catch (e) {
-    if (msg) { msg.className = "msg error"; msg.textContent = e.message || "Message nahi gaya."; }
+    if (msg) { msg.className = "msg error"; msg.textContent = e.message || "Message could not be sent."; }
   }
 }
 
@@ -1561,7 +1565,7 @@ document.addEventListener("click", function (e) {
   var follow = e.target.closest && e.target.closest("#pdmFollow");
   if (follow) {
     var token = getToken();
-    if (!token) { roleToast("Follow karne ke liye login karo."); return; }
+    if (!token) { roleToast("Sign in to follow players."); return; }
     var isOn = follow.classList.contains("on");
     fetch(API + "/api/follow/" + encodeURIComponent(pdmUser), {
       method: isOn ? "DELETE" : "POST",
@@ -1573,7 +1577,7 @@ document.addEventListener("click", function (e) {
         follow.innerHTML = !isOn ? '<i class="fas fa-check"></i> Following' : '<i class="fas fa-user-plus"></i> Follow';
         roleToast(!isOn ? "Followed " + pdmUser : "Unfollowed " + pdmUser);
       })
-      .catch(function (err) { roleToast(err.message || "Follow nahi hua."); });
+      .catch(function (err) { roleToast(err.message || "Could not follow this player."); });
     return;
   }
 });
@@ -1719,6 +1723,149 @@ function mdPreview(src, len) {
   return t.slice(0, len || 110) + (t.length > (len || 110) ? "…" : "");
 }
 
+
+async function loadPresence(username) {
+  var box = document.getElementById("pdmPresence");
+  if (!box) return;
+  box.className = "pdm-presence";
+  box.innerHTML = '<span class="pres-dot"></span><span class="pres-text">Checking...</span>';
+  try {
+    var r = await fetch(API + "/api/presence/" + encodeURIComponent(username));
+    var d = await r.json();
+    if (!r.ok) throw new Error("failed");
+    var text = d.state === "launcher" ? "In FearLauncher"
+             : d.state === "website" ? "Online on the website" : "Offline";
+    box.className = "pdm-presence state-" + (d.state || "offline");
+    box.innerHTML = (d.state === "launcher" ? '<i class="fas fa-gamepad" style="color:#6d28d9"></i>' : '<span class="pres-dot"></span>') +
+      '<span class="pres-text">' + text + '</span>';
+  } catch (e) {
+    box.className = "pdm-presence state-offline";
+    box.innerHTML = '<span class="pres-dot"></span><span class="pres-text">Offline</span>';
+  }
+}
+
+async function loadSocial(username) {
+  var fList = document.getElementById("pdmFollowerList");
+  var gList = document.getElementById("pdmFollowingList");
+  function chips(rows, emptyText) {
+    if (!rows || !rows.length) return '<span class="pdm-social-empty">' + emptyText + '</span>';
+    return rows.slice(0, 12).map(function (u) {
+      var name = u.username || u;
+      return '<button data-player="' + name + '">' + name + '</button>';
+    }).join("");
+  }
+  try {
+    var r1 = await fetch(API + "/api/followers/" + encodeURIComponent(username));
+    var d1 = await r1.json();
+    var followers = d1.followers || d1.users || [];
+    if (fList) fList.innerHTML = chips(followers, "Nobody yet.");
+    var fc = document.getElementById("pdmFollowerCount");
+    if (fc) fc.textContent = fmtNum(d1.count != null ? d1.count : followers.length);
+  } catch (e) { if (fList) fList.innerHTML = '<span class="pdm-social-empty">Could not load.</span>'; }
+  try {
+    var r2 = await fetch(API + "/api/following/" + encodeURIComponent(username));
+    var d2 = await r2.json();
+    var following = d2.following || d2.users || [];
+    if (gList) gList.innerHTML = chips(following, "Not following anyone.");
+    var gc = document.getElementById("pdmFollowingCount");
+    if (gc) gc.textContent = fmtNum(d2.count != null ? d2.count : following.length);
+  } catch (e) { if (gList) gList.innerHTML = '<span class="pdm-social-empty">Could not load.</span>'; }
+}
+
+function notifIcon(kind) {
+  var k = String(kind || "").toLowerCase();
+  if (k.indexOf("follow") !== -1) return "fa-user-plus";
+  if (k.indexOf("message") !== -1 || k.indexOf("chat") !== -1) return "fa-comment";
+  if (k.indexOf("coin") !== -1) return "fa-coins";
+  if (k.indexOf("badge") !== -1 || k.indexOf("achiev") !== -1) return "fa-trophy";
+  return "fa-bell";
+}
+
+async function loadNotifications() {
+  var token = getToken();
+  var dot = document.getElementById("notifDot");
+  var list = document.getElementById("notifList");
+  if (!token) { if (dot) dot.hidden = true; return; }
+  try {
+    var r = await fetch(API + "/api/notifications", { headers: { Authorization: "Bearer " + token } });
+    var data = await r.json();
+    var rows = data.notifications || data.items || [];
+    var unread = rows.filter(function (n) { return !n.read; }).length;
+    if (dot) { dot.hidden = unread === 0; dot.textContent = unread > 9 ? "9+" : String(unread); }
+    if (list) {
+      list.innerHTML = rows.length ? rows.slice(0, 20).map(function (n) {
+        return '<div class="notif-row' + (n.read ? "" : " unread") + '">' +
+          '<i class="fas ' + notifIcon(n.type || n.kind) + '"></i>' +
+          '<div><b>' + (n.title || n.type || "Update") + '</b>' +
+          (n.body || n.message ? '<div>' + (n.body || n.message) + '</div>' : "") +
+          '<time>' + (n.createdAt ? new Date(n.createdAt).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "") + '</time></div></div>';
+      }).join("") : '<div class="search-empty">Nothing yet.</div>';
+    }
+  } catch (e) {
+    if (dot) dot.hidden = true;
+    if (list) list.innerHTML = '<div class="search-empty">Could not load notifications.</div>';
+  }
+}
+
+async function markNotificationsRead() {
+  var token = getToken();
+  if (!token) return;
+  try {
+    await fetch(API + "/api/notifications/read", { method: "POST", headers: { Authorization: "Bearer " + token } });
+    loadNotifications();
+  } catch (e) {}
+}
+
+function messageToast(text, onClick) {
+  var el = document.getElementById("msgToast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "msgToast";
+    el.className = "msg-toast";
+    document.body.appendChild(el);
+  }
+  el.innerHTML = '<i class="fas fa-comment-dots"></i><span>' + text + "</span>";
+  el.onclick = function () { el.classList.remove("show"); if (onClick) onClick(); };
+  el.classList.add("show");
+  clearTimeout(el.__t);
+  el.__t = setTimeout(function () { el.classList.remove("show"); }, 6000);
+}
+
+async function pollUnread(announce) {
+  var token = getToken();
+  if (!token) return;
+  try {
+    var r = await fetch(API + "/api/chat/unread", { headers: { Authorization: "Bearer " + token } });
+    var d = await r.json();
+    if (!r.ok) return;
+    var total = d.total || 0;
+    if (total > 0) {
+      var first = (d.conversations && d.conversations[0]) || null;
+      var text = (total === 1 && first) ? "New message from " + first.with : "You have " + total + " new messages";
+      if (announce) messageToast(text, function () {
+        if (!first) return;
+        showSection("player-lookup");
+        openPlayerDashboard(first.with);
+        var box = document.getElementById("pdmChat");
+        if (box) { box.hidden = false; loadChat(first.with); }
+      });
+    }
+  } catch (e) {}
+}
+
+
+document.addEventListener("click", function (e) {
+  var bell = e.target.closest && e.target.closest("#notifBtn");
+  if (bell) {
+    var panel = document.getElementById("notifPanel");
+    if (panel) { panel.hidden = !panel.hidden; if (!panel.hidden) loadNotifications(); }
+    return;
+  }
+  if (e.target.closest && e.target.closest("#notifReadAll")) { markNotificationsRead(); return; }
+  var p2 = document.getElementById("notifPanel");
+  if (p2 && !p2.hidden && !e.target.closest("#notifPanel") && !e.target.closest("#notifBtn")) p2.hidden = true;
+});
+
 async function loadDashboard() {
   const token = getToken();
   if (!token) { showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }
@@ -1734,6 +1881,10 @@ async function loadDashboard() {
     document.getElementById("sidebar").style.display = "flex";
     showSection("dashboard");
     applyRoleToUi();
+    loadNotifications();
+    pollUnread(true);
+    clearInterval(window.__unreadTimer);
+    window.__unreadTimer = setInterval(function () { pollUnread(true); }, 25000);
     loadPublicStats();
     loadTrending();
   } catch (e) { console.error(e); }

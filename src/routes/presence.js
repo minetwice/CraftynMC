@@ -72,6 +72,36 @@ router.post("/api/presence", requireAuth, async (req, res) => {
 // "in launcher". Accepts a Bearer token (preferred) OR username + password.
 //   POST /api/launcher/heartbeat
 //   { "username": "Steve", "password": "..." }   (or Authorization: Bearer <token>)
+// Public presence for one player — used by the directory, the profile
+// dashboard and the chat header.
+//   { state: "launcher" | "website" | "offline", online, lastSeen, source }
+router.get("/api/presence/:username", async (req, res) => {
+    try {
+        const name = String(req.params.username || "").replace(/[^A-Za-z0-9_]/g, "");
+        if (!name) return res.status(400).json({ error: "Bad username." });
+
+        const user = await User.findOne({ username: new RegExp("^" + name + "$", "i") })
+            .select("username lastSeen lastSource")
+            .lean();
+        if (!user) return res.status(404).json({ error: "Player not found." });
+
+        const last = user.lastSeen ? new Date(user.lastSeen).getTime() : 0;
+        const age = last ? Date.now() - last : Infinity;
+        const launcher = user.lastSource === "launcher" && age <= LAUNCHER_WINDOW_MS;
+        const website = user.lastSource !== "launcher" && age <= ONLINE_WINDOW_MS;
+
+        res.json({
+            username: user.username,
+            online: launcher || website,
+            state: launcher ? "launcher" : website ? "website" : "offline",
+            source: user.lastSource || null,
+            lastSeen: user.lastSeen || null,
+        });
+    } catch (err) {
+        res.status(500).json({ error: "Could not read presence." });
+    }
+});
+
 router.post("/api/launcher/heartbeat", async (req, res) => {
     try {
         const body = req.body || {};

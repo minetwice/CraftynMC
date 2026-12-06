@@ -24,8 +24,33 @@ function shape(m, me) {
         mine: m.from.toLowerCase() === me.toLowerCase(),
         at: m.createdAt,
         expiresAt: m.expireAt,
+        readAt: m.readAt || null,
+        seen: !!m.readAt,
     };
 }
+
+// GET /api/chat/unread — how many messages are waiting, per conversation
+router.get("/api/chat/unread", requireAuth, async (req, res) => {
+    try {
+        const me = req.user.username;
+        const rows = await Message.find({ to: me, readAt: null }).select("from createdAt").lean();
+
+        const per = {};
+        rows.forEach((m) => {
+            const k = String(m.from || "").toLowerCase();
+            if (!per[k]) per[k] = { with: m.from, count: 0, latest: m.createdAt };
+            per[k].count++;
+            if (new Date(m.createdAt) > new Date(per[k].latest)) per[k].latest = m.createdAt;
+        });
+
+        res.json({
+            total: rows.length,
+            conversations: Object.keys(per).map((k) => per[k]).sort((a, b) => new Date(b.latest) - new Date(a.latest)),
+        });
+    } catch (err) {
+        res.status(500).json({ error: "Could not count unread messages." });
+    }
+});
 
 // GET /api/chat/:username — thread with one player
 router.get("/api/chat/:username", requireAuth, async (req, res) => {

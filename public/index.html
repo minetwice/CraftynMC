@@ -126,7 +126,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-07a" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-07b" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -233,6 +233,19 @@
           <i class="fas fa-magnifying-glass"></i>
           <input type="text" id="navSearch" placeholder="Search panels..." autocomplete="off" aria-label="Search panels" />
         </label>
+        <div class="notif-wrap">
+          <button class="notif-btn" id="notifBtn" aria-label="Notifications">
+            <i class="fas fa-bell"></i>
+            <span class="notif-dot" id="notifDot" hidden>0</span>
+          </button>
+          <div class="notif-panel" id="notifPanel" hidden>
+            <div class="notif-head">
+              <b>Notifications</b>
+              <button class="notif-clear" id="notifReadAll">Mark all read</button>
+            </div>
+            <div class="notif-list" id="notifList"><div class="search-empty">Loading...</div></div>
+          </div>
+        </div>
         <div class="coin-display shine shine--slow"><i class="fas fa-coins"></i><span id="dashCoins">0</span></div>
       </div>
     </div>
@@ -1177,6 +1190,7 @@
               <h2 id="pdmName">Player</h2>
               <div class="pdm-user" id="pdmUser">@player</div>
               <div class="pdm-status" id="pdmStatus"></div>
+              <div class="pdm-presence" id="pdmPresence"><span class="pres-dot"></span><span class="pres-text">Checking...</span></div>
             </div>
           </div>
 
@@ -1192,14 +1206,25 @@
             <span class="pdm-followers" id="pdmFollowers"></span>
           </div>
 
+          <div class="pdm-social">
+            <div class="pdm-social-col">
+              <b><i class="fas fa-users"></i> Followers <span id="pdmFollowerCount">0</span></b>
+              <div class="pdm-social-list" id="pdmFollowerList"><span class="pdm-social-empty">Nobody yet.</span></div>
+            </div>
+            <div class="pdm-social-col">
+              <b><i class="fas fa-user-check"></i> Following <span id="pdmFollowingCount">0</span></b>
+              <div class="pdm-social-list" id="pdmFollowingList"><span class="pdm-social-empty">Not following anyone.</span></div>
+            </div>
+          </div>
+
           <div class="pdm-chat" id="pdmChat" hidden>
             <div class="pdm-chat-head">
               <b><i class="fas fa-comment-dots"></i> Chat</b>
-              <span id="pdmChatNote">Messages 7 din baad delete ho jaate hain agar baat nahi hoti.</span>
+              <span id="pdmChatNote">Messages are removed 7 days after the last reply.</span>
             </div>
             <div class="pdm-chat-body" id="pdmChatBody"><div class="search-empty">Loading...</div></div>
             <div class="pdm-chat-input">
-              <input type="text" id="pdmChatText" placeholder="Message likho..." maxlength="500" autocomplete="off" />
+              <input type="text" id="pdmChatText" placeholder="Write a message..." maxlength="500" autocomplete="off" />
               <button id="pdmChatSend"><i class="fas fa-paper-plane"></i></button>
             </div>
             <div class="msg" id="pdmChatMsg"></div>
@@ -1437,7 +1462,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07a</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07b</div>
   </main>
 </div>
 
@@ -1498,7 +1523,7 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-07a"></script>
-<script src="/js/scroll-fx.js?v=2026-12-07a"></script>
+<script src="/js/app-main.js?v=2026-12-07b"></script>
+<script src="/js/scroll-fx.js?v=2026-12-07b"></script>
 </body>
 </html>
