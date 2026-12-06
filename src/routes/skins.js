@@ -71,10 +71,26 @@ router.get("/skins/:file", async (req, res) => {
     const file = req.params.file;
     const isCape = file.endsWith("_cape.png");
     const isCard = file.endsWith("_card.png");
-    const uuid = file.replace(/_cape\.png$/, "").replace(/_card\.png$/, "").replace(/\.png$/, "");
+    const isHead = file.endsWith("_head.png");
+    const uuid = file
+        .replace(/_cape\.png$/, "")
+        .replace(/_card\.png$/, "")
+        .replace(/_head\.png$/, "")
+        .replace(/\.png$/, "");
 
     const user = await User.findOne({ uuid });
     if (!user) return res.status(404).end();
+
+    // Square face from the player's own skin — used by the avatar in the
+    // top bar, so the header shows the character instead of a letter.
+    if (isHead) {
+        if (!user.skinPngBase64 || !skinCard.available()) return res.status(404).end();
+        const png = skinCard.head(user.skinPngBase64, 128);
+        if (!png) return res.status(404).end();
+        res.set("Content-Type", "image/png");
+        res.set("Cache-Control", "public, max-age=60");
+        return res.send(png);
+    }
 
     // Character card — the front-view figure used as the og:image when a
     // player's profile link is shared.

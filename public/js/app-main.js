@@ -880,6 +880,45 @@ async function loadTrending() {
   }
 }
 
+
+/* ============================================================
+   Avatar — the player's own skin head, then logo, then initial
+   ============================================================ */
+function renderAvatar(userInfo) {
+  var av = document.getElementById("userAvatar");
+  if (!av) return;
+
+  var info = userInfo || {};
+  var letter = String(info.username || "U").charAt(0).toUpperCase();
+  av.textContent = "";
+  av.style.backgroundImage = "";
+  av.innerHTML = "";
+
+  function fallbackToLogoOrLetter() {
+    av.innerHTML = "";
+    if (info.hasLogo && info.uuid) {
+      av.style.backgroundImage = "url(/logos/" + info.uuid + ".png?t=" + Date.now() + ")";
+      av.style.backgroundSize = "cover";
+      av.style.backgroundPosition = "center";
+      av.textContent = "";
+    } else {
+      av.style.backgroundImage = "";
+      av.textContent = letter;
+    }
+  }
+
+  if (!info.uuid) { fallbackToLogoOrLetter(); return; }
+
+  /* /skins/<uuid>_head.png renders the 8x8 face + hat layer from the skin
+     the player uploaded, so the header shows their character. */
+  var img = document.createElement("img");
+  img.alt = "";
+  img.decoding = "async";
+  img.src = "/skins/" + info.uuid + "_head.png?t=" + Date.now();
+  img.onerror = function () { img.onerror = null; fallbackToLogoOrLetter(); };
+  av.appendChild(img);
+}
+
 async function loadDashboard() {
   const token = getToken();
   if (!token) { showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }
@@ -891,9 +930,7 @@ async function loadDashboard() {
     currentUser = userInfo;
     document.getElementById("dashUsername").textContent = userInfo.displayName || userInfo.username || "User";
     document.getElementById("dashCoins").textContent = coinsData.coins != null ? coinsData.coins : (userInfo.coins || 0);
-    const av = document.getElementById("userAvatar");
-    if (userInfo.hasLogo && userInfo.uuid) { av.style.backgroundImage = "url(/logos/" + userInfo.uuid + ".png?t=" + Date.now() + ")"; av.textContent = ""; }
-    else { av.style.backgroundImage = ""; av.textContent = (userInfo.username || "U")[0].toUpperCase(); }
+    renderAvatar(userInfo);
     document.getElementById("sidebar").style.display = "flex";
     showSection("dashboard");
     applyRoleToUi();

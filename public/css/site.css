@@ -3338,3 +3338,15 @@ body[data-role="member"] .nav-item[data-section^="admin-"] { display: none !impo
 
 /* a small role pill next to the user name */
 .user-details p { display: flex; align-items: center; gap: 6px; }
+
+/* skin head in the avatar — crisp pixels, no smoothing */
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+  display: block;
+}
+.avatar { overflow: hidden; }

@@ -141,4 +141,25 @@ function card(skinBase64, opts) {
   return PNG.sync.write(png, { colorType: 6 });
 }
 
-module.exports = { card, available, CARD_W, CARD_H };
+
+/* ---------------- square head ---------------- */
+// The front face of the head is the 8x8 block at (8,8); the hat/overlay layer
+// sits at (40,8) on modern skins and is blended on top. Scaled to `size` px.
+function head(skinBase64, size) {
+  if (!PNG || !skinBase64) return null;
+  const skin = decode(Buffer.from(skinBase64, "base64"));
+  if (!skin) return null;
+
+  const px = Math.max(1, Math.floor((size || 96) / 8));
+  const W = 8 * px;
+  const out = new Uint8Array(W * W * 4);
+
+  part(out, W, skin, 8, 8, 8, 8, 0, 0, px, false);        // face
+  if (skin.h >= 64) part(out, W, skin, 40, 8, 8, 8, 0, 0, px, false);  // hat
+
+  const png = new PNG({ width: W, height: W });
+  Buffer.from(out.buffer, out.byteOffset, out.byteLength).copy(png.data);
+  return PNG.sync.write(png, { colorType: 6 });
+}
+
+module.exports = { card, head, available, CARD_W, CARD_H };
