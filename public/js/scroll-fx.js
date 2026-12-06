@@ -445,19 +445,17 @@
   })();
 
   /* ------------------------------------------------------------
-     The banner deck: the purple banner steps back while the feature
-     cards take turns as you scroll.
+     The feature board: tiles light up one by one as you scroll and
+     the caption underneath follows the lit tile.
      ------------------------------------------------------------ */
-  (function bannerDeck() {
+  (function featureBoard() {
     var sec = document.querySelector("[data-banner]");
     if (!sec) return;
 
-    var cards = Array.prototype.slice.call(sec.querySelectorAll(".banner-card"));
-    var dots = sec.querySelector("#bannerDots");
-    if (!cards.length) return;
-
-    if (dots) dots.innerHTML = cards.map(function () { return "<i></i>"; }).join("");
-    var dotEls = dots ? Array.prototype.slice.call(dots.children) : [];
+    var tiles = Array.prototype.slice.call(sec.querySelectorAll(".board-tile"));
+    var caps = Array.prototype.slice.call(sec.querySelectorAll(".board-caption-item"));
+    var counter = sec.querySelector("#boardIdx");
+    if (!tiles.length) return;
 
     var top = 0, height = 0;
     function measure() {
@@ -466,27 +464,36 @@
       height = sec.offsetHeight;
     }
 
-    var lastP = -1;
+    var lastIdx = -1;
     function update() {
       var vh = window.innerHeight;
       var p = (window.scrollY - top) / Math.max(1, height - vh);
       p = Math.max(0, Math.min(1, p));
-      if (Math.abs(p - lastP) < 0.0006) return;
-      lastP = p;
 
-      sec.style.setProperty("--bp", p.toFixed(3));
-
-      /* the first 18% is just the banner shrinking, then the cards run */
-      var deckP = Math.max(0, (p - 0.16) / 0.84);
-      var n = cards.length;
+      /* the first slice is the intro, then the tiles take turns */
+      var deckP = Math.max(0, (p - 0.1) / 0.9);
+      var n = tiles.length;
       var idx = Math.min(n - 1, Math.floor(deckP * n));
 
-      cards.forEach(function (c, i) {
-        c.classList.toggle("on", i === idx);
-        c.classList.toggle("past", i < idx);
+      if (idx === lastIdx) return;
+      lastIdx = idx;
+
+      tiles.forEach(function (t, i) {
+        t.classList.toggle("on", i === idx);
+        t.classList.toggle("done", i < idx);
       });
-      dotEls.forEach(function (d, i) { d.classList.toggle("on", i === idx); });
+      caps.forEach(function (c, i) { c.classList.toggle("on", i === idx); });
+      if (counter) counter.textContent = String(idx + 1).padStart(2, "0");
     }
+
+    /* clicking a tile jumps the page to that part of the section */
+    tiles.forEach(function (t, i) {
+      t.addEventListener("click", function () {
+        var vh = window.innerHeight;
+        var span = Math.max(1, height - vh);
+        window.scrollTo(0, top + span * (0.1 + 0.9 * ((i + 0.5) / tiles.length)));
+      });
+    });
 
     measure();
     window.addEventListener("scroll", update, { passive: true });

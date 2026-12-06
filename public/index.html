@@ -127,7 +127,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-07z" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-08a" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -280,83 +280,110 @@
 
           <div class="banner-head">
             <span class="book-kicker"><i class="fas fa-bolt"></i> The handbook</span>
-            <h2>Scroll to see it all</h2>
-            <p>The banner steps back and each part of CraftynMC takes the stage.</p>
+            <h2>Every feature, on one board</h2>
+            <p>Scroll and the board lights up one part of CraftynMC at a time.</p>
           </div>
 
-          <div class="banner-stage">
-            <figure class="banner-hero" id="bannerHero">
-              <img src="/img/banner-purple.jpg" alt="CraftynMC" />
-              <span class="banner-hero-glow" aria-hidden="true"></span>
-            </figure>
-
-            <div class="banner-cards" id="bannerCards">
-          <article class="banner-card" data-card="0">
-            <div class="banner-card-icon"><i class="fas fa-rocket"></i></div>
-            <div class="banner-card-body">
-              <span class="banner-card-no">01</span>
-              <h3>FearLauncher</h3>
-              <p>One download, one login. Skin, cape, cosmetics and mods arrive already signed in.</p>
-              <ul class="banner-card-points"><li><i class="fas fa-check"></i>Android 8+ signed APK</li><li><i class="fas fa-check"></i>Auto-updating mods</li><li><i class="fas fa-check"></i>Built-in server list</li></ul>
-            </div>
-          </article>
-          <article class="banner-card" data-card="1">
-            <div class="banner-card-icon"><i class="fas fa-shirt"></i></div>
-            <div class="banner-card-body">
-              <span class="banner-card-no">02</span>
-              <h3>3D skin & cape studio</h3>
-              <p>Paint a 64x64 skin, hang a cape, spin it on a real 3D model before saving.</p>
-              <ul class="banner-card-points"><li><i class="fas fa-check"></i>Live 3D preview</li><li><i class="fas fa-check"></i>Cape toggle</li><li><i class="fas fa-check"></i>1-click apply</li></ul>
-            </div>
-          </article>
-          <article class="banner-card" data-card="2">
-            <div class="banner-card-icon"><i class="fas fa-cube"></i></div>
-            <div class="banner-card-body">
-              <span class="banner-card-no">03</span>
-              <h3>The store</h3>
-              <p>Mods, plugins, packs and shaders with real versions, download counts and ratings.</p>
-              <ul class="banner-card-points"><li><i class="fas fa-check"></i>Filters per loader</li><li><i class="fas fa-check"></i>Coin or free</li><li><i class="fas fa-check"></i>Version history</li></ul>
-            </div>
-          </article>
-          <article class="banner-card" data-card="3">
-            <div class="banner-card-icon"><i class="fas fa-ranking-star"></i></div>
-            <div class="banner-card-body">
-              <span class="banner-card-no">04</span>
-              <h3>Weekly coin races</h3>
-              <p>Top three take 1000 / 500 / 100 coins every Monday, with past winners kept.</p>
-              <ul class="banner-card-points"><li><i class="fas fa-check"></i>Resets Monday</li><li><i class="fas fa-check"></i>Past winners</li><li><i class="fas fa-check"></i>Launcher-time board</li></ul>
-            </div>
-          </article>
-          <article class="banner-card" data-card="4">
-            <div class="banner-card-icon"><i class="fas fa-comment-dots"></i></div>
-            <div class="banner-card-body">
-              <span class="banner-card-no">05</span>
-              <h3>Messages</h3>
-              <p>Group chats, reactions, quoted replies, seen ticks, typing dots and coin gifting, live.</p>
-              <ul class="banner-card-points"><li><i class="fas fa-check"></i>Real-time</li><li><i class="fas fa-check"></i>7-day cleanup</li><li><i class="fas fa-check"></i>Presence in header</li></ul>
-            </div>
-          </article>
-          <article class="banner-card" data-card="5">
-            <div class="banner-card-icon"><i class="fas fa-id-card"></i></div>
-            <div class="banner-card-body">
-              <span class="banner-card-no">06</span>
-              <h3>Profiles</h3>
-              <p>A 3D character dashboard with badges from real activity, a featured project and followers.</p>
-              <ul class="banner-card-points"><li><i class="fas fa-check"></i>Badges from data</li><li><i class="fas fa-check"></i>Featured project</li><li><i class="fas fa-check"></i>Follower lists</li></ul>
-            </div>
-          </article>
-          <article class="banner-card banner-card--login" data-card="6">
-            <div class="banner-card-icon"><i class="fas fa-right-to-bracket"></i></div>
-            <div class="banner-card-body">
-              <span class="banner-card-no">07</span>
-              <h3>Your turn</h3>
-              <p>Everything above is one account away. Sign in and the launcher, skins, coins and messages are waiting.</p>
-              <div class="banner-card-actions">
-                <button class="book-login-btn" data-booklogin="login"><i class="fas fa-right-to-bracket"></i> Log in</button>
-                <button class="book-login-btn secondary" data-booklogin="register"><i class="fas fa-user-plus"></i> Create account</button>
+          <div class="board-wrap">
+            <div class="board">
+              <div class="board-head">
+                <span class="board-brand">
+                  <img src="/logo.png?v=3" alt="" />
+                  <b>Craftyn<span>MC</span></b>
+                </span>
+                <span class="board-count"><b id="boardIdx">01</b> / 7</span>
               </div>
-            </div>
-          </article>
+
+              <div class="board-grid">
+              <button class="board-tile" data-tile="0" aria-label="FearLauncher">
+                <span class="board-tile-no">01</span>
+                <i class="fas fa-rocket"></i>
+                <b>FearLauncher</b>
+              </button>
+              <button class="board-tile" data-tile="1" aria-label="3D skin & cape studio">
+                <span class="board-tile-no">02</span>
+                <i class="fas fa-shirt"></i>
+                <b>3D skin & cape studio</b>
+              </button>
+              <button class="board-tile" data-tile="2" aria-label="The store">
+                <span class="board-tile-no">03</span>
+                <i class="fas fa-cube"></i>
+                <b>The store</b>
+              </button>
+              <button class="board-tile" data-tile="3" aria-label="Weekly coin races">
+                <span class="board-tile-no">04</span>
+                <i class="fas fa-ranking-star"></i>
+                <b>Weekly coin races</b>
+              </button>
+              <button class="board-tile" data-tile="4" aria-label="Messages">
+                <span class="board-tile-no">05</span>
+                <i class="fas fa-comment-dots"></i>
+                <b>Messages</b>
+              </button>
+              <button class="board-tile" data-tile="5" aria-label="Profiles">
+                <span class="board-tile-no">06</span>
+                <i class="fas fa-id-card"></i>
+                <b>Profiles</b>
+              </button>
+              <button class="board-tile" data-tile="6" aria-label="Coins">
+                <span class="board-tile-no">07</span>
+                <i class="fas fa-coins"></i>
+                <b>Coins</b>
+              </button>
+              </div>
+
+              <div class="board-captions">
+              <div class="board-caption-item" data-caption="0">
+                <span class="board-caption-kicker">01 · FearLauncher</span>
+                <h3>FearLauncher</h3>
+                <p>One download, one login. Skin, cape, cosmetics and mods arrive already signed in.</p>
+                <ul><li><i class="fas fa-check"></i>Android 8+ signed APK</li><li><i class="fas fa-check"></i>Auto-updating mods</li><li><i class="fas fa-check"></i>Built-in server list</li></ul>
+              </div>
+              <div class="board-caption-item" data-caption="1">
+                <span class="board-caption-kicker">02 · 3D skin & cape studio</span>
+                <h3>3D skin & cape studio</h3>
+                <p>Paint a 64x64 skin, hang a cape and spin it on a real 3D model before saving.</p>
+                <ul><li><i class="fas fa-check"></i>Live 3D preview</li><li><i class="fas fa-check"></i>Cape toggle</li><li><i class="fas fa-check"></i>1-click apply</li></ul>
+              </div>
+              <div class="board-caption-item" data-caption="2">
+                <span class="board-caption-kicker">03 · The store</span>
+                <h3>The store</h3>
+                <p>Mods, plugins, packs and shaders with real versions, download counts and ratings.</p>
+                <ul><li><i class="fas fa-check"></i>Filters per loader</li><li><i class="fas fa-check"></i>Coin or free</li><li><i class="fas fa-check"></i>Version history</li></ul>
+              </div>
+              <div class="board-caption-item" data-caption="3">
+                <span class="board-caption-kicker">04 · Weekly coin races</span>
+                <h3>Weekly coin races</h3>
+                <p>Top three take 1000 / 500 / 100 coins every Monday, with past winners kept.</p>
+                <ul><li><i class="fas fa-check"></i>Resets Monday</li><li><i class="fas fa-check"></i>Past winners</li><li><i class="fas fa-check"></i>Launcher-time board</li></ul>
+              </div>
+              <div class="board-caption-item" data-caption="4">
+                <span class="board-caption-kicker">05 · Messages</span>
+                <h3>Messages</h3>
+                <p>Group chats, reactions, quoted replies, seen ticks, typing dots and coin gifting, live.</p>
+                <ul><li><i class="fas fa-check"></i>Real-time</li><li><i class="fas fa-check"></i>7-day cleanup</li><li><i class="fas fa-check"></i>Presence in header</li></ul>
+              </div>
+              <div class="board-caption-item" data-caption="5">
+                <span class="board-caption-kicker">06 · Profiles</span>
+                <h3>Profiles</h3>
+                <p>A 3D character dashboard with badges from real activity, a featured project and followers.</p>
+                <ul><li><i class="fas fa-check"></i>Badges from data</li><li><i class="fas fa-check"></i>Featured project</li><li><i class="fas fa-check"></i>Follower lists</li></ul>
+              </div>
+              <div class="board-caption-item" data-caption="6">
+                <span class="board-caption-kicker">07 · Coins</span>
+                <h3>Coins</h3>
+                <p>Daily rewards, rewarded ads, referrals and leaderboard prizes, all in your wallet history.</p>
+                <ul><li><i class="fas fa-check"></i>Daily streak</li><li><i class="fas fa-check"></i>50 per ad</li><li><i class="fas fa-check"></i>Full history</li></ul>
+              </div>
+              </div>
+
+              <div class="board-foot">
+                <span class="board-hint"><i class="fas fa-arrow-down"></i> keep scrolling</span>
+                <span class="board-login">
+                  <button class="book-login-btn" data-booklogin="login"><i class="fas fa-right-to-bracket"></i> Log in</button>
+                  <button class="book-login-btn secondary" data-booklogin="register"><i class="fas fa-user-plus"></i> Create account</button>
+                </span>
+              </div>
             </div>
           </div>
 
@@ -1875,7 +1902,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-07z</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-08a</div>
   </main>
 </div>
 
@@ -1960,8 +1987,8 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-07z"></script>
-<script src="/js/scroll-fx.js?v=2026-12-07z"></script>
-  <script src="/js/smooth.js?v=2026-12-07z" defer></script>
+<script src="/js/app-main.js?v=2026-12-08a"></script>
+<script src="/js/scroll-fx.js?v=2026-12-08a"></script>
+  <script src="/js/smooth.js?v=2026-12-08a" defer></script>
 </body>
 </html>
