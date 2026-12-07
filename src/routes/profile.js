@@ -60,6 +60,22 @@ function profilePayload(user) {
         favouriteMode: user.favouriteMode || "",
         accent: user.accent || "violet",
         banner: user.banner || "bloom",
+        pronouns: user.pronouns || "",
+        favouriteBlock: user.favouriteBlock || "",
+        favouriteMob: user.favouriteMob || "",
+        timezone: user.timezone || "",
+        discordTag: user.discordTag || "",
+        languages: user.languages || [],
+        lookingFor: user.lookingFor || [],
+        avatarFrame: user.avatarFrame || "none",
+        cardTheme: user.cardTheme || "bloom",
+        layout: user.layout || "hero",
+        privacy: {
+            followers: !(user.privacy && user.privacy.followers === false),
+            coins: !(user.privacy && user.privacy.coins === false),
+            joined: !(user.privacy && user.privacy.joined === false),
+            activity: !(user.privacy && user.privacy.activity === false),
+        },
         links: {
             youtube: (user.links && user.links.youtube) || "",
             discord: (user.links && user.links.discord) || "",
@@ -162,7 +178,32 @@ router.put("/api/profile", requireAuth, async (req, res) => {
         };
     }
 
-    const { featuredProject, notifyPrefs } = req.body || {};
+    const body = req.body || {};
+
+    /* profile customisation block */
+    const clean = function (v, n) { return String(v == null ? "" : v).slice(0, n); };
+    const list = function (v, n) { return Array.isArray(v) ? v.slice(0, n).map(function (x) { return String(x).slice(0, 24); }) : []; };
+
+    if (body.pronouns !== undefined) req.user.pronouns = clean(body.pronouns, 24);
+    if (body.favouriteBlock !== undefined) req.user.favouriteBlock = clean(body.favouriteBlock, 24);
+    if (body.favouriteMob !== undefined) req.user.favouriteMob = clean(body.favouriteMob, 24);
+    if (body.timezone !== undefined) req.user.timezone = clean(body.timezone, 40);
+    if (body.discordTag !== undefined) req.user.discordTag = clean(body.discordTag, 40);
+    if (body.languages !== undefined) req.user.languages = list(body.languages, 5);
+    if (body.lookingFor !== undefined) req.user.lookingFor = list(body.lookingFor, 6);
+    if (body.avatarFrame !== undefined) req.user.avatarFrame = clean(body.avatarFrame, 16) || "none";
+    if (body.cardTheme !== undefined) req.user.cardTheme = clean(body.cardTheme, 16) || "bloom";
+    if (body.layout !== undefined) req.user.layout = clean(body.layout, 12) === "compact" ? "compact" : "hero";
+    if (body.privacy && typeof body.privacy === "object") {
+        req.user.privacy = {
+            followers: body.privacy.followers !== false,
+            coins: body.privacy.coins !== false,
+            joined: body.privacy.joined !== false,
+            activity: body.privacy.activity !== false,
+        };
+    }
+
+    const { featuredProject, notifyPrefs } = body;
 
     if (featuredProject && typeof featuredProject === "object") {
         req.user.featuredProject = {

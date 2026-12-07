@@ -27,6 +27,23 @@ const UserSchema = new mongoose.Schema(
         region: { type: String, default: "", maxlength: 24 },
         favouriteMode: { type: String, default: "", maxlength: 24 },
         accent: { type: String, default: "violet", maxlength: 16 },
+        /* profile customisation */
+        pronouns: { type: String, default: "", maxlength: 24 },
+        favouriteBlock: { type: String, default: "", maxlength: 24 },
+        favouriteMob: { type: String, default: "", maxlength: 24 },
+        timezone: { type: String, default: "", maxlength: 40 },
+        discordTag: { type: String, default: "", maxlength: 40 },
+        languages: { type: [String], default: [] },
+        lookingFor: { type: [String], default: [] },
+        avatarFrame: { type: String, default: "none", maxlength: 16 },
+        cardTheme: { type: String, default: "bloom", maxlength: 16 },
+        layout: { type: String, default: "hero", maxlength: 12 },
+        privacy: {
+            followers: { type: Boolean, default: true },
+            coins: { type: Boolean, default: true },
+            joined: { type: Boolean, default: true },
+            activity: { type: Boolean, default: true },
+        },
         banner: { type: String, default: "bloom", maxlength: 16 },
         links: {
             youtube: { type: String, default: "", maxlength: 120 },

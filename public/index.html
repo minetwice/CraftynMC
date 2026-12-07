@@ -127,7 +127,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-08c" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-08d" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -1106,6 +1106,47 @@
             <button class="banner-swatch bn-midnight" data-banner="midnight">Midnight</button>
           </div>
 
+          <div class="card-header" style="margin:22px 0 12px"><div class="card-title"><i class="fas fa-user-pen"></i> About you</div></div>
+          <div class="grid-2" style="gap:12px">
+            <div><label class="field-label">Pronouns</label><input id="custPronouns" placeholder="he/him, she/her, they/them" maxlength="24" /></div>
+            <div><label class="field-label">Timezone</label><input id="custTimezone" placeholder="IST (UTC+5:30)" maxlength="40" /></div>
+            <div><label class="field-label">Favourite block</label><input id="custBlock" placeholder="deepslate" maxlength="24" /></div>
+            <div><label class="field-label">Favourite mob</label><input id="custMob" placeholder="allay" maxlength="24" /></div>
+          </div>
+          <label class="field-label">Languages</label>
+          <input id="custLanguages" placeholder="Hindi, English" maxlength="120" />
+          <label class="field-label">Discord tag</label>
+          <input id="custDiscordTag" placeholder="name#0000 or @name" maxlength="40" />
+
+          <label class="field-label">Open to</label>
+          <div class="chip-pick" id="custLooking">
+            <button type="button" data-look="PvP">PvP</button>
+            <button type="button" data-look="Building">Building</button>
+            <button type="button" data-look="Redstone">Redstone</button>
+            <button type="button" data-look="Modding">Modding</button>
+            <button type="button" data-look="Speedrun">Speedrun</button>
+            <button type="button" data-look="Survival">Survival</button>
+          </div>
+
+          <div class="card-header" style="margin:22px 0 12px"><div class="card-title"><i class="fas fa-palette"></i> Look</div></div>
+          <label class="field-label">Avatar frame</label>
+          <div class="swatches" id="custFrames"></div>
+          <label class="field-label">Card theme</label>
+          <div class="swatches" id="custThemes"></div>
+          <label class="field-label">Layout</label>
+          <select id="custLayout">
+            <option value="hero">Hero (big banner)</option>
+            <option value="compact">Compact (smaller card)</option>
+          </select>
+
+          <div class="card-header" style="margin:22px 0 12px"><div class="card-title"><i class="fas fa-eye-slash"></i> What people see</div></div>
+          <div class="pref-list">
+            <label class="pref"><input type="checkbox" id="privFollowers" checked /> Followers</label>
+            <label class="pref"><input type="checkbox" id="privCoins" checked /> Coins</label>
+            <label class="pref"><input type="checkbox" id="privJoined" checked /> Join date</label>
+            <label class="pref"><input type="checkbox" id="privActivity" checked /> Activity</label>
+          </div>
+
           <div class="card-header" style="margin:22px 0 12px"><div class="card-title"><i class="fas fa-thumbtack"></i> Featured project</div></div>
           <div class="grid-2" style="gap:12px">
             <div><label class="field-label">Project name</label><input id="featName" placeholder="My skyblock map" maxlength="60" /></div>
@@ -1228,6 +1269,7 @@
 
           <div class="pl-stats" id="pdmStats"></div>
           <div class="pdm-badges" id="pdmBadges"></div>
+          <div class="pdm-extra" id="pdmExtra" hidden></div>
           <div class="pdm-featured" id="pdmFeatured" hidden></div>
           <div class="pl-links" id="pdmLinks"></div>
 
@@ -1826,7 +1868,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-08c</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-08d</div>
   </main>
 </div>
 
@@ -1911,8 +1953,8 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-08c"></script>
-<script src="/js/scroll-fx.js?v=2026-12-08c"></script>
-  <script src="/js/smooth.js?v=2026-12-08c" defer></script>
+<script src="/js/app-main.js?v=2026-12-08d"></script>
+<script src="/js/scroll-fx.js?v=2026-12-08d"></script>
+  <script src="/js/smooth.js?v=2026-12-08d" defer></script>
 </body>
 </html>

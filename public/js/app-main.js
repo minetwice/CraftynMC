@@ -1126,6 +1126,22 @@ async function saveCustomization() {
     favouriteMode: custVal("custMode"),
     accent: custState.accent,
     banner: custState.banner,
+    pronouns: (document.getElementById("custPronouns") || {}).value || "",
+    timezone: (document.getElementById("custTimezone") || {}).value || "",
+    favouriteBlock: (document.getElementById("custBlock") || {}).value || "",
+    favouriteMob: (document.getElementById("custMob") || {}).value || "",
+    discordTag: (document.getElementById("custDiscordTag") || {}).value || "",
+    languages: String((document.getElementById("custLanguages") || {}).value || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean),
+    lookingFor: Array.prototype.slice.call(document.querySelectorAll("[data-look].on")).map(function (b) { return b.getAttribute("data-look"); }),
+    avatarFrame: (document.querySelector("[data-frame].on") || {}).getAttribute ? document.querySelector("[data-frame].on").getAttribute("data-frame") : "none",
+    cardTheme: (document.querySelector("[data-theme].on") || {}).getAttribute ? document.querySelector("[data-theme].on").getAttribute("data-theme") : "bloom",
+    layout: (document.getElementById("custLayout") || {}).value || "hero",
+    privacy: {
+      followers: !!(document.getElementById("privFollowers") || {}).checked,
+      coins: !!(document.getElementById("privCoins") || {}).checked,
+      joined: !!(document.getElementById("privJoined") || {}).checked,
+      activity: !!(document.getElementById("privActivity") || {}).checked,
+    },
     featuredProject: {
       name: custVal("featName"),
       category: custVal("featCat"),
@@ -1452,6 +1468,34 @@ async function openPlayerDashboard(username) {
     document.getElementById("pdmStats").innerHTML = stats.map(function (x) {
       return '<span><i class="fas ' + x[0] + '"></i> ' + x[1] + "</span>";
     }).join("");
+
+    /* card theme + avatar frame + the extra profile details */
+    var card = document.querySelector(".pdm");
+    if (card) {
+      card.setAttribute("data-theme", p.cardTheme || "bloom");
+      card.setAttribute("data-layout", p.layout === "compact" ? "compact" : "hero");
+    }
+    var faceBox = document.getElementById("pdmFace");
+    if (faceBox) faceBox.setAttribute("data-frame", p.avatarFrame || "none");
+
+    var extra = [];
+    if (p.pronouns) extra.push('<span class="pdm-tag"><i class="fas fa-quote-left"></i>' + p.pronouns + "</span>");
+    if (p.timezone) extra.push('<span class="pdm-tag"><i class="fas fa-clock"></i>' + p.timezone + "</span>");
+    if (p.favouriteBlock) extra.push('<span class="pdm-tag"><i class="fas fa-cube"></i>' + p.favouriteBlock + "</span>");
+    if (p.favouriteMob) extra.push('<span class="pdm-tag"><i class="fas fa-paw"></i>' + p.favouriteMob + "</span>");
+    (p.languages || []).forEach(function (l) { extra.push('<span class="pdm-tag"><i class="fas fa-language"></i>' + l + "</span>"); });
+    (p.lookingFor || []).forEach(function (l) { extra.push('<span class="pdm-tag pdm-tag--look"><i class="fas fa-crosshairs"></i>' + l + "</span>"); });
+    if (p.discordTag) extra.push('<span class="pdm-tag"><i class="fab fa-discord"></i>' + p.discordTag + "</span>");
+
+    var extraBox = document.getElementById("pdmExtra");
+    if (extraBox) { extraBox.innerHTML = extra.join(""); extraBox.hidden = extra.length === 0; }
+
+    /* privacy: hide what the player asked to keep private */
+    var priv = p.privacy || {};
+    if (priv.coins === false) {
+      var coinStat = document.querySelector("#pdmStats [data-stat='coins']");
+      if (coinStat) coinStat.hidden = true;
+    }
 
     var badges = p.badges || [];
     var bEl = document.getElementById("pdmBadges");
@@ -2373,12 +2417,50 @@ function startChatStream() {
 }
 
 /* ---------- studio: featured project + notification prefs ---------- */
+var STUDIO_FRAMES = ["none", "violet", "cyan", "lime", "gold", "rose"];
+var STUDIO_THEMES = ["bloom", "aurora", "ember", "ocean", "mono", "neon"];
+
 function studioExtraFill(p) {
   var f = p.featuredProject || {};
   var set = function (id, v) { var el = document.getElementById(id); if (el) el.value = v || ""; };
   set("featName", f.name);
   set("featCat", f.category);
   set("featLink", f.link);
+
+  /* the newer customisation fields */
+  var setVal = function (id, v) { var el = document.getElementById(id); if (el) el.value = v || ""; };
+  setVal("custPronouns", p.pronouns);
+  setVal("custTimezone", p.timezone);
+  setVal("custBlock", p.favouriteBlock);
+  setVal("custMob", p.favouriteMob);
+  setVal("custDiscordTag", p.discordTag);
+  setVal("custLanguages", (p.languages || []).join(", "));
+
+  var layoutEl = document.getElementById("custLayout");
+  if (layoutEl) layoutEl.value = p.layout === "compact" ? "compact" : "hero";
+
+  document.querySelectorAll("[data-look]").forEach(function (b) {
+    b.classList.toggle("on", (p.lookingFor || []).indexOf(b.getAttribute("data-look")) !== -1);
+  });
+
+  var frames = document.getElementById("custFrames");
+  if (frames) {
+    frames.innerHTML = STUDIO_FRAMES.map(function (f) {
+      return '<button type="button" class="swatch frame-' + f + (p.avatarFrame === f ? " on" : "") + '" data-frame="' + f + '" title="' + f + '"></button>';
+    }).join("");
+  }
+  var themes = document.getElementById("custThemes");
+  if (themes) {
+    themes.innerHTML = STUDIO_THEMES.map(function (t) {
+      return '<button type="button" class="swatch theme-' + t + (p.cardTheme === t ? " on" : "") + '" data-theme="' + t + '" title="' + t + '"></button>';
+    }).join("");
+  }
+
+  var priv = p.privacy || {};
+  ["followers", "coins", "joined", "activity"].forEach(function (k) {
+    var el = document.getElementById("priv" + k.charAt(0).toUpperCase() + k.slice(1));
+    if (el) el.checked = priv[k] !== false;
+  });
 
   var prefs = p.notifyPrefs || {};
   var chk = function (id, v) { var el = document.getElementById(id); if (el) el.checked = v !== false; };
@@ -3587,6 +3669,24 @@ document.addEventListener("click", async function (e) {
     e.target.closest("#installApp").hidden = true;
     return;
   }
+});
+
+
+document.addEventListener("click", function (e) {
+  var fr = e.target.closest && e.target.closest("[data-frame]");
+  if (fr) {
+    document.querySelectorAll("[data-frame]").forEach(function (b) { b.classList.remove("on"); });
+    fr.classList.add("on");
+    return;
+  }
+  var th = e.target.closest && e.target.closest("[data-theme]");
+  if (th) {
+    document.querySelectorAll("[data-theme]").forEach(function (b) { b.classList.remove("on"); });
+    th.classList.add("on");
+    return;
+  }
+  var lk = e.target.closest && e.target.closest("[data-look]");
+  if (lk) { lk.classList.toggle("on"); return; }
 });
 
 async function loadDashboard() {
