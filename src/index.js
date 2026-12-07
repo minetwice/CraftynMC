@@ -24,6 +24,8 @@ const chatRoutes = require("./routes/chat");
 const friendRoutes = require("./routes/friends");
 const announcementRoutes = require("./routes/announcement");
 const gateRoutes = require("./routes/gate");
+const questRoutes = require("./routes/quests");
+const reportRoutes = require("./routes/reports");
 const leaderboardRoutes = require("./routes/leaderboard");
 const followRoutes = require("./routes/follow");
 const notificationRoutes = require("./routes/notifications");
@@ -538,6 +540,8 @@ async function main() {
     app.use(friendRoutes);
     app.use(announcementRoutes);
     app.use(gateRoutes);
+    app.use(questRoutes);
+    app.use(reportRoutes);
     app.use(noSqlGuard);
 
     // Per-IP limits on the sensitive endpoints.

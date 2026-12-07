@@ -5,6 +5,7 @@ const User = require("../models/User");
 const DailyStat = require("../models/DailyStat");
 const CoinTransaction = require("../models/CoinTransaction");
 const Review = require("../models/Review");
+const Report = require("../models/Report");
 const { requireAuth } = require("../middleware/requireAuth");
 const { todayKey } = require("../utils/dailyStats");
 
@@ -309,6 +310,46 @@ router.post("/admin/feedback/read", requireAuth, isAdmin, async (req, res) => {
         res.json({ success: true, marked: r.modifiedCount || 0 });
     } catch (err) {
         res.status(500).json({ error: "Failed to mark feedback read." });
+    }
+});
+
+/* GET /admin/reports — open player reports, newest first */
+router.get("/admin/reports", requireAuth, isAdmin, async (req, res) => {
+    try {
+        const status = ["open", "resolved", "dismissed"].includes(String(req.query.status)) ? req.query.status : "open";
+        const rows = await Report.find({ status }).sort({ createdAt: -1 }).limit(100).lean();
+        res.json({
+            total: rows.length,
+            items: rows.map((r) => ({
+                id: String(r._id),
+                targetType: r.targetType,
+                targetId: r.targetId,
+                targetName: r.targetName,
+                reason: r.reason,
+                details: r.details,
+                reporter: r.reporter,
+                status: r.status,
+                at: r.createdAt,
+            })),
+        });
+    } catch (e) {
+        res.status(500).json({ error: "Could not load reports." });
+    }
+});
+
+/* POST /admin/reports/:id/resolve { status } */
+router.post("/admin/reports/:id/resolve", requireAuth, isAdmin, async (req, res) => {
+    try {
+        const status = req.body && req.body.status === "dismissed" ? "dismissed" : "resolved";
+        const row = await Report.findByIdAndUpdate(
+            req.params.id,
+            { status, handledBy: req.user.username, handledAt: new Date() },
+            { new: true }
+        );
+        if (!row) return res.status(404).json({ error: "Report not found." });
+        res.json({ success: true });
+    } catch (e) {
+        res.status(500).json({ error: "Could not update the report." });
     }
 });
 

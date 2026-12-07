@@ -523,7 +523,8 @@ function showSection(sectionId) {
   if (sectionId === "leaderboard") loadLeaderboard();
   if (sectionId === "earn") loadEarn();
   if (sectionId === "admin-dashboard") loadAnalytics();
-  if (sectionId === "admin-feedback") loadFeedback(1);
+  if (sectionId === "admin-feedback") { loadFeedback(1); loadReports(); }
+  if (sectionId === "quests") loadQuests();
   if (sectionId === "admin-users") loadUsersList();
   if (sectionId === "admin-bans") loadBanList();
   if (sectionId === "admin-assets") loadAdminAssets();
@@ -3411,6 +3412,182 @@ document.addEventListener("click", function (e) {
   }, 260);
 });
 
+
+
+/* ============================================================
+   DAILY QUESTS
+   ============================================================ */
+async function loadQuests() {
+  var box = document.getElementById("questList");
+  var token = getToken();
+  if (!box) return;
+  if (!token) { box.innerHTML = '<div class="search-empty">Sign in to see today\'s quests.</div>'; return; }
+
+  try {
+    var r = await fetch(API + "/api/quests", { headers: { Authorization: "Bearer " + token } });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "failed");
+    var list = d.quests || [];
+
+    box.innerHTML = list.map(function (q) {
+      var pct = Math.round((q.progress / q.goal) * 100);
+      var btn = q.claimed
+        ? '<span class="quest-done"><i class="fas fa-check"></i> Claimed</span>'
+        : q.done
+          ? '<button class="quest-claim" data-quest="' + q.id + '">Claim ' + q.coins + ' <i class="fas fa-coins"></i></button>'
+          : '<span class="quest-progress">' + q.progress + " / " + q.goal + "</span>";
+      return '<div class="quest-row' + (q.claimed ? " claimed" : "") + '">' +
+        '<div class="quest-icon"><i class="fas ' + q.icon + '"></i></div>' +
+        '<div class="quest-body"><b>' + q.title + '</b>' +
+        '<div class="quest-bar"><span style="width:' + pct + '%"></span></div></div>' + btn + '</div>';
+    }).join("") || '<div class="search-empty">No quests today.</div>';
+  } catch (e) {
+    box.innerHTML = '<div class="search-empty">Could not load quests.</div>';
+  }
+}
+
+async function claimQuest(id) {
+  var token = getToken();
+  if (!token) return;
+  try {
+    var r = await fetch(API + "/api/quests/" + encodeURIComponent(id) + "/claim", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token },
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "failed");
+    roleToast("+" + d.coins + " coins");
+    var c = document.getElementById("dashCoins");
+    if (c && d.balance != null) c.textContent = fmtNum(d.balance);
+    loadQuests();
+  } catch (e) {
+    roleToast(e.message || "Could not claim.");
+  }
+}
+
+/* ============================================================
+   REPORTS
+   ============================================================ */
+var reportTarget = null;
+
+function openReport(type, id, name) {
+  reportTarget = { type: type, id: id || "", name: name || "" };
+  var m = document.getElementById("reportModal");
+  if (!m) return;
+  var t = document.getElementById("reportTarget");
+  if (t) t.textContent = "Reporting: " + (name || id || "this item");
+  var msg = document.getElementById("reportMsg");
+  if (msg) { msg.className = "msg"; msg.textContent = ""; }
+  m.classList.add("active");
+}
+function closeReport() {
+  var m = document.getElementById("reportModal");
+  if (m) m.classList.remove("active");
+}
+window.closeReport = closeReport;
+
+async function submitReport() {
+  var token = getToken();
+  var msg = document.getElementById("reportMsg");
+  if (!token) { if (msg) { msg.className = "msg error"; msg.textContent = "Sign in to report."; } return; }
+  if (!reportTarget) return;
+
+  var reason = (document.getElementById("reportReason") || {}).value || "Other";
+  var details = (document.getElementById("reportDetails") || {}).value || "";
+
+  try {
+    var r = await fetch(API + "/api/report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ targetType: reportTarget.type, targetId: reportTarget.id, targetName: reportTarget.name, reason: reason, details: details }),
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "failed");
+    if (msg) { msg.className = "msg success"; msg.textContent = "Thanks — the team will look at it."; }
+    setTimeout(closeReport, 900);
+  } catch (e) {
+    if (msg) { msg.className = "msg error"; msg.textContent = e.message || "Could not send."; }
+  }
+}
+
+/* ============================================================
+   ADMIN: player reports
+   ============================================================ */
+async function loadReports() {
+  var box = document.getElementById("repList");
+  var token = getToken();
+  if (!box || !token) return;
+  try {
+    var r = await fetch(API + "/admin/reports", { headers: { Authorization: "Bearer " + token } });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "failed");
+    var rows = d.items || [];
+    box.innerHTML = rows.length ? rows.map(function (x) {
+      return '<div class="fb-row unread" data-rep="' + x.id + '">' +
+        '<span class="fb-dot"></span>' +
+        '<span class="fb-main"><span class="fb-subject"><b>' + (x.reporter || "player") + '</b>' +
+        '<em>' + (x.reason || "report") + '</em><em>' + (x.targetName || x.targetType) + '</em></span>' +
+        (x.details ? '<p>' + x.details + '</p>' : "") +
+        '<time>' + new Date(x.at).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) + '</time></span>' +
+        '<button class="quest-claim" data-resolve="' + x.id + '">Resolve</button></div>';
+    }).join("") : '<div class="search-empty">No open reports.</div>';
+  } catch (e) {
+    box.innerHTML = '<div class="search-empty">Could not load reports.</div>';
+  }
+}
+
+async function resolveReport(id) {
+  var token = getToken();
+  if (!token) return;
+  try {
+    await fetch(API + "/admin/reports/" + encodeURIComponent(id) + "/resolve", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ status: "resolved" }),
+    });
+    loadReports();
+  } catch (e) {}
+}
+
+/* ============================================================
+   PWA
+   ============================================================ */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/sw.js").catch(function () {});
+  });
+}
+
+var deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", function (e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  var btn = document.getElementById("installApp");
+  if (btn) btn.hidden = false;
+});
+
+
+document.addEventListener("click", async function (e) {
+  var q = e.target.closest && e.target.closest("[data-quest]");
+  if (q) { claimQuest(q.getAttribute("data-quest")); return; }
+
+  if (e.target.closest && e.target.closest("#projReport")) {
+    openReport("asset", projCurrent || "", (document.getElementById("projName") || {}).textContent || "");
+    return;
+  }
+  if (e.target.closest && e.target.closest("#reportSubmit")) { submitReport(); return; }
+
+  var res = e.target.closest && e.target.closest("[data-resolve]");
+  if (res) { resolveReport(res.getAttribute("data-resolve")); return; }
+
+  if (e.target.closest && e.target.closest("#installApp")) {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt = null;
+    e.target.closest("#installApp").hidden = true;
+    return;
+  }
+});
 
 async function loadDashboard() {
   const token = getToken();

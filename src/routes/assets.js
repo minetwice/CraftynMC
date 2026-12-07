@@ -4,6 +4,7 @@ const path = require("path");
 const fs = require("fs");
 
 const Asset = require("../models/Asset");
+const { bumpQuest } = require("../utils/quests");
 const { requireAuth } = require("../middleware/requireAuth");
 
 const router = express.Router();
@@ -380,6 +381,7 @@ router.post("/api/assets/:id/download", requireAuth, async (req, res) => {
 
         asset.downloadsCount = (asset.downloadsCount || 0) + 1;
         await asset.save();
+        bumpQuest(req.user.username, "download");
 
         // Hand over a URL that downloads immediately — no Drive warning page.
         let downloadUrl = asset.downloadUrl;

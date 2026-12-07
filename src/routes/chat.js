@@ -5,6 +5,7 @@ const Group = require("../models/Group");
 const User = require("../models/User");
 const CoinTransaction = require("../models/CoinTransaction");
 const { notify } = require("../utils/notify");
+const { bumpQuest } = require("../utils/quests");
 const { requireAuth } = require("../middleware/requireAuth");
 
 const router = express.Router();
@@ -391,6 +392,7 @@ router.post("/api/chat/:username", requireAuth, async (req, res) => {
         const msg = await Message.create({ conversation: key, from: me, to: target.username, text, expireAt, replyTo: reply });
         await Message.updateMany({ conversation: key }, { expireAt }).catch(() => {});
 
+        bumpQuest(me, "message");
         push(target.username, "message", { conversation: key, from: me, text, at: msg.createdAt });
         res.json({ success: true, message: shape(msg.toObject(), me), expiresAt: expireAt });
     } catch (err) {

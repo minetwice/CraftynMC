@@ -4,6 +4,7 @@ const Review = require("../models/Review");
 const Asset = require("../models/Asset");
 const { requireAuth } = require("../middleware/requireAuth");
 const { notify } = require("../utils/notify");
+const { bumpQuest } = require("../utils/quests");
 
 const router = express.Router();
 router.use(express.json());
@@ -60,6 +61,8 @@ router.post("/api/assets/:id/reviews", requireAuth, async (req, res) => {
             { upsert: true, new: true }
         );
 
+        bumpQuest(req.user.username, "review");
+
         const agg = await refreshAssetRating(asset._id);
 
         // Tell the creator (never notify someone about their own review).
@@ -88,6 +91,34 @@ router.delete("/api/assets/:id/reviews", requireAuth, async (req, res) => {
         res.json({ success: true, avg: agg.avg, count: agg.count });
     } catch (err) {
         res.status(500).json({ error: "Failed to delete the review." });
+    }
+});
+
+/* POST /api/assets/:id/reviews/:reviewId/reply — the uploader (or an admin) answers */
+router.post("/api/assets/:id/reviews/:reviewId/reply", requireAuth, async (req, res) => {
+    try {
+        const asset = await Asset.findById(req.params.id).select("uploadedBy name");
+        if (!asset) return res.status(404).json({ error: "Project not found." });
+
+        const isOwner = String(asset.uploadedBy || "").toLowerCase() === String(req.user.username).toLowerCase();
+        const isAdminUser = req.user.role === "admin" || req.user.role === "superadmin";
+        if (!isOwner && !isAdminUser) {
+            return res.status(403).json({ error: "Only the uploader can reply." });
+        }
+
+        const text = String((req.body && req.body.text) || "").trim().slice(0, 500);
+        if (!text) return res.status(400).json({ error: "Write a reply first." });
+
+        const review = await Review.findById(req.params.reviewId);
+        if (!review) return res.status(404).json({ error: "Review not found." });
+
+        review.reply = { text, by: req.user.username, at: new Date() };
+        await review.save();
+
+        notify(review.username, "review", "Reply from " + req.user.username, text.slice(0, 120), "/").catch(function () {});
+        res.json({ success: true, reply: review.reply });
+    } catch (e) {
+        res.status(500).json({ error: "Could not post the reply." });
     }
 });
 
