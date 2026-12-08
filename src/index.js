@@ -7,6 +7,7 @@ const cors = require("cors");
 
 const { connectDB } = require("./db");
 const { ensureSuperAdmin } = require("./utils/ensureSuperAdmin");
+const { seedStore } = require("./utils/seedStore");
 const { loadOrCreateKeypair } = require("./utils/keys");
 const User = require("./models/User");
 const Asset = require("./models/Asset");
@@ -402,6 +403,9 @@ async function main() {
 
     /* the owner account must always be able to get in */
     ensureSuperAdmin().catch(function () {});
+
+    /* bundled projects (like the Magic Fruits pack) appear in the store by themselves */
+    seedStore().catch(function () {});
     const keys = loadOrCreateKeypair();
 
     const publicBaseUrl = process.env.PUBLIC_BASE_URL || `http://localhost:${process.env.PORT || 3000}`;
