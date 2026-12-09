@@ -27,6 +27,7 @@ const announcementRoutes = require("./routes/announcement");
 const gateRoutes = require("./routes/gate");
 const questRoutes = require("./routes/quests");
 const reportRoutes = require("./routes/reports");
+const activityRoutes = require("./routes/activity");
 const leaderboardRoutes = require("./routes/leaderboard");
 const followRoutes = require("./routes/follow");
 const notificationRoutes = require("./routes/notifications");
@@ -546,6 +547,7 @@ async function main() {
     app.use(gateRoutes);
     app.use(questRoutes);
     app.use(reportRoutes);
+    app.use(activityRoutes);
     app.use(noSqlGuard);
 
     // Per-IP limits on the sensitive endpoints.

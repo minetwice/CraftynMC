@@ -522,7 +522,7 @@ function showSection(sectionId) {
   if (sectionId === "messages") { loadInbox(); if (dmActive) dmLoadThread(dmActive); }
   if (sectionId === "leaderboard") loadLeaderboard();
   if (sectionId === "earn") loadEarn();
-  if (sectionId === "admin-dashboard") loadAnalytics();
+  if (sectionId === "admin-dashboard") { loadAnalytics(); loadActivity(7); }
   if (sectionId === "admin-feedback") { loadFeedback(1); loadReports(); }
   if (sectionId === "quests") loadQuests();
   if (sectionId === "admin-users") loadUsersList();
@@ -3728,6 +3728,64 @@ function assetArt(a, iconClass) {
   }
   return '<div class="shop-item-image"><i class="fas ' + iconClass + '"></i></div>';
 }
+
+
+/* ============================================================
+   DAILY ACTIVITY — who came online, and the day by day numbers
+   ============================================================ */
+async function loadActivity(days) {
+  var token = getToken();
+  var dayBox = document.getElementById("actDays");
+  var todayBox = document.getElementById("actToday");
+  var totals = document.getElementById("actTotals");
+  if (!dayBox || !token) return;
+
+  try {
+    var r = await fetch(API + "/admin/activity?days=" + (days || 7), { headers: { Authorization: "Bearer " + token } });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "failed");
+
+    var t = d.totals || {};
+    if (totals) totals.innerHTML = '<i class="fas fa-users"></i> ' + fmtNum(t.playersToday || 0) + " today · " + fmtNum(t.onlineNow || 0) + " online now";
+
+    var daily = d.daily || [];
+    dayBox.innerHTML = daily.length ? daily.map(function (x) {
+      return '<div class="act-row"><b>' + x.day.slice(5) + '</b>' +
+        '<span>' + fmtNum(x.players || 0) + ' players</span>' +
+        '<span>' + fmtNum(x.guests || 0) + ' guests</span>' +
+        '<span class="act-visits">' + fmtNum(x.visits || 0) + ' visits</span></div>';
+    }).join("") : '<div class="search-empty">No visits recorded yet.</div>';
+
+    var rows = d.today || [];
+    todayBox.innerHTML = rows.length ? rows.map(function (u) {
+      /* the initial always sits underneath, so a missing skin never leaves a hole */
+      var initial = String(u.username).charAt(0).toUpperCase();
+      var face = '<b>' + initial + '</b>' +
+        (u.headUrl ? '<img alt="" src="' + u.headUrl + '" onerror="this.remove()">' : '');
+      return '<div class="act-person">' +
+        '<span class="act-face' + (u.online ? " on" : "") + '">' + face + '</span>' +
+        '<span class="act-name">' + (u.guest ? "Guest" : u.username) + '</span>' +
+        '<span class="act-meta">' + fmtNum(u.visits || 1) + '× · ' + (u.source || "web") + '</span>' +
+        '<time>' + new Date(u.lastSeen).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) + '</time></div>';
+    }).join("") : '<div class="search-empty">Nobody yet today.</div>';
+  } catch (e) {
+    if (dayBox) dayBox.innerHTML = '<div class="search-empty">Could not load activity.</div>';
+    if (todayBox) todayBox.innerHTML = "";
+  }
+}
+
+
+/* record the visit for today's analytics (guests count too) */
+(function pingVisit() {
+  try {
+    var token = getToken();
+    fetch(API + "/api/visit", {
+      method: "POST",
+      headers: token ? { "Content-Type": "application/json", Authorization: "Bearer " + token } : { "Content-Type": "application/json" },
+      body: JSON.stringify({ source: "web" }),
+    }).catch(function () {});
+  } catch (e) {}
+})();
 
 async function loadDashboard() {
   const token = getToken();
