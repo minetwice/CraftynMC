@@ -3689,6 +3689,15 @@ window.addEventListener("beforeinstallprompt", function (e) {
 
 
 document.addEventListener("click", async function (e) {
+  var adc = e.target.closest && e.target.closest("[data-adclose]");
+  if (adc) {
+    var card = adc.closest(".ad-card, .ad-shop");
+    var grid = adc.closest('[id$="Container"]');
+    if (grid) adDismissedGrids.add(grid);
+    dismissAd(adc.getAttribute("data-adclose"), card);
+    return;
+  }
+
   var q = e.target.closest && e.target.closest("[data-quest]");
   if (q) { claimQuest(q.getAttribute("data-quest")); return; }
 
@@ -3849,6 +3858,142 @@ function startOnlineRefresh() {
     if (sec && sec.classList.contains("active")) loadOnline();
   }, 30000);
 }
+
+
+/* ============================================================
+   ADS — one labelled slot per view, never a popup
+   ============================================================ */
+var adsCache = null;
+
+function adDismissed(id) {
+  try { return localStorage.getItem("adDismissed:" + id) === "1"; } catch (e) { return false; }
+}
+function dismissAd(id, el) {
+  try { localStorage.setItem("adDismissed:" + id, "1"); } catch (e) {}
+  if (el && el.parentNode) el.parentNode.removeChild(el);
+}
+
+async function loadAds() {
+  if (adsCache) return adsCache;
+  try {
+    var r = await fetch(API + "/api/ads");
+    adsCache = await r.json();
+  } catch (e) {
+    adsCache = { enabled: false, house: [] };
+  }
+  return adsCache;
+}
+
+function adCardHtml(ad, compact) {
+  return '<div class="ad-card' + (compact ? " ad-card--compact" : "") + '" data-ad="' + ad.id + '">' +
+    '<span class="ad-tag">Ad</span>' +
+    '<div class="ad-icon"><i class="fas ' + (ad.icon || "fa-bullhorn") + '"></i></div>' +
+    '<div class="ad-body">' +
+    '<span class="ad-kicker">' + (ad.kicker || "Sponsored") + '</span>' +
+    '<b>' + ad.title + '</b>' +
+    '<p>' + ad.text + '</p>' +
+    '</div>' +
+    '<div class="ad-actions">' +
+    '<a class="ad-cta" href="' + ad.url + '"' + (ad.url.indexOf("http") === 0 ? ' target="_blank" rel="noopener noreferrer sponsored"' : "") + '>' + ad.cta + '</a>' +
+    '<button class="ad-close" data-adclose="' + ad.id + '" aria-label="Dismiss ad"><i class="fas fa-xmark"></i></button>' +
+    '</div></div>';
+}
+
+/* one slot on the landing page, after the stats strip */
+async function renderLandingAd() {
+  var box = document.getElementById("adLanding");
+  if (!box) return;
+  var data = await loadAds();
+  if (!data.enabled || !(data.house || []).length) return;
+
+  var me = currentUserInfo();
+  if (me.role === "admin" || me.role === "superadmin") return;
+
+  var ad = data.house.find(function (a) { return !adDismissed(a.id); });
+  if (!ad) return;
+
+  box.innerHTML = adCardHtml(ad, false);
+  box.hidden = false;
+}
+
+/* a sponsored card inside the store grid, max two, every eighth tile */
+/* the ad we would show at this position, skipping dismissed ones */
+function pickAd(data, index) {
+  var ads = ((data && data.house) || []).filter(function (a) { return !adDismissed(a.id); });
+  if (!ads.length) return null;
+  return ads[index % ads.length];
+}
+
+function adGridCard(ad) {
+  if (!ad) return "";
+  return '<div class="shop-item ad-shop" data-ad="' + ad.id + '">' +
+    '<span class="ad-tag">Sponsored</span>' +
+    '<div class="shop-item-image has-art" style="display:grid;place-items:center;background:linear-gradient(135deg,#f5f0ff,#eef7fb)"><i class="fas ' + (ad.icon || "fa-bullhorn") + '" style="font-size:34px;color:#6d28d9"></i></div>' +
+    '<h4 style="font-family:\'Outfit\',sans-serif;font-size:15px;font-weight:800;margin:0 0 4px">' + ad.title + '</h4>' +
+    '<div style="font-size:11.5px;color:var(--ink-3);font-weight:800;margin-bottom:8px">' + (ad.kicker || "Sponsored") + '</div>' +
+    '<p style="font-size:12.5px;color:var(--ink-2);margin:0 0 10px">' + ad.text + '</p>' +
+    '<a class="full-width ad-cta" style="display:block;text-align:center" href="' + ad.url + '"' + (ad.url.indexOf("http") === 0 ? ' target="_blank" rel="noopener noreferrer sponsored"' : "") + '>' + ad.cta + '</a>' +
+    '<button class="ad-close ad-close--grid" data-adclose="' + ad.id + '" aria-label="Dismiss ad"><i class="fas fa-xmark"></i></button>' +
+    '</div>';
+}
+
+
+var adDismissedGrids = new WeakSet();
+
+/* put at most two sponsored tiles into a store grid, after the 8th and 16th */
+function injectGridAds(container, data) {
+  if (!container || !data || !data.enabled) return;
+  if (adDismissedGrids.has(container)) return;
+  var me = currentUserInfo();
+  if (me.role === "admin" || me.role === "superadmin") return;
+
+  var items = Array.prototype.slice.call(container.querySelectorAll(":scope > .shop-item:not(.ad-shop)"));
+  if (items.length < 8) return;
+
+  /* an ad that was dismissed must not come back, and one already on screen
+     must not be duplicated by a later re-render */
+  var present = {};
+  Array.prototype.forEach.call(container.querySelectorAll(".ad-shop"), function (n) {
+    present[n.getAttribute("data-ad")] = true;
+  });
+  var live = Object.keys(present).length;
+  if (live >= 2) return;
+
+  [8, 16].forEach(function (pos, i) {
+    var anchor = items[pos - 1];
+    if (!anchor) return;
+    if (live >= 2) return;
+    var picked = pickAd(data, i);
+    if (!picked || present[picked.id]) return;
+    var ad = adGridCard(picked);
+    if (!ad) return;
+    var tmp = document.createElement("div");
+    tmp.innerHTML = ad;
+    var node = tmp.firstElementChild;
+    if (node) {
+      anchor.parentNode.insertBefore(node, anchor.nextSibling);
+      present[node.getAttribute("data-ad")] = true;
+      live++;
+    }
+  });
+}
+
+/* store grids are filled by different code paths, so watch them instead */
+(function watchStoreGrids() {
+  if (!("MutationObserver" in window)) return;
+  var seen = new WeakSet();
+  function attach() {
+    document.querySelectorAll('[id$="Container"]').forEach(function (el) {
+      if (seen.has(el)) return;
+      seen.add(el);
+      new MutationObserver(function () {
+        loadAds().then(function (data) { injectGridAds(el, data); });
+      }).observe(el, { childList: true });
+    });
+  }
+  document.addEventListener("DOMContentLoaded", attach);
+  setTimeout(attach, 1200);
+})();
 
 async function loadDashboard() {
   const token = getToken();
@@ -4526,5 +4671,6 @@ try {
     openAnnouncement();
   } else {
     loadAnnouncement();
+renderLandingAd();
   }
 } catch (e) { loadAnnouncement(); }
