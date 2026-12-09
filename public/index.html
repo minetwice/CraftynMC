@@ -127,7 +127,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-09e" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-09f" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
@@ -172,6 +172,7 @@
       <a class="nav-item" data-section="cosmetics-shop"><i class="fas fa-crown"></i><span>Cosmetics</span></a>
       <a class="nav-item" data-section="profile"><i class="fas fa-user-pen"></i><span>Profile Studio</span></a>
       <a class="nav-item" data-section="player-lookup"><i class="fas fa-magnifying-glass"></i><span>Player Lookup</span></a>
+      <a class="nav-item" data-section="online"><i class="fas fa-signal"></i><span>Online Players</span><i class="nav-badge" id="onlineBadge" hidden>0</i></a>
       <a class="nav-item" data-section="messages"><i class="fas fa-comment-dots"></i><span>Messages</span><i class="nav-badge" id="dmNavBadge" hidden>0</i></a>
     </nav>
 
@@ -1520,6 +1521,23 @@
       </div>
     </div>
 
+    <div id="online" class="section">
+      <div class="sx-head sx-head--cyan" data-reveal>
+        <span class="sx-head-kicker"><i class="fas fa-signal"></i> Live now</span>
+        <h1>Online players</h1>
+        <p>Everyone the network can see right now — playing in game, sitting in the launcher, or browsing the site. Refreshes every 30 seconds.</p>
+        <div class="sx-head-chips">
+          <span class="sx-chip"><i class="fas fa-gamepad"></i>In game</span>
+          <span class="sx-chip"><i class="fas fa-rocket"></i>Launcher</span>
+          <span class="sx-chip"><i class="fas fa-globe"></i>Website</span>
+        </div>
+      </div>
+      <div class="card" data-reveal>
+        <div class="online-sum" id="onlineSum">—</div>
+        <div class="online-grid" id="onlineGrid"><div class="search-empty">Loading...</div></div>
+      </div>
+    </div>
+
     <!-- ================= MESSAGES (Instagram-style) ================= -->
     <div id="messages" class="section">
       <div class="sx-head sx-head--violet" data-reveal>
@@ -1885,7 +1903,7 @@
       </div>
     </div>
 
-    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-09e</div>
+    <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-09f</div>
   </main>
 </div>
 
@@ -1970,8 +1988,8 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-09e"></script>
-<script src="/js/scroll-fx.js?v=2026-12-09e"></script>
-  <script src="/js/smooth.js?v=2026-12-09e" defer></script>
+<script src="/js/app-main.js?v=2026-12-09f"></script>
+<script src="/js/scroll-fx.js?v=2026-12-09f"></script>
+  <script src="/js/smooth.js?v=2026-12-09f" defer></script>
 </body>
 </html>

@@ -123,6 +123,10 @@ const UserSchema = new mongoose.Schema(
         lastLogin: { type: Date, default: null },
         lastSeen: { type: Date, default: null },
         lastSource: { type: String, default: "" }, // "web" | "launcher"
+        /* what the launcher reports: sitting in the menu or inside a world */
+        gameState: { type: String, default: "" },   // "menu" | "game"
+        gameServer: { type: String, default: "", maxlength: 60 },
+        gameSince: { type: Date, default: null },
         sessionStart: { type: Date, default: null }, // when the current online session began
         onlineSeconds: { type: Number, default: 0 }, // total time online (web + launcher), for the leaderboard
         lastAdRewardAt: { type: Date, default: null }, // last "watch ad for coins" claim

@@ -6003,3 +6003,26 @@ html.book-in-view .main-content { filter: none !important; }
 .act-face { position: relative; }
 .act-face b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10px; font-weight: 900; color: #fff; }
 .act-face img { position: relative; z-index: 1; }
+
+/* online players */
+.online-sum { font-size: 12.5px; font-weight: 700; color: var(--ink-2); margin-bottom: 12px; }
+.online-sum b { font-family: 'Outfit', sans-serif; font-size: 16px; color: var(--ink); }
+.online-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.online-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 12px 10px;
+  border-radius: 16px;
+  background: #fbf9ff; border: 1px solid var(--line);
+  box-shadow: none; cursor: pointer;
+  transition: var(--transition);
+}
+.online-card:hover { transform: translateY(-2px); border-color: var(--line-strong); }
+.online-card.state-game { border-color: #86efac; background: #f0fdf4; }
+.online-face { width: 42px; height: 42px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg,#6d28d9,#0e7490); color: #fff; font-weight: 900; font-size: 15px; }
+.online-face img { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
+.online-name { font-size: 12px; font-weight: 800; color: var(--ink); }
+.on-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 9px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; }
+.on-game { color: #065f46; background: #d1fae5; }
+.on-launcher { color: #5b21b6; background: #ede9fe; }
+.on-web { color: #0e7490; background: #cffafe; }
+.online-server { font-size: 9.5px; font-weight: 700; color: var(--ink-3); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

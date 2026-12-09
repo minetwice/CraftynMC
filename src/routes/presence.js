@@ -90,9 +90,19 @@ router.get("/api/presence/:username", async (req, res) => {
         const launcher = user.lastSource === "launcher" && age <= LAUNCHER_WINDOW_MS;
         const website = user.lastSource !== "launcher" && age <= ONLINE_WINDOW_MS;
 
+        const inGame = launcher && user.gameState === "game";
+
         res.json({
             username: user.username,
             online: launcher || website,
+            game: {
+                state: launcher ? (user.gameState || "menu") : "",
+                server: launcher ? (user.gameServer || "") : "",
+                since: launcher ? (user.gameSince || null) : null,
+            },
+            label: inGame
+                ? (user.gameServer ? "Playing on " + user.gameServer : "Playing Minecraft")
+                : launcher ? "In FearLauncher" : website ? "Online on the website" : "Offline",
             state: launcher ? "launcher" : website ? "website" : "offline",
             source: user.lastSource || null,
             lastSeen: user.lastSeen || null,
@@ -122,6 +132,14 @@ router.post("/api/launcher/heartbeat", async (req, res) => {
         }
 
         if (!user) return res.status(401).json({ error: "Invalid credentials." });
+
+        /* the launcher tells us whether the player is in a world or in the menu */
+        const state = String(body.state || "").toLowerCase();
+        if (state === "game" || state === "menu") {
+            if (user.gameState !== state) user.gameSince = new Date();
+            user.gameState = state;
+            user.gameServer = state === "game" ? String(body.server || "").slice(0, 60) : "";
+        }
 
         const now = Date.now();
         const prev = user.lastSeen ? new Date(user.lastSeen).getTime() : 0;
@@ -195,6 +213,53 @@ router.get("/admin/presence", requireAuth, isAdmin, async (req, res) => {
         });
     } catch (err) {
         res.status(500).json({ error: "Failed to load presence." });
+    }
+});
+
+/* GET /api/online — everyone the site can see right now, newest first */
+router.get("/api/online", async (req, res) => {
+    try {
+        const now = Date.now();
+        const users = await User.find({
+            lastSeen: { $gte: new Date(now - LAUNCHER_WINDOW_MS) },
+        })
+            .select("username displayName uuid skinPngBase64 lastSeen lastSource gameState gameServer gameSince onlineSeconds")
+            .limit(60)
+            .lean();
+
+        const players = users.map(function (u) {
+            const age = u.lastSeen ? now - new Date(u.lastSeen).getTime() : Infinity;
+            const launcher = u.lastSource === "launcher" && age <= LAUNCHER_WINDOW_MS;
+            const website = u.lastSource !== "launcher" && age <= ONLINE_WINDOW_MS;
+            if (!launcher && !website) return null;
+
+            const inGame = launcher && u.gameState === "game";
+            return {
+                username: u.username,
+                displayName: u.displayName || u.username,
+                headUrl: u.skinPngBase64 ? "/skins/" + u.uuid + "_head.png" : null,
+                state: inGame ? "game" : launcher ? "launcher" : "website",
+                server: inGame ? (u.gameServer || "") : "",
+                since: launcher ? (u.gameSince || null) : null,
+                lastSeen: u.lastSeen,
+                onlineSeconds: u.onlineSeconds || 0,
+            };
+        }).filter(Boolean);
+
+        /* in-game first, then launcher, then website; newest activity on top */
+        const rank = { game: 0, launcher: 1, website: 2 };
+        players.sort(function (a, b) {
+            if (rank[a.state] !== rank[b.state]) return rank[a.state] - rank[b.state];
+            return new Date(b.lastSeen) - new Date(a.lastSeen);
+        });
+
+        res.json({
+            total: players.length,
+            inGame: players.filter(function (p) { return p.state === "game"; }).length,
+            players: players,
+        });
+    } catch (e) {
+        res.status(500).json({ error: "Could not load the online list." });
     }
 });
 

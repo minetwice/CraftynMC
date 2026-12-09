@@ -533,6 +533,7 @@ function showSection(sectionId) {
   if (sectionId === "admin-dashboard") { loadAnalytics(); loadActivity(7); }
   if (sectionId === "admin-feedback") { loadFeedback(1); loadReports(); }
   if (sectionId === "quests") loadQuests();
+  if (sectionId === "online") { loadOnline(); startOnlineRefresh(); }
   if (sectionId === "admin-users") loadUsersList();
   if (sectionId === "admin-bans") loadBanList();
   if (sectionId === "admin-assets") loadAdminAssets();
@@ -1885,8 +1886,8 @@ async function loadPresence(username) {
     var r = await fetch(API + "/api/presence/" + encodeURIComponent(username));
     var d = await r.json();
     if (!r.ok) throw new Error("failed");
-    var text = d.state === "launcher" ? "In FearLauncher"
-             : d.state === "website" ? "Online on the website" : "Offline";
+    var text = d.label || (d.state === "launcher" ? "In FearLauncher"
+             : d.state === "website" ? "Online on the website" : "Offline");
     box.className = "pdm-presence state-" + (d.state || "offline");
     box.innerHTML = (d.state === "launcher" ? '<i class="fas fa-gamepad" style="color:#6d28d9"></i>' : '<span class="pres-dot"></span>') +
       '<span class="pres-text">' + text + '</span>';
@@ -3795,6 +3796,59 @@ async function loadActivity(days) {
     }).catch(function () {});
   } catch (e) {}
 })();
+
+
+/* ============================================================
+   ONLINE PLAYERS — in game, in launcher, or on the site
+   ============================================================ */
+var onlineTimer = null;
+
+function onlineBadge(state) {
+  if (state === "game") return '<span class="on-badge on-game"><i class="fas fa-gamepad"></i> In game</span>';
+  if (state === "launcher") return '<span class="on-badge on-launcher"><i class="fas fa-rocket"></i> Launcher</span>';
+  return '<span class="on-badge on-web"><i class="fas fa-globe"></i> Website</span>';
+}
+
+async function loadOnline() {
+  var grid = document.getElementById("onlineGrid");
+  var sum = document.getElementById("onlineSum");
+  var badge = document.getElementById("onlineBadge");
+  if (!grid) return;
+
+  try {
+    var r = await fetch(API + "/api/online");
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || "failed");
+
+    var list = d.players || [];
+    if (badge) { badge.hidden = !list.length; badge.textContent = list.length > 9 ? "9+" : String(list.length); }
+    if (sum) {
+      sum.innerHTML = '<b>' + fmtNum(d.total || 0) + '</b> online · <b>' + fmtNum(d.inGame || 0) + '</b> playing right now';
+    }
+
+    grid.innerHTML = list.length ? list.map(function (u) {
+      var face = u.headUrl
+        ? '<img alt="" src="' + u.headUrl + '" onerror="this.remove()">'
+        : '<b>' + String(u.username).charAt(0).toUpperCase() + '</b>';
+      return '<button class="online-card state-' + u.state + '" data-player="' + u.username + '">' +
+        '<span class="online-face">' + face + '</span>' +
+        '<span class="online-name">' + (u.displayName || u.username) + '</span>' +
+        onlineBadge(u.state) +
+        (u.server ? '<span class="online-server">' + u.server + '</span>' : "") +
+        '</button>';
+    }).join("") : '<div class="search-empty">Nobody is online right now.</div>';
+  } catch (e) {
+    grid.innerHTML = '<div class="search-empty">Could not load the online list.</div>';
+  }
+}
+
+function startOnlineRefresh() {
+  clearInterval(onlineTimer);
+  onlineTimer = setInterval(function () {
+    var sec = document.getElementById("online");
+    if (sec && sec.classList.contains("active")) loadOnline();
+  }, 30000);
+}
 
 async function loadDashboard() {
   const token = getToken();
