@@ -4021,7 +4021,9 @@ function injectGridAds(container, data) {
 
 /* a real AdSense unit, used when ADSENSE_CLIENT + ADSENSE_SLOT are set */
 function adsenseUnit(data, extraClass) {
-  if (!data || !data.adsenseClient) return "";
+  /* without a slot id the loader script still runs auto ads, but a manual unit
+     would be empty, so we only draw one when the slot is known */
+  if (!data || !data.adsenseClient || !data.adsenseSlot) return "";
   var slot = data.adsenseSlot ? ' data-ad-slot="' + data.adsenseSlot + '"' : "";
   return '<div class="ad-card ad-card--network ' + (extraClass || "") + '">' +
     '<span class="ad-tag">Ad</span>' +

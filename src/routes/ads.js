@@ -10,7 +10,8 @@ const router = express.Router();
  */
 router.get("/api/ads", (req, res) => {
     const off = String(process.env.ADS_OFF || "").trim() === "1";
-    const client = String(process.env.ADSENSE_CLIENT || "").trim();
+    /* the publisher id ships with the site; env can still override it */
+    const client = String(process.env.ADSENSE_CLIENT || "ca-pub-5949915414960033").trim();
     const slot = String(process.env.ADSENSE_SLOT || "").trim();
 
     res.json({
