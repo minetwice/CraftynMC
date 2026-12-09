@@ -926,7 +926,7 @@ async function loadTrending() {
     box.innerHTML = items.map(function (a) {
       var pid = a._id || a.id || "";
       return '<div class="shop-item" data-project="' + pid + '" role="button" tabindex="0">' +
-        '<div class="shop-item-image"><i class="fas ' + (a.category === "plugins" ? "fa-plug" : a.category === "resources" ? "fa-box" : a.category === "shaders" ? "fa-sun" : a.category === "launcher" ? "fa-rocket" : "fa-cube") + '"></i></div>' +
+        assetArt(a, (a.category === "plugins" ? "fa-plug" : a.category === "resources" ? "fa-box" : a.category === "shaders" ? "fa-sun" : a.category === "launcher" ? "fa-rocket" : "fa-cube")) +
         '<h4 style="font-family:\'Outfit\',sans-serif;font-size:15px;font-weight:800;margin:0 0 4px">' + a.name + '</h4>' +
         '<div style="font-size:11.5px;color:var(--ink-3);font-weight:800;margin-bottom:8px;text-transform:capitalize">' + a.category + ' · ' + a.version + '</div>' +
         '<p style="font-size:12.5px;color:var(--ink-2);margin:0 0 10px">' + mdPreview(a.description, 90) + '</p>' +
@@ -3718,6 +3718,17 @@ document.addEventListener("click", function (e) {
   if (lk) { lk.classList.toggle("on"); return; }
 });
 
+
+/* project artwork: the uploaded icon/preview, else the category glyph */
+function assetArt(a, iconClass) {
+  var src = a && (a.iconUrl || a.previewUrl);
+  if (src) {
+    return '<div class="shop-item-image has-art"><img alt="" src="' + src +
+      '" loading="lazy" onerror="this.parentNode.classList.remove(\'has-art\');this.remove();"></div>';
+  }
+  return '<div class="shop-item-image"><i class="fas ' + iconClass + '"></i></div>';
+}
+
 async function loadDashboard() {
   const token = getToken();
   if (!token) { showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }
@@ -4184,7 +4195,7 @@ async function loadPublicAssets(category) {
 
       container.innerHTML = assets.map(a => `
         <div class="shop-item" data-project="${a._id || a.id}" role="button" tabindex="0">
-          <div class="shop-item-image"><i class="fas ${iconClass}"></i></div>
+          ${assetArt(a, iconClass)}
           <h4 style="font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;margin-bottom:6px">${a.name}</h4>
           <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px">Version: ${a.version}</div>
           <p style="font-size:13px;color:var(--text-secondary);min-height:40px;margin-bottom:14px">${a.description ? mdPreview(a.description) : 'No description provided.'}</p>
