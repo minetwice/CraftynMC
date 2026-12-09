@@ -134,11 +134,19 @@ function roleToast(text) {
 
 
 /* the admin panel stays shut until the security code is entered once per tab */
+var ADMIN_UNLOCK_HOURS = 12;
+
 function adminUnlocked() {
-  try { return sessionStorage.getItem("adminUnlocked") === "1"; } catch (e) { return false; }
+  try {
+    if (sessionStorage.getItem("adminUnlocked") === "1") return true;
+    var at = Number(localStorage.getItem("adminUnlockedAt") || 0);
+    if (!at) return false;
+    return (Date.now() - at) < ADMIN_UNLOCK_HOURS * 60 * 60 * 1000;
+  } catch (e) { return false; }
 }
 function markAdminUnlocked() {
   try { sessionStorage.setItem("adminUnlocked", "1"); } catch (e) {}
+  try { localStorage.setItem("adminUnlockedAt", String(Date.now())); } catch (e) {}
 }
 
 function applyRoleToUi() {
@@ -564,6 +572,7 @@ document.getElementById("loginBtn").onclick = async () => {
     if (isAdminAccount) {
       /* password is right — now ask for the security code, right here */
       try { sessionStorage.removeItem("adminUnlocked"); } catch (e) {}
+      try { localStorage.removeItem("adminUnlockedAt"); } catch (e) {}
       showMsg(msg, "Password confirmed. Enter the security code below.", true);
       var gi = document.getElementById("gateInline");
       if (gi) {
@@ -3792,8 +3801,18 @@ async function loadDashboard() {
   if (!token) { showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }
   try {
     const r = await fetch(API + "/api/coins", { headers: { Authorization: "Bearer " + token } });
-    if (!r.ok) { clearToken(); showSection("authView"); document.getElementById("sidebar").style.display = "none"; return; }
-    const coinsData = await r.json();
+
+    /* only an actual auth failure ends the session. A rate limit or a 500 used
+       to log the admin out a minute after signing in. */
+    if (r.status === 401) {
+      clearToken();
+      try { localStorage.removeItem("adminUnlockedAt"); } catch (e) {}
+      showSection("authView");
+      document.getElementById("sidebar").style.display = "none";
+      return;
+    }
+
+    const coinsData = r.ok ? await r.json() : {};
     const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
     currentUser = userInfo;
     document.getElementById("dashUsername").textContent = userInfo.displayName || userInfo.username || "User";
