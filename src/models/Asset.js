@@ -19,8 +19,10 @@ const AssetSchema = new mongoose.Schema(
         links: { type: [String], default: [] },       // "Label|https://..." rows shown on the project page
         driveUrl: { type: String, default: "" },
         /* brand buttons on the project page */
+        /* NOTE: the key is `kind`, not `type` — `type` collides with the
+           mongoose schema keyword and the array silently comes back empty */
         socials: {
-            type: [{ type: { type: String }, url: String }],
+            type: [{ kind: { type: String, default: "" }, url: { type: String, default: "" } }],
             default: [],
         },
         /* the project this one belongs with (a pack -> its plugin) */

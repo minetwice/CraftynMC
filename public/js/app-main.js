@@ -2953,7 +2953,9 @@ async function openProject(id) {
     /* brand buttons: Discord, YouTube and the showcase video */
     var socialIcons = { discord: "fa-discord", youtube: "fa-youtube" };
     var socials = (a.socials || []).map(function (s) {
-      var kind = String(s.type || "").toLowerCase();
+      /* `kind` is the current key; older rows stored it as `type` */
+      var kind = String(s.kind || s.type || "").toLowerCase();
+      if (!kind || !s.url) return "";
       var icon = socialIcons[kind] || "fa-link";
       return '<a class="proj-social brand-' + kind + '" href="' + s.url + '" target="_blank" rel="noopener noreferrer" title="' + kind + '" aria-label="' + kind + '"><i class="fab ' + icon + '"></i></a>';
     }).join("");

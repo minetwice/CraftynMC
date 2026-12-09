@@ -30,13 +30,17 @@ async function seedStore() {
 
         for (const row of rows) {
             const existing = await Asset.findOne({ name: row.name });
+
+            /* $set every field: Object.assign on a doc can leave subdocument
+               arrays (like socials) behind from the previous shape */
+            const payload = Object.assign({}, row, { updatedAt: new Date() });
+
             if (existing) {
-                Object.assign(existing, row, { updatedAt: new Date() });
-                await existing.save();
-                console.log("[seed] refreshed store entry: " + row.name);
+                await Asset.updateOne({ _id: existing._id }, { $set: payload });
+                console.log("[seed] refreshed store entry: " + row.name + " (socials: " + (row.socials || []).length + ")");
             } else {
-                const created = await Asset.create(row);
-                console.log("[seed] created store entry: " + row.name + " (" + created._id + ")");
+                const created = await Asset.create(payload);
+                console.log("[seed] created store entry: " + row.name + " (" + created._id + ", socials: " + (row.socials || []).length + ")");
             }
         }
     } catch (e) {

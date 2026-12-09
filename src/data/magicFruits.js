@@ -19,8 +19,8 @@ module.exports = {
     ],
     /* brand buttons: Discord + the showcase video */
     socials: [
-        { type: "discord", url: "https://discord.gg/craftynmc" },
-        { type: "youtube", url: "https://youtu.be/_jhQ1VjAaHU" },
+        { kind: "discord", url: "https://discord.gg/b3uj4YPYAu" },
+        { kind: "youtube", url: "https://youtu.be/_jhQ1VjAaHU" },
     ],
     videoUrl: "https://youtu.be/_jhQ1VjAaHU",
     /* resolved to the real plugin id at seed time */
