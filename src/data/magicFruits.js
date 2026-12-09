@@ -16,8 +16,16 @@ module.exports = {
     lore: "Official CIT pack for the Magic Fruits plugin — 11 fruits with full artwork, made by Twicefear.",
     links: [
         "Launcher|https://craftynmc.onrender.com/",
-        "Discord|https://craftynmc.onrender.com/",
     ],
+    /* brand buttons: Discord + the showcase video */
+    socials: [
+        { type: "discord", url: "https://discord.gg/craftynmc" },
+        { type: "youtube", url: "https://youtu.be/_jhQ1VjAaHU" },
+    ],
+    videoUrl: "https://youtu.be/_jhQ1VjAaHU",
+    /* resolved to the real plugin id at seed time */
+    relatedName: "Magic Fruits",
+    relatedCategories: ["plugins"],
     description: `## Magic Fruits — the official SMP resource pack
 
 This is the pack that makes the **Magic Fruits plugin** look like a real feature instead of renamed carrots. Every fruit gets its own high-resolution artwork, wired in through **OptiFine CIT**, so the moment the plugin renames an item the texture swaps on your screen.

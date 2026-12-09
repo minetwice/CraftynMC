@@ -9,6 +9,25 @@ const magicFruits = require("../data/magicFruits");
 async function seedStore() {
     try {
         const rows = [magicFruits];
+
+        /* a pack points at its plugin: find it once and remember the id */
+        for (const row of rows) {
+            if (row.relatedName && !row.relatedAsset) {
+                const cats = row.relatedCategories || ["plugins"];
+                const hit = await Asset.findOne({
+                    category: { $in: cats },
+                    name: new RegExp(row.relatedName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"),
+                }).select("_id name").lean();
+                if (hit) {
+                    row.relatedAsset = String(hit._id);
+                    row.relatedName = hit.name;
+                    console.log("[seed] linked " + row.name + " -> " + hit.name);
+                } else {
+                    console.log("[seed] no plugin found for " + row.name + " (looked for " + row.relatedName + ")");
+                }
+            }
+        }
+
         for (const row of rows) {
             const existing = await Asset.findOne({ name: row.name });
             if (existing) {

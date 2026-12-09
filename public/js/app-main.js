@@ -2950,8 +2950,32 @@ async function openProject(id) {
       if (!url) return "";
       return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + label + "</a>";
     }).join("");
+    /* brand buttons: Discord, YouTube and the showcase video */
+    var socialIcons = { discord: "fa-discord", youtube: "fa-youtube" };
+    var socials = (a.socials || []).map(function (s) {
+      var kind = String(s.type || "").toLowerCase();
+      var icon = socialIcons[kind] || "fa-link";
+      return '<a class="proj-social brand-' + kind + '" href="' + s.url + '" target="_blank" rel="noopener noreferrer" title="' + kind + '" aria-label="' + kind + '"><i class="fab ' + icon + '"></i></a>';
+    }).join("");
+
+    if (a.videoUrl) {
+      socials += '<a class="proj-social brand-youtube" href="' + a.videoUrl + '" target="_blank" rel="noopener noreferrer" title="Watch the video" aria-label="Watch the video"><i class="fas fa-play"></i></a>';
+    }
+
+    /* a pack points at its plugin */
+    var related = "";
+    if (a.relatedAsset) {
+      related = '<div class="proj-related-link">' +
+        '<b><i class="fas fa-link"></i> Built for ' + (a.relatedName || "its plugin") + '</b>' +
+        '<span>This pack only shows its textures with the plugin installed.</span>' +
+        '<div class="proj-related-actions">' +
+        '<button data-project="' + a.relatedAsset + '"><i class="fas fa-plug"></i> Open the plugin</button>' +
+        '<button class="secondary" data-related-download="' + a.relatedAsset + '"><i class="fas fa-download"></i> Download plugin</button>' +
+        '</div></div>';
+    }
+
     var lEl = document.getElementById("projLinks");
-    if (lEl) lEl.innerHTML = links;
+    if (lEl) lEl.innerHTML = socials + links + related;
 
     /* about */
     if (desc) desc.innerHTML = a.description ? renderMarkdown(a.description) : '<p class="md-p">No description provided.</p>';
@@ -3086,6 +3110,9 @@ document.addEventListener("click", function (e) {
   if (e.target.closest && e.target.closest("#fbReadAll")) { markFeedbackRead(); return; }
 
   /* a card opens the dashboard, but its own buttons keep working */
+  var relDl = e.target.closest && e.target.closest("[data-related-download]");
+  if (relDl) { purchaseAndDownloadAsset(relDl.getAttribute("data-related-download")); return; }
+
   var card = e.target.closest && e.target.closest("[data-project]");
   if (card) {
     if (e.target.closest("button.full-width") || e.target.closest("#projDownload")) return;

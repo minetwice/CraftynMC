@@ -18,6 +18,15 @@ const AssetSchema = new mongoose.Schema(
         environment: { type: String, default: "" },   // "client" | "server" | "both" | "" (Modrinth-style)
         links: { type: [String], default: [] },       // "Label|https://..." rows shown on the project page
         driveUrl: { type: String, default: "" },
+        /* brand buttons on the project page */
+        socials: {
+            type: [{ type: { type: String }, url: String }],
+            default: [],
+        },
+        /* the project this one belongs with (a pack -> its plugin) */
+        relatedAsset: { type: String, default: "" },
+        relatedName: { type: String, default: "" },
+        videoUrl: { type: String, default: "" },
         downloadUrl: { type: String, required: true },
         iconUrl: { type: String, default: "" },
         previewUrl: { type: String, default: "" },
