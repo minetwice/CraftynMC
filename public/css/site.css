@@ -6076,3 +6076,9 @@ html.book-in-view .main-content { filter: none !important; }
   .ad-card { flex-wrap: wrap; }
   .ad-actions { width: 100%; justify-content: space-between; }
 }
+
+/* network unit slots keep the same footprint as the house cards */
+.ad-card--network { justify-content: center; padding: 10px 12px; min-height: 108px; }
+.ad-card--inGrid { min-height: 110px; border: none; background: transparent; padding: 0; box-shadow: none; }
+.ad-shop--network { display: block; }
+.ad-shop--network .ad-tag { position: static; display: inline-block; margin-bottom: 6px; }

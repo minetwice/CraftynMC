@@ -3904,12 +3904,20 @@ async function renderLandingAd() {
   var box = document.getElementById("adLanding");
   if (!box) return;
   var data = await loadAds();
-  if (!data.enabled || !(data.house || []).length) return;
+  if (!data.enabled) return;
 
   var me = currentUserInfo();
   if (me.role === "admin" || me.role === "superadmin") return;
 
-  var ad = data.house.find(function (a) { return !adDismissed(a.id); });
+  /* a configured network unit wins over our own promos */
+  if (data.adsenseClient) {
+    box.innerHTML = adsenseUnit(data);
+    box.hidden = false;
+    pushAdsense();
+    return;
+  }
+
+  var ad = (data.house || []).find(function (a) { return !adDismissed(a.id); });
   if (!ad) return;
 
   box.innerHTML = adCardHtml(ad, false);
@@ -3944,6 +3952,21 @@ var adDismissedGrids = new WeakSet();
 function injectGridAds(container, data) {
   if (!container || !data || !data.enabled) return;
   if (adDismissedGrids.has(container)) return;
+
+  /* with a network configured the grid gets one unit instead of house tiles */
+  if (data.adsenseClient) {
+    if (container.querySelector(":scope > .ad-shop")) return;
+    var itemsN = Array.prototype.slice.call(container.querySelectorAll(":scope > .shop-item:not(.ad-shop)"));
+    if (itemsN.length < 8) return;
+    var holder = document.createElement("div");
+    holder.innerHTML = '<div class="shop-item ad-shop ad-shop--network" data-ad="adsense">' +
+      '<span class="ad-tag">Sponsored</span>' +
+      adsenseUnit(data, "ad-card--inGrid") + '</div>';
+    var nodeN = holder.firstElementChild;
+    itemsN[7].parentNode.insertBefore(nodeN, itemsN[7].nextSibling);
+    pushAdsense();
+    return;
+  }
   var me = currentUserInfo();
   if (me.role === "admin" || me.role === "superadmin") return;
 
@@ -3994,6 +4017,23 @@ function injectGridAds(container, data) {
   document.addEventListener("DOMContentLoaded", attach);
   setTimeout(attach, 1200);
 })();
+
+
+/* a real AdSense unit, used when ADSENSE_CLIENT + ADSENSE_SLOT are set */
+function adsenseUnit(data, extraClass) {
+  if (!data || !data.adsenseClient) return "";
+  var slot = data.adsenseSlot ? ' data-ad-slot="' + data.adsenseSlot + '"' : "";
+  return '<div class="ad-card ad-card--network ' + (extraClass || "") + '">' +
+    '<span class="ad-tag">Ad</span>' +
+    '<ins class="adsbygoogle" style="display:block;width:100%;min-height:90px"' +
+    ' data-ad-client="' + data.adsenseClient + '"' + slot +
+    ' data-ad-format="auto" data-full-width-responsive="true"></ins>' +
+    '</div>';
+}
+
+function pushAdsense() {
+  try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+}
 
 async function loadDashboard() {
   const token = getToken();
