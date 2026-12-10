@@ -184,14 +184,19 @@
       revealEls.forEach(function (el) { el.classList.add("in"); });
       return;
     }
+    /* stays observed: the block pops in when it enters, and pops back out when
+       it leaves, so scrolling up feels the same as scrolling down */
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
           entry.target.classList.add("in");
-          io.unobserve(entry.target);
+        } else if (entry.boundingClientRect.top > window.innerHeight * 0.4) {
+          /* only reset once it is clearly below the fold, so a half-visible
+             block never flickers */
+          entry.target.classList.remove("in");
         }
       });
-    }, { threshold: 0.16, rootMargin: "0px 0px -6% 0px" });
+    }, { threshold: 0.12, rootMargin: "0px 0px -4% 0px" });
 
     revealEls.forEach(function (el) { io.observe(el); });
 

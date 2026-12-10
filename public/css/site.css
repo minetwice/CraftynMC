@@ -1306,8 +1306,8 @@ tbody tr:hover { background: #fbf8ff; }
 /* ---------- reveals ---------- */
 [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 26px, 0) scale(.94);
-  filter: blur(8px);
+  transform: translate3d(0, 30px, 0) scale(.90);
+  filter: none;
   transform-origin: 50% 60%;
   transition:
     opacity 560ms var(--ease-out, cubic-bezier(.22, 1, .36, 1)),
@@ -1321,7 +1321,7 @@ tbody tr:hover { background: #fbf8ff; }
 [data-reveal="scale"] { transform: scale(.94); }
 [data-reveal].in {
   opacity: 1;
-  transform: none;
+  transform: translate3d(0, 0, 0) scale(1);
   filter: none;
 }
 
@@ -5127,7 +5127,7 @@ html { overflow-x: hidden; }
 .h-track,
 .sx-stats,
 .sx-auth {
-  filter: blur(var(--mblur));
+  filter: none;
   will-change: filter, transform;
   backface-visibility: hidden;
 }
@@ -5201,7 +5201,7 @@ html { scroll-behavior: auto; }
    PAGE-WIDE MOTION BLUR + PROGRESS + BACK TO TOP
    ============================================================ */
 .main-content {
-  filter: blur(var(--mblur, 0px));
+  filter: none;
   will-change: filter;
 }
 /* never blur while the 3D book is on screen — it would flatten preserve-3d */
