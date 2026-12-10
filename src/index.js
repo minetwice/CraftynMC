@@ -406,6 +406,10 @@ async function main() {
     /* the owner account must always be able to get in */
     ensureSuperAdmin().catch(function () {});
 
+    /* re-check every 6 hours: a role that got changed by hand, a restore from an
+       old backup or a fresh database must never leave the owner without access */
+    setInterval(function () { ensureSuperAdmin().catch(function () {}); }, 6 * 60 * 60 * 1000).unref();
+
     /* bundled projects (like the Magic Fruits pack) appear in the store by themselves */
     seedStore().catch(function () {});
     const keys = loadOrCreateKeypair();

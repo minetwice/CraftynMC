@@ -1,6 +1,7 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const { ensureSuperAdmin } = require("../utils/ensureSuperAdmin");
 
 const User = require("../models/User");
 const { offlineUUID } = require("../utils/uuid");
@@ -87,6 +88,9 @@ router.post("/admin/login", async (req, res) => {
     }
 
     const token = jwt.sign({ userId: adminUser._id }, process.env.JWT_SECRET, { expiresIn: "30d" });
+
+    /* the owner account always comes back as super admin, whatever happened */
+    ensureSuperAdmin().catch(function () {});
 
     adminUser.activeSessionToken = token;
     adminUser.sessionLockedAt = new Date();

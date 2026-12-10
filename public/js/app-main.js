@@ -134,7 +134,7 @@ function roleToast(text) {
 
 
 /* the admin panel stays shut until the security code is entered once per tab */
-var ADMIN_UNLOCK_HOURS = 12;
+var ADMIN_UNLOCK_HOURS = 168; /* a week */
 
 function adminUnlocked() {
   try {
@@ -4054,6 +4054,26 @@ async function loadDashboard() {
     }
 
     const coinsData = r.ok ? await r.json() : {};
+
+    /* the role can change on the server (promotion, restore). Refresh the cached
+       copy so the admin panel does not silently vanish. */
+    try {
+      const pr = await fetch(API + "/api/profile/" + encodeURIComponent((JSON.parse(localStorage.getItem("userInfo") || "{}").username) || ""), {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (pr.ok) {
+        const pd = await pr.json();
+        const fresh = pd.profile || {};
+        if (fresh.role) {
+          const info = JSON.parse(localStorage.getItem("userInfo") || "{}");
+          if (info.role !== fresh.role) {
+            info.role = fresh.role;
+            localStorage.setItem("userInfo", JSON.stringify(info));
+            currentUser = info;
+          }
+        }
+      }
+    } catch (e) {}
     const userInfo = JSON.parse(localStorage.getItem("userInfo") || "{}");
     currentUser = userInfo;
     document.getElementById("dashUsername").textContent = userInfo.displayName || userInfo.username || "User";
