@@ -4267,8 +4267,10 @@ body[data-role="member"] .nav-item[data-section^="admin-"] { display: none !impo
   align-items: center;
   justify-content: center;
   padding: 18px;
-  background: rgba(24, 12, 56, .58);
-  backdrop-filter: blur(8px);
+  /* plain dark scrim: the purple wash + blur over the page is gone */
+  background: rgba(8, 4, 15, .42);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 .ann-overlay.open, .tour-overlay.open { display: flex; }
 
@@ -6106,3 +6108,10 @@ html.book-in-view .main-content { filter: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .pop-in { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
+
+/* ============================================================
+   the purple blur orbs are gone: they bled over the dashboard
+   while scrolling on a first visit
+   ============================================================ */
+.blob { display: none !important; }
+.sx-hero { overflow: hidden; }
