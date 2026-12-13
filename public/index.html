@@ -225,6 +225,22 @@ body.entered .hero h1 span{animation:letterIn .8s var(--ease)}
 .duo figcaption span{display:block;margin-top:2px;font-family:var(--font-b);font-weight:600;
   font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#8b8fa3}
 
+/* ---------- countdown ---------- */
+.count{position:relative;max-width:820px;margin-inline:auto;text-align:center;border-radius:28px;
+  padding:clamp(28px,5vw,50px) clamp(18px,3vw,34px);
+  background:radial-gradient(600px 320px at 50% 0%,rgba(255,200,107,.18),transparent 70%),
+             linear-gradient(160deg,rgba(255,77,141,.14),rgba(255,255,255,.03));
+  border:1px solid rgba(255,200,107,.28);box-shadow:var(--shadow);overflow:hidden}
+.count__date{font-family:var(--font-d);font-weight:800;font-size:clamp(1.4rem,3.6vw,2rem);color:#fff;margin-top:6px}
+.count__date span{color:var(--gold)}
+.count__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:620px;margin:24px auto 0}
+.cnt{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px 6px}
+.cnt b{display:block;font-family:var(--font-d);font-weight:800;font-size:clamp(1.5rem,5vw,2.3rem);
+  color:#fff;line-height:1;font-variant-numeric:tabular-nums}
+.cnt span{display:block;margin-top:6px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.count__note{margin-top:18px;color:var(--dim);font-size:.9rem}
+.count__note b{color:var(--gold);font-weight:600}
+
 /* ---------- ask (tap) ---------- */
 .ask{max-width:740px;margin-inline:auto;text-align:center;border-radius:26px;padding:clamp(26px,4.5vw,44px);
   background:linear-gradient(160deg,rgba(255,77,141,.14),rgba(255,255,255,.03));
@@ -592,6 +608,24 @@ footer .tiny{margin-top:16px;font-size:11px;letter-spacing:.16em;text-transform:
   </div>
 </section>
 
+<!-- ============ COUNTDOWN ============ -->
+<section class="sec" id="birthday">
+  <div class="wrap">
+    <div class="count rv">
+      <span class="eyebrow" style="justify-content:center">Countdown</span>
+      <h2 style="font-size:clamp(1.5rem,3.8vw,2.2rem);color:#fff">Tumhare birthday tak</h2>
+      <p class="count__date"><span>4 September 2027</span></p>
+      <div class="count__grid" id="countGrid">
+        <div class="cnt"><b id="cdD">0</b><span>Din</span></div>
+        <div class="cnt"><b id="cdH">0</b><span>Ghante</span></div>
+        <div class="cnt"><b id="cdM">0</b><span>Minute</span></div>
+        <div class="cnt"><b id="cdS">0</b><span>Second</span></div>
+      </div>
+      <p class="count__note" id="cdNote">Har second count ho raha hai — <b>tumhare din</b> ke liye.</p>
+    </div>
+  </div>
+</section>
+
 <!-- ============ ASK ============ -->
 <section class="sec" id="sawaal">
   <div class="wrap">
@@ -602,12 +636,12 @@ footer .tiny{margin-top:16px;font-size:11px;letter-spacing:.16em;text-transform:
       <button class="ask__btn" id="askBtn" type="button">Tap karo</button>
       <div class="ask__body" id="askBody">
         <ul class="ask__q">
-          <li>Aaj tumhari smile ki wajah kya thi?</li>
-          <li>Biryani me sabse pehle kya khaogi — aloo ya chicken?</li>
-          <li>Pineapple pizza — pyaar ya nafrat? Sach batao.</li>
-          <li>Mujhe kis naam se bulaogi — Sahid, jaan, ya koi apna wala?</li>
-          <li>Agar ek pura din bina phone ke bitaayein, to kya karenge?</li>
-          <li>Ek cheez jo main tumhare liye roz kar sakta hu — kya chahiye?</li>
+          <li>Mujh me sabse acchi cheez kya lagti hai?</li>
+          <li>Tumhe mujhse pyaar kab hua — sach batao, jhoot mat bolna.</li>
+          <li>Meri kaunsi aadat tumhe sabse zyada pasand hai?</li>
+          <li>Jab main tumhe "jaan" bolta hu, tab kya feel hota hai?</li>
+          <li>Ek cheez jo main tumhare liye badal du — kya hogi?</li>
+          <li>Kabhi socha hai, main tumse kitna pyaar karta hu?</li>
         </ul>
         <p class="ask__last">Bas itne hi sawaal hain — baaki tum jawab do, main sunta rahunga.</p>
       </div>
@@ -776,6 +810,33 @@ footer .tiny{margin-top:16px;font-size:11px;letter-spacing:.16em;text-transform:
     }, 62);
   }
   if (heroType) window.setTimeout(heroTypeRun, 1400);
+
+  /* ---------- birthday countdown ---------- */
+  var target = new Date("2027-09-04T00:00:00+05:30").getTime();
+  var cdD = document.getElementById("cdD"), cdH = document.getElementById("cdH");
+  var cdM = document.getElementById("cdM"), cdS = document.getElementById("cdS");
+  var cdNote = document.getElementById("cdNote");
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function tickCount(){
+    if (!cdD) return;
+    var now = Date.now();
+    var diff = target - now;
+    if (diff <= 0){
+      cdD.textContent = "0"; cdH.textContent = "00"; cdM.textContent = "00"; cdS.textContent = "00";
+      if (cdNote) cdNote.innerHTML = "Aaj tumhara din hai — <b>Happy Birthday, jaan!</b>";
+      return;
+    }
+    var d = Math.floor(diff / 86400000);
+    var hh = Math.floor((diff % 86400000) / 3600000);
+    var mm = Math.floor((diff % 3600000) / 60000);
+    var ss = Math.floor((diff % 60000) / 1000);
+    cdD.textContent = d;
+    cdH.textContent = pad(hh);
+    cdM.textContent = pad(mm);
+    cdS.textContent = pad(ss);
+  }
+  tickCount();
+  window.setInterval(tickCount, 1000);
 
   /* ---------- ask tap ---------- */
   var askCard = document.getElementById("askCard");
