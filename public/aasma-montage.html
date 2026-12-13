@@ -59,7 +59,7 @@ button{font-family:inherit;cursor:pointer;border:none}
   backdrop-filter:blur(14px)}
 .blurtr.go{animation:bt .7s var(--ease)}
 @keyframes bt{0%{opacity:.65}100%{opacity:0}}
-.fade{position:absolute;inset:0;background:#000;z-index:9;pointer-events:none;transition:opacity 1.2s var(--ease)}
+.fade{position:absolute;inset:0;background:#000;z-index:9;pointer-events:none;opacity:0;transition:opacity 1.2s var(--ease)}
 .fade.on{opacity:1}
 .fade.off{opacity:0}
 
@@ -180,6 +180,7 @@ window.addEventListener("load", function () {
 $("#startBtn").addEventListener("click", function () {
   $("#gate").classList.add("hide");
   fadeEl.classList.remove("on");
+  fadeEl.style.opacity = "0";
   setCut(0);
   const p = audio.play();
   if (p && p.catch) p.catch(function () {});
@@ -203,7 +204,7 @@ audio.addEventListener("timeupdate", function () {
   const m = Math.floor(t / 60), s = Math.floor(t % 60);
   $("#time").textContent = m + ":" + (s < 10 ? "0" : "") + s;
 });
-audio.addEventListener("ended", function () { fadeEl.classList.add("on"); });
+audio.addEventListener("ended", function () { fadeEl.style.opacity = "1"; });
 </script>
 </body>
 </html>
