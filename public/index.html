@@ -57,6 +57,31 @@
   </a>
 </header>
 
+
+<!-- ══════════ SONG / LYRIC VIDEO ══════════ -->
+<section class="section songsec" id="song">
+  <div class="wrap">
+    <header class="sec-head sec-head--center reveal">
+      <span class="kicker">Gaana</span>
+      <h2>Dilruba — tumhare liye</h2>
+      <p>Play dabao — lyrics chalti rahengi aur tasveerein saath badalti rahengi.</p>
+    </header>
+
+    <div class="stage reveal" id="stage">
+      <div class="stage__frames" id="stageFrames"></div>
+      <div class="stage__shade"></div>
+      <div class="stage__lyric"><p id="lyricLine">Play dabao ♪</p></div>
+      <button class="stage__btn" id="songBtn" type="button" aria-label="Play / Pause">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="stage__bar" aria-hidden="true"><i id="songBar"></i></div>
+    </div>
+
+    <audio id="songAudio" src="song.mp3" preload="auto" loop></audio>
+    <p class="stage__hint">Song: “Dilruba Dilnasheen”</p>
+  </div>
+</section>
+
 <!-- ══════════ 2. WHY I LOVE YOU ══════════ -->
 <section class="section" id="reasons">
   <div class="wrap">

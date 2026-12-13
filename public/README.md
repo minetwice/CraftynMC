@@ -9,6 +9,8 @@ timeline, love counter aur birthday countdown.
 index.html   → structure (sections)
 style.css    → poora design (colors, fonts, animations)
 script.js    → CONFIG + saari animations & logic
+song.mp3     → gaana (Dilruba Dilnasheen)
+media/       → lyric-video ke liye 12 photos (g1..g4, b1..b3, c1..c5)
 ```
 
 Sirf `index.html` browser me kholo — sab chal jayega. Koi build step nahi.
@@ -58,6 +60,23 @@ public/script.js
 
 `<link rel="stylesheet" href="style.css">` aur `<script src="script.js">` relative hain,
 isliye koi path badalna nahi padega.
+
+## Gaana / lyric video
+
+`script.js` me `CUES` array hai — har entry me:
+
+```js
+{ t: 28, txt: "Tera asar hardam roobroo…", img: "media/c1.jpg" }
+```
+
+- `t` = gaane ka second (kitni der baad line aani chahiye)
+- `txt` = lyric line
+- `img` = us waqt kaunsi photo dikhegi
+
+Timing badalni ho to bas `t` ka number badlo. Photo badalni ho to `img` ka path.
+
+**Zaroori:** gaana chalane ke liye `song.mp3` usi folder me hona chahiye jahan
+`index.html` hai.
 
 ## Note
 

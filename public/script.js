@@ -525,3 +525,82 @@ function heartBurst(x, y, count = 10) {
   const days = Math.max(1, Math.floor((Date.now() - start) / 86400000));
   el.textContent = `Since ${new Date(CONFIG.startDate).toLocaleDateString("en-GB")} — ${fmt(days)} din… forever ♡`;
 })();
+
+/* ============================================================
+   13. song / lyric video — gaana chale, tasveerein badalti rahein
+   ============================================================ */
+(function songStage() {
+  const audio = $("#songAudio");
+  const btn = $("#songBtn");
+  const stage = $("#stage");
+  const frames = $("#stageFrames");
+  const line = $("#lyricLine");
+  const bar = $("#songBar");
+  if (!audio || !stage || !frames) return;
+
+  /* t = second, txt = lyric, img = photo */
+  const CUES = [
+    { t: 0,   txt: "Dilruba Dilnasheen ♪",                          img: "media/g1.jpg" },
+    { t: 14,  txt: "Zara jaisi hoobahoo, dikhe nigaahon ko tu kubkub", img: "media/b1.jpg" },
+    { t: 28,  txt: "Tera asar hardam roobroo…",                     img: "media/c1.jpg" },
+    { t: 42,  txt: "Mehboob main deewana, tu jaan na",              img: "media/g2.jpg" },
+    { t: 56,  txt: "Teri adaon ke qatre shabnam",                   img: "media/b2.jpg" },
+    { t: 70,  txt: "Dilruba, dilnasheen — ba khuda tu haseen",      img: "media/c2.jpg" },
+    { t: 86,  txt: "Tere jaisi hoor na koi",                        img: "media/g3.jpg" },
+    { t: 100, txt: "Tum mile, gul khile — gulzaar zindagi ye ho gayi", img: "media/c3.jpg" },
+    { t: 116, txt: "Main bhoolne laga kaam-kaaj sab",               img: "media/b3.jpg" },
+    { t: 130, txt: "Kyunki tune hai zehan ko qaid kar liya",        img: "media/g4.jpg" },
+    { t: 146, txt: "Khalbali machi, dakhil na bachi",               img: "media/c4.jpg" },
+    { t: 160, txt: "Tune zindagi me is kadar diya…",                img: "media/b1.jpg" },
+    { t: 176, txt: "Bana main majnu mast",                          img: "media/c5.jpg" },
+    { t: 192, txt: "Dilruba, dilnasheen — baar baar tumhare liye ♡", img: "media/g1.jpg" },
+  ];
+
+  const imgs = CUES.map((c, i) => {
+    const im = document.createElement("img");
+    im.src = c.img;
+    im.alt = "";
+    im.loading = "lazy";
+    if (i === 0) im.classList.add("on");
+    frames.appendChild(im);
+    return im;
+  });
+
+  let cur = 0;
+  function setCue(i) {
+    if (i === cur) return;
+    cur = i;
+    imgs.forEach((im, k) => im.classList.toggle("on", k === i));
+    if (line) {
+      line.textContent = CUES[i].txt;
+      line.classList.remove("ln-in");
+      void line.offsetWidth;
+      line.classList.add("ln-in");
+    }
+  }
+
+  function update() {
+    const t = audio.currentTime || 0;
+    let idx = 0;
+    for (let k = 0; k < CUES.length; k++) if (t >= CUES[k].t) idx = k;
+    setCue(idx);
+    if (bar && audio.duration) bar.style.width = ((t / audio.duration) * 100).toFixed(2) + "%";
+  }
+
+  audio.addEventListener("timeupdate", update);
+  audio.addEventListener("loadedmetadata", update);
+  audio.addEventListener("play", () => stage.classList.add("is-playing"));
+  audio.addEventListener("pause", () => stage.classList.remove("is-playing"));
+
+  function toggle() {
+    if (audio.paused) {
+      const p = audio.play();
+      if (p && p.catch) p.catch(() => {});
+    } else audio.pause();
+  }
+  if (btn) btn.addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
+  stage.addEventListener("click", (e) => {
+    if (e.target.closest("button")) return;
+    toggle();
+  });
+})();
