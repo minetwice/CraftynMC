@@ -98,6 +98,17 @@ button{font-family:inherit;cursor:pointer;border:none}
 .player__bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rose),var(--gold))}
 .player__time{font-size:10.5px;color:#cfc9e6;font-variant-numeric:tabular-nums}
 
+/* floating gift */
+.giftFloat{
+  position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:45;
+  display:flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;
+  background:linear-gradient(135deg,#ff9cc0,#ff5d97);color:#2a0a16;
+  font-size:.8rem;font-weight:600;box-shadow:0 16px 34px -14px rgba(255,107,157,.95);
+  animation:giftBounce 2.6s ease-in-out infinite;
+}
+@keyframes giftBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.giftFloat:active{transform:scale(.96)}
+
 /* gate */
 .gate{position:fixed;inset:0;z-index:60;display:grid;place-items:center;text-align:center;padding:24px;
   background:radial-gradient(circle at 50% 40%,#1c0f2e 0%,#08081a 66%);
@@ -196,6 +207,8 @@ button{font-family:inherit;cursor:pointer;border:none}
     <span class="player__time" id="time">0:00</span>
   </div>
 </div>
+
+<button class="giftFloat" id="giftFloat" type="button">🎁 Gift</button>
 
 <div class="final" id="finalCard">
   <div>
@@ -328,13 +341,32 @@ function showCue(c) {
   }, 160);
 }
 
+function tryPlay() {
+  const p = audio.play();
+  if (p && p.catch) p.catch(function () { audio.dataset.needTap = "1"; });
+}
+
 function loadSong(i) {
   songIndex = i; cueIndex = -1;
   const s = SONGS[i];
-  audio.src = s.src;
   songTitle.textContent = s.title;
-  audio.play().catch(function () {});
+  if (audio.src !== s.src) { audio.src = s.src; audio.load(); }
+  tryPlay();
 }
+
+/* pehle se load karo taaki tap par turant chale */
+window.addEventListener("load", function () {
+  audio.src = SONGS[0].src;
+  audio.load();
+});
+
+/* agar play block ho gaya to canplay par ek baar retry */
+audio.addEventListener("canplay", function () {
+  if (audio.dataset.needTap === "1" && !audio.paused === false) {
+    audio.dataset.needTap = "0";
+    tryPlay();
+  }
+});
 
 audio.addEventListener("timeupdate", function () {
   const s = SONGS[songIndex];
@@ -378,6 +410,7 @@ $("#againBtn").addEventListener("click", function () {
 $("#noteBtn").addEventListener("click", function () { $("#noteModal").classList.add("on"); });
 $("#noteClose").addEventListener("click", function () { $("#noteModal").classList.remove("on"); });
 $("#giftBtn").addEventListener("click", function () { $("#giftModal").classList.add("on"); });
+$("#giftFloat").addEventListener("click", function () { $("#giftModal").classList.add("on"); });
 $("#giftClose").addEventListener("click", function () { $("#giftModal").classList.remove("on"); });
 $("#giftModal").addEventListener("click", function (e) {
   if (e.target.id === "giftModal") $("#giftModal").classList.remove("on");
