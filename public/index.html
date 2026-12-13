@@ -1,30 +1,161 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi-Latn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CraftynMC - Fix Required</title>
-<style>
-body { font-family: system-ui, sans-serif; background: #0a0a0c; color: #eee; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; text-align: center; padding: 20px; }
-.box { max-width: 600px; background: #121218; border: 1px solid #333; border-radius: 12px; padding: 40px; }
-h1 { color: #ff003c; }
-code { background: #1a1a24; padding: 2px 6px; border-radius: 4px; }
-a { color: #00e5ff; }
-</style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>For Aasma — Ek Love Letter</title>
+<meta name="description" content="Aasma ke liye — meri jaan, meri shabbo, meri duniya. Ek chhota sa love letter." />
+<meta name="theme-color" content="#0a0a1f" />
+
+<!-- social preview -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="For Aasma — Meri Jaan, Meri Duniya" />
+<meta property="og:description" content="Scroll karo... kuch kehna hai tumse." />
+
+<!-- fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<div class="box">
-<h1>CraftynMC</h1>
-<p>Sidebar & buttons fix is ready.</p>
-<p><strong>Do this:</strong></p>
-<ol style="text-align:left">
-<li>Open PR: <a href="https://github.com/minetwice/CraftynMC/pull/17" target="_blank">#17</a></li>
-<li>Or download the fixed <code>index.html</code> from the chat and replace <code>public/index.html</code></li>
-<li>Or change only 2 lines:<br>
-<code>const cosmeticsData = [</code> → <code>cosmeticsData = [</code><br>
-<code>const rewardsData = [</code> → <code>rewardsData = [</code></li>
-</ol>
-<p>After that everything will work.</p>
-</div>
+
+<!-- scroll progress -->
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<!-- background layers -->
+<canvas class="starfield" id="starfield" aria-hidden="true"></canvas>
+<div class="aurora aurora--1" aria-hidden="true"></div>
+<div class="aurora aurora--2" aria-hidden="true"></div>
+<div class="aurora aurora--3" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+
+<svg class="moon" viewBox="0 0 120 120" aria-hidden="true">
+  <defs>
+    <radialGradient id="moonGlow">
+      <stop offset="0%" stop-color="#fff6d8" stop-opacity=".95"/>
+      <stop offset="100%" stop-color="#ffd89b" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <circle cx="60" cy="60" r="58" fill="url(#moonGlow)" opacity=".35"/>
+  <path d="M78 16a46 46 0 1 0 22 72A40 40 0 0 1 78 16z" fill="#fff3cf"/>
+</svg>
+
+<!-- ══════════ 1. HERO ══════════ -->
+<header class="hero" id="top">
+  <p class="hero__greet" id="greeting" aria-live="polite"></p>
+  <h1 class="hero__title" id="heroTitle">For Aasma</h1>
+  <p class="hero__script">Meri jaan, meri shabbo, meri duniya ♡</p>
+  <p class="hero__type"><span id="typewriter"></span><span class="caret"></span></p>
+  <p class="hero__hint">Scroll karo… kuch kehna hai tumse 🌙</p>
+  <a class="scroll-cue" href="#reasons" aria-label="Neeche scroll karo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6 9l6 6 6-6"/>
+    </svg>
+  </a>
+</header>
+
+
+<!-- ══════════ SONG / LYRIC VIDEO ══════════ -->
+<section class="section songsec" id="song">
+  <div class="wrap">
+    <header class="sec-head sec-head--center reveal">
+      <span class="kicker">Gaana</span>
+      <h2>Dilruba — tumhare liye</h2>
+      <p>Play dabao — lyrics chalti rahengi aur tasveerein saath badalti rahengi.</p>
+    </header>
+
+    <div class="stage reveal" id="stage">
+      <div class="stage__frames" id="stageFrames"></div>
+      <div class="stage__shade"></div>
+      <div class="stage__lyric"><p id="lyricLine">Play dabao ♪</p></div>
+      <button class="stage__btn" id="songBtn" type="button" aria-label="Play / Pause">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="stage__bar" aria-hidden="true"><i id="songBar"></i></div>
+    </div>
+
+    <audio id="songAudio" src="song.mp3" preload="auto" loop></audio>
+    <p class="stage__hint">Song: “Dilruba Dilnasheen”</p>
+  </div>
+</section>
+
+<!-- ══════════ 2. WHY I LOVE YOU ══════════ -->
+<section class="section" id="reasons">
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <span class="kicker">Wajah</span>
+      <h2>Tumse pyaar karne ki wajah</h2>
+      <p>Ek nahi hai — chhe likh raha hoon, baaki dil me hain.</p>
+    </header>
+    <div class="cards" id="reasonCards"></div>
+  </div>
+</section>
+
+<!-- ══════════ 3. LOVE LETTER ══════════ -->
+<section class="section" id="letter">
+  <div class="wrap">
+    <article class="letter reveal">
+      <h2 class="letter__hi">Meri pyaari Aasma,</h2>
+      <div id="letterBody"></div>
+      <p class="letter__divider" aria-hidden="true">🌹</p>
+      <p class="letter__sign">— Tumhara, hamesha ♡</p>
+    </article>
+  </div>
+</section>
+
+<!-- ══════════ 4. TIMELINE ══════════ -->
+<section class="section" id="memories">
+  <div class="wrap">
+    <header class="sec-head sec-head--center reveal">
+      <span class="kicker">Yaadein</span>
+      <h2>Hamari kahani, chhote chhote pal</h2>
+    </header>
+    <div class="timeline" id="timeline"></div>
+  </div>
+</section>
+
+<!-- ══════════ 5. LOVE COUNTER ══════════ -->
+<section class="section" id="counter">
+  <div class="wrap">
+    <div class="counter-card reveal">
+      <span class="kicker">Ginti</span>
+      <h2>I love you bolne ki ginti</h2>
+      <p class="counter__num" id="loveCount">1,000,000</p>
+      <button class="btn btn--rose" id="moreLove" type="button">Aur bolo! ♡</button>
+      <p class="counter__note">Aur bhi bolunga… har roz, har pal ♾️</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 6. FINAL ══════════ -->
+<section class="section final" id="final">
+  <div class="wrap">
+    <p class="final__line reveal">Tum ho toh sab kuch hai.<br>Tum na ho toh kuch bhi nahi.</p>
+    <p class="final__script reveal">I love you, meri Aasma ♾️❤️</p>
+
+    <div class="birthday reveal">
+      <span class="kicker">Tumhara din</span>
+      <h3>4 September tak</h3>
+      <div class="birthday__grid" id="bday">
+        <div><b id="bdD">0</b><span>Din</span></div>
+        <div><b id="bdH">00</b><span>Ghante</span></div>
+        <div><b id="bdM">00</b><span>Minute</span></div>
+        <div><b id="bdS">00</b><span>Second</span></div>
+      </div>
+    </div>
+
+    <button class="btn btn--gold reveal" id="surprise" type="button">Ek surprise hai 🎁</button>
+  </div>
+</section>
+
+<footer class="footer">
+  <p class="footer__made">Made with <span class="beat">♡</span> by your insaan</p>
+  <p class="footer__since" id="since">Since… forever</p>
+</footer>
+
+<script src="script.js"></script>
 </body>
 </html>
