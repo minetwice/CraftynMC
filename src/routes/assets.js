@@ -385,12 +385,36 @@ router.post("/api/assets/:id/download", requireAuth, async (req, res) => {
 
         // Hand over a URL that downloads immediately — no Drive warning page.
         let downloadUrl = asset.downloadUrl;
-        try { downloadUrl = await resolveDriveDownload(asset.downloadUrl); } catch (e) { /* keep the raw link */ }
+
+        /* the launcher APK lives on MediaFire (storage only): when
+           LAUNCHER_DOWNLOAD_URL is set it wins over whatever is in the DB */
+        const launcherMirror = String(process.env.LAUNCHER_DOWNLOAD_URL || "").trim();
+        if (asset.category === "launcher" && launcherMirror) {
+            downloadUrl = launcherMirror;
+        } else {
+            try { downloadUrl = await resolveDriveDownload(asset.downloadUrl); } catch (e) { /* keep the raw link */ }
+        }
 
         res.json({ success: true, downloadUrl: downloadUrl, downloadsCount: asset.downloadsCount, userCoins: req.user.coins });
     } catch (err) {
         console.error("[asset-purchase]", err);
         res.status(500).json({ error: "Failed to process download request." });
+    }
+});
+
+/* GET /api/launcher/download — where the launcher button should send people */
+router.get("/api/launcher/download", async (req, res) => {
+    try {
+        const mirror = String(process.env.LAUNCHER_DOWNLOAD_URL || "").trim();
+        if (mirror) return res.json({ url: mirror, source: "mirror" });
+
+        const latest = await Asset.findOne({ category: "launcher" }).sort({ createdAt: -1 }).lean();
+        if (!latest || !latest.downloadUrl) {
+            return res.status(404).json({ error: "No launcher build published yet." });
+        }
+        res.json({ url: latest.downloadUrl, source: "store", version: latest.version || "" });
+    } catch (e) {
+        res.status(500).json({ error: "Could not resolve the launcher download." });
     }
 });
 
