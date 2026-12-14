@@ -388,7 +388,7 @@ router.post("/api/assets/:id/download", requireAuth, async (req, res) => {
 
         /* the launcher APK lives on MediaFire (storage only): when
            LAUNCHER_DOWNLOAD_URL is set it wins over whatever is in the DB */
-        const launcherMirror = String(process.env.LAUNCHER_DOWNLOAD_URL || "").trim();
+        const launcherMirror = String(process.env.LAUNCHER_DOWNLOAD_URL || "https://www.mediafire.com/file/0wp3ghuogm2pr38/FearLauncherV1.apk/file").trim();
         if (asset.category === "launcher" && launcherMirror) {
             downloadUrl = launcherMirror;
         } else {
@@ -405,7 +405,7 @@ router.post("/api/assets/:id/download", requireAuth, async (req, res) => {
 /* GET /api/launcher/download — where the launcher button should send people */
 router.get("/api/launcher/download", async (req, res) => {
     try {
-        const mirror = String(process.env.LAUNCHER_DOWNLOAD_URL || "").trim();
+        const mirror = String(process.env.LAUNCHER_DOWNLOAD_URL || "https://www.mediafire.com/file/0wp3ghuogm2pr38/FearLauncherV1.apk/file").trim();
         if (mirror) return res.json({ url: mirror, source: "mirror" });
 
         const latest = await Asset.findOne({ category: "launcher" }).sort({ createdAt: -1 }).lean();
