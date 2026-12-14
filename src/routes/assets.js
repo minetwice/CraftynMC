@@ -389,8 +389,9 @@ router.post("/api/assets/:id/download", requireAuth, async (req, res) => {
         /* the launcher APK lives on MediaFire (storage only): when
            LAUNCHER_DOWNLOAD_URL is set it wins over whatever is in the DB */
         const launcherMirror = String(process.env.LAUNCHER_DOWNLOAD_URL || "https://www.mediafire.com/file/0wp3ghuogm2pr38/FearLauncherV1.apk/file").trim();
-        if (asset.category === "launcher" && launcherMirror) {
-            downloadUrl = launcherMirror;
+        if (asset.category === "launcher") {
+            /* the APK is stored on MediaFire — never touch a Drive link for it */
+            downloadUrl = launcherMirror || asset.downloadUrl;
         } else {
             try { downloadUrl = await resolveDriveDownload(asset.downloadUrl); } catch (e) { /* keep the raw link */ }
         }
