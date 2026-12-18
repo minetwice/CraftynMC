@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Guides — CraftynMC</title>
+<meta name="description" content="Step-by-step CraftynMC guides: install FearLauncher on Android, install a resource pack, make and upload a skin, and earn coins." />
+<link rel="canonical" href="https://craftynmc.onrender.com/guides.html" />
+<link rel="icon" href="/favicon.ico?v=3" />
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; background:#0b0518; color:#f5f0ff;
+    font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.7; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 22px 80px; }
+  a { color:#c4b5fd; }
+  header.top { display:flex; align-items:center; gap:12px; margin-bottom: 26px; }
+  header.top img { width:44px; height:44px; border-radius:12px; }
+  header.top b { font-size:18px; letter-spacing:.2px; }
+  h1 { font-size: clamp(26px,4vw,36px); line-height:1.2; margin: 8px 0 6px; }
+  h2 { font-size:20px; margin: 34px 0 8px; color:#e9d5ff; }
+  h3 { font-size:16px; margin: 20px 0 6px; }
+  p, li { color:#ddd6fe; }
+  .lede { color:#c4b5fd; font-size:16px; }
+  .card { background:rgba(255,255,255,.04); border:1px solid rgba(167,139,250,.28);
+    border-radius:16px; padding:16px 18px; margin:16px 0; }
+  ol, ul { padding-left: 22px; }
+  code { background:rgba(255,255,255,.08); padding:2px 6px; border-radius:6px; font-size:.92em; }
+  footer { margin-top:44px; padding-top:18px; border-top:1px solid rgba(167,139,250,.25);
+    color:#a78bfa; font-size:13px; display:flex; flex-wrap:wrap; gap:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="/logo.png?v=5" alt="CraftynMC" />
+    <b>CraftynMC</b>
+  </header>
+
+  <h1>Guides</h1>
+  <p class="lede">Everything on CraftynMC, written out step by step. These are the same instructions we give in Discord, kept here so you can follow them without asking.</p>
+
+  <h2 id="launcher">1. Play Minecraft Java on your Android phone</h2>
+  <p>FearLauncher is our Android client for <strong>Minecraft: Java Edition</strong>. It is not a Bedrock app and it does not replace your Microsoft account — it logs you into CraftynMC, then launches the Java game with your skin and mods already in place.</p>
+  <ol>
+    <li>Download the APK from the <a href="/">launcher page</a>. The file comes from our MediaFire mirror.</li>
+    <li>Android will warn you that the file is from outside the Play Store. Open <em>Settings → Apps → Special access → Install unknown apps</em> and allow your browser or file manager.</li>
+    <li>Install, open FearLauncher, and sign in with your CraftynMC username and password.</li>
+    <li>Pick a Minecraft version. Anything from 1.20 upward works; 1.21.4 is what most of our players use.</li>
+    <li>Allocate memory in <em>Settings → Performance</em>. On a phone with 6 GB RAM, 2 GB for the game is a good starting point.</li>
+    <li>Press play. First launch takes longer because the game unpacks its assets.</li>
+  </ol>
+  <div class="card">
+    <h3>If the game crashes on launch</h3>
+    <p>Lower the allocated memory by 512 MB, switch the renderer to <code>Holy GL4ES</code>, and make sure the version you picked matches the mods you installed. A version mismatch is the single most common cause of a crash on the first screen.</p>
+  </div>
+
+  <h2 id="resourcepack">2. Install the Magic Fruits resource pack</h2>
+  <p>The Magic Fruits pack is a <strong>CIT</strong> pack (Custom Item Textures). It does not replace vanilla items directly — it watches the item's <em>name</em> and swaps the texture when the name matches what the plugin sends.</p>
+  <ol>
+    <li>Download the pack zip from the <a href="/">resources page</a>. Do not unzip it.</li>
+    <li>Open your file manager and go to <code>Android/data/net.kdt.pojavlaunch/files/.minecraft/resourcepacks</code>. Create the folder if it does not exist.</li>
+    <li>Copy the zip there.</li>
+    <li>In game: <em>Options → Resource Packs</em>, then move <strong>Magic Fruits</strong> to the selected column.</li>
+    <li>You also need CIT support on the client: <strong>OptiFine</strong> or <strong>CIT Resewn</strong> on Fabric. Without one of them the pack loads but nothing changes.</li>
+  </ol>
+  <p>If the fruits still look like renamed carrots, the plugin on the server and the pack version are out of sync. Grab the matching pack from the project page and try again.</p>
+
+  <h2 id="skins">3. Make a skin and put it on your character</h2>
+  <p>A Minecraft skin is a 64×64 PNG. CraftynMC accepts both the classic (Steve) and slim (Alex) arm widths, and the 3D preview updates while you edit.</p>
+  <ol>
+    <li>Open the <strong>3D skin studio</strong> from the sidebar.</li>
+    <li>Start from the default skin or upload an existing PNG. Files larger than 64×64 are resized, so keep the original for reference.</li>
+    <li>Paint the head, body, arms and legs. The studio mirrors the left and right limbs as you go.</li>
+    <li>Switch between classic and slim to check the arms — a classic skin on a slim model leaves a visible gap.</li>
+    <li>Add a cape if you have one unlocked, then press save.</li>
+    <li>Join any server running CraftynMC auth and the skin loads from your account automatically.</li>
+  </ol>
+
+  <h2 id="coins">4. Earn coins and climb the weekly board</h2>
+  <p>Coins are the site currency. They buy cosmetics and paid projects, and they decide the weekly leaderboard.</p>
+  <ul>
+    <li><strong>Daily reward</strong> — claim once a day, the streak grows the amount.</li>
+    <li><strong>Rewarded ad</strong> — 50 coins per ad, up to 10 ads a day.</li>
+    <li><strong>Daily quests</strong> — download three projects, leave a review, send five messages.</li>
+    <li><strong>Weekly races</strong> — the top three earn 1000, 500 and 100 coins. Only coins earned inside that week count, and the board resets every Monday.</li>
+  </ul>
+  <p>Your full history is on the wallet page: every credit and debit, with the reason and the balance after it.</p>
+
+  <footer>
+    <a href="/">Home</a>
+    <a href="/guides.html">Guides</a>
+    <a href="/faq.html">FAQ</a>
+    <a href="/about.html">About</a>
+    <a href="/contact.html">Contact</a>
+    <a href="/legal.html">Privacy &amp; Terms</a>
+  </footer>
+</div>
+</body>
+</html>
