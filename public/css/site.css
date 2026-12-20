@@ -6115,3 +6115,41 @@ html.book-in-view .main-content { filter: none !important; }
    ============================================================ */
 .blob { display: none !important; }
 .sx-hero { overflow: hidden; }
+
+/* ============================================================
+   ANALYTICS — reach, visitors and new accounts
+   ============================================================ */
+.act-tabs { display: flex; gap: 6px; }
+.act-tabs button {
+  padding: 6px 12px; border-radius: 999px;
+  font-size: 11px; font-weight: 800;
+  color: var(--violet-deep); background: #fff;
+  border: 1.5px solid var(--line); box-shadow: none;
+}
+.act-tabs button.on { color: #fff; background: linear-gradient(135deg, #6d28d9, #0e7490); border-color: transparent; }
+
+.act-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.act-kpi {
+  padding: 12px 14px; border-radius: 14px;
+  background: linear-gradient(160deg, #fbf9ff, #eef7fb);
+  border: 1px solid var(--line);
+}
+.act-kpi span { display: block; font-size: 9.5px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.act-kpi b { font-family: 'Outfit', sans-serif; font-size: 22px; font-weight: 900; color: var(--ink); }
+
+.act-chart {
+  display: flex; align-items: flex-end; gap: 8px;
+  height: 120px; padding: 10px 4px 0;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.act-bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; height: 100%; }
+.act-bar span { width: 100%; max-width: 40px; border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, #8b5cf6, #22d3ee); transition: height 400ms var(--ease-out, ease); }
+.act-bar em { font-size: 9px; font-style: normal; color: var(--ink-3); font-weight: 700; }
+.act-bar small { font-size: 8.5px; color: var(--ink-3); }
+.act-count { font-size: 10px; font-weight: 800; color: var(--violet); }
+
+@media (max-width: 720px) {
+  .act-kpis { grid-template-columns: repeat(2, 1fr); }
+}

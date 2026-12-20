@@ -127,7 +127,7 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-11a" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-21a" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5949915414960033" crossorigin="anonymous"></script>
 </head>
@@ -1642,19 +1642,33 @@
         <button class="secondary" id="anRefresh" style="padding:9px 16px;font-size:12.5px"><i class="fas fa-rotate"></i> Refresh</button>
       </div>
 
-      <div class="card" data-reveal style="margin-bottom:18px">
+      <div class="card act-card" data-reveal style="margin-bottom:18px">
         <div class="card-header">
-          <div class="card-title"><i class="fas fa-user-clock"></i> Who came online</div>
-          <span class="tier-badge tier-premium" id="actTotals">—</span>
+          <div class="card-title"><i class="fas fa-chart-simple"></i> Reach &amp; visitors</div>
+          <div class="act-tabs" id="actTabs">
+            <button data-act="1">Today</button>
+            <button data-act="7" class="on">7 days</button>
+            <button data-act="30">30 days</button>
+          </div>
         </div>
+
+        <div class="act-kpis" id="actKpis">
+          <div class="act-kpi"><span>Visitors</span><b id="kVisitors">—</b></div>
+          <div class="act-kpi"><span>Page visits</span><b id="kVisits">—</b></div>
+          <div class="act-kpi"><span>New accounts</span><b id="kSignups">—</b></div>
+          <div class="act-kpi"><span>Online now</span><b id="kOnline">—</b></div>
+        </div>
+
+        <div class="act-chart" id="actChart"><div class="search-empty">Loading...</div></div>
+
         <div class="act-grid">
           <div>
-            <div class="act-sub">Day by day</div>
-            <div class="act-days" id="actDays"><div class="search-empty">Loading...</div></div>
+            <div class="act-sub">Today on the site</div>
+            <div class="act-today" id="actToday"><div class="search-empty">Loading...</div></div>
           </div>
           <div>
-            <div class="act-sub">Today, newest first</div>
-            <div class="act-today" id="actToday"><div class="search-empty">Loading...</div></div>
+            <div class="act-sub">New accounts <span id="actSignupCount" class="act-count"></span></div>
+            <div class="act-today" id="actSignups"><div class="search-empty">Loading...</div></div>
           </div>
         </div>
       </div>
@@ -1913,7 +1927,7 @@
         <a href="/contact.html" style="color:var(--violet-deep);text-decoration:none">Contact</a>
         <a href="/legal.html" style="color:var(--violet-deep);text-decoration:none">Privacy &amp; Terms</a>
       </nav>
-      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-11a</div>
+      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-21a</div>
   </main>
 </div>
 
@@ -1998,9 +2012,9 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-11a"></script>
-<script src="/js/scroll-fx.js?v=2026-12-11a"></script>
-  <script src="/js/pop.js?v=2026-12-10c" defer></script>
-  <script src="/js/smooth.js?v=2026-12-11a" defer></script>
+<script src="/js/app-main.js?v=2026-12-21a"></script>
+<script src="/js/scroll-fx.js?v=2026-12-21a"></script>
+  <script src="/js/pop.js?v=2026-12-21a" defer></script>
+  <script src="/js/smooth.js?v=2026-12-21a" defer></script>
 </body>
 </html>

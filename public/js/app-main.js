@@ -3754,42 +3754,64 @@ function assetArt(a, iconClass) {
    ============================================================ */
 async function loadActivity(days) {
   var token = getToken();
-  var dayBox = document.getElementById("actDays");
+  var chart = document.getElementById("actChart");
   var todayBox = document.getElementById("actToday");
-  var totals = document.getElementById("actTotals");
-  if (!dayBox || !token) return;
+  var signupBox = document.getElementById("actSignups");
+  if (!chart || !token) return;
 
   try {
     var r = await fetch(API + "/admin/activity?days=" + (days || 7), { headers: { Authorization: "Bearer " + token } });
     var d = await r.json();
     if (!r.ok) throw new Error(d.error || "failed");
 
-    var t = d.totals || {};
-    if (totals) totals.innerHTML = '<i class="fas fa-users"></i> ' + fmtNum(t.playersToday || 0) + " today · " + fmtNum(t.onlineNow || 0) + " online now";
+    var reach = d.reach || {};
+    var totals = d.totals || {};
+    var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = fmtNum(v || 0); };
+    set("kVisitors", reach.visitors);
+    set("kVisits", reach.visits);
+    set("kSignups", reach.newUsers);
+    set("kOnline", totals.onlineNow);
 
+    /* bar chart: one column per day in range */
     var daily = d.daily || [];
-    dayBox.innerHTML = daily.length ? daily.map(function (x) {
-      return '<div class="act-row"><b>' + x.day.slice(5) + '</b>' +
-        '<span>' + fmtNum(x.players || 0) + ' players</span>' +
-        '<span>' + fmtNum(x.guests || 0) + ' guests</span>' +
-        '<span class="act-visits">' + fmtNum(x.visits || 0) + ' visits</span></div>';
+    var max = 1;
+    daily.forEach(function (x) { max = Math.max(max, x.visits || 0); });
+    chart.innerHTML = daily.length ? daily.map(function (x) {
+      var h = Math.max(6, Math.round(((x.visits || 0) / max) * 100));
+      return '<div class="act-bar" title="' + x.day + ' · ' + fmtNum(x.visits || 0) + ' visits">' +
+        '<span style="height:' + h + '%"></span>' +
+        '<em>' + x.day.slice(8) + '</em>' +
+        '<small>' + fmtNum(x.players || 0) + 'p</small></div>';
     }).join("") : '<div class="search-empty">No visits recorded yet.</div>';
 
+    /* today's visitors */
     var rows = d.today || [];
     todayBox.innerHTML = rows.length ? rows.map(function (u) {
-      /* the initial always sits underneath, so a missing skin never leaves a hole */
       var initial = String(u.username).charAt(0).toUpperCase();
-      var face = '<b>' + initial + '</b>' +
-        (u.headUrl ? '<img alt="" src="' + u.headUrl + '" onerror="this.remove()">' : '');
+      var face = '<b>' + initial + '</b>' + (u.headUrl ? '<img alt="" src="' + u.headUrl + '" onerror="this.remove()">' : '');
       return '<div class="act-person">' +
         '<span class="act-face' + (u.online ? " on" : "") + '">' + face + '</span>' +
         '<span class="act-name">' + (u.guest ? "Guest" : u.username) + '</span>' +
         '<span class="act-meta">' + fmtNum(u.visits || 1) + '× · ' + (u.source || "web") + '</span>' +
         '<time>' + new Date(u.lastSeen).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) + '</time></div>';
     }).join("") : '<div class="search-empty">Nobody yet today.</div>';
+
+    /* new accounts in the range */
+    var su = d.signups || [];
+    var cnt = document.getElementById("actSignupCount");
+    if (cnt) cnt.textContent = su.length ? "(" + su.length + ")" : "";
+    signupBox.innerHTML = su.length ? su.map(function (u) {
+      var initial = String(u.username).charAt(0).toUpperCase();
+      var face = '<b>' + initial + '</b>' + (u.headUrl ? '<img alt="" src="' + u.headUrl + '" onerror="this.remove()">' : '');
+      var when = new Date(u.createdAt);
+      return '<div class="act-person">' +
+        '<span class="act-face">' + face + '</span>' +
+        '<span class="act-name">' + u.username + '</span>' +
+        '<span class="act-meta">' + (u.role === "user" ? "member" : u.role) + '</span>' +
+        '<time>' + when.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) + '</time></div>';
+    }).join("") : '<div class="search-empty">No new accounts in this range.</div>';
   } catch (e) {
-    if (dayBox) dayBox.innerHTML = '<div class="search-empty">Could not load activity.</div>';
-    if (todayBox) todayBox.innerHTML = "";
+    if (chart) chart.innerHTML = '<div class="search-empty">Could not load activity.</div>';
   }
 }
 
@@ -4036,6 +4058,15 @@ function adsenseUnit(data, extraClass) {
 function pushAdsense() {
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 }
+
+
+document.addEventListener("click", function (e) {
+  var tab = e.target.closest && e.target.closest("[data-act]");
+  if (!tab) return;
+  document.querySelectorAll("[data-act]").forEach(function (b) { b.classList.remove("on"); });
+  tab.classList.add("on");
+  loadActivity(Number(tab.getAttribute("data-act")));
+});
 
 async function loadDashboard() {
   const token = getToken();

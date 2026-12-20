@@ -80,6 +80,37 @@ router.get("/admin/activity", requireAuth, async (req, res) => {
         const day = today();
         const todays = await Visit.find({ day }).sort({ lastSeen: -1 }).limit(80).lean();
 
+        /* unique visitors + new accounts across the selected range */
+        const fromDate = new Date(Date.now() - (days - 1) * 86400000);
+        const [uniq, signupRows] = await Promise.all([
+            Visit.aggregate([
+                { $match: { day: { $gte: from } } },
+                { $group: { _id: null, people: { $addToSet: "$username" }, visits: { $sum: "$visits" } } },
+            ]),
+            User.find({ createdAt: { $gte: fromDate } })
+                .select("username uuid skinPngBase64 role createdAt")
+                .sort({ createdAt: -1 })
+                .limit(50)
+                .lean(),
+        ]);
+
+        const people = (uniq[0] && uniq[0].people) || [];
+        const reach = {
+            visitors: people.filter(function (u) { return u !== "guest"; }).length,
+            guests: people.filter(function (u) { return u === "guest"; }).length,
+            visits: (uniq[0] && uniq[0].visits) || 0,
+            newUsers: signupRows.length,
+        };
+
+        const signups = signupRows.map(function (u) {
+            return {
+                username: u.username,
+                role: u.role || "user",
+                headUrl: u.skinPngBase64 ? "/skins/" + u.uuid + "_head.png" : null,
+                createdAt: u.createdAt,
+            };
+        });
+
         const names = todays.filter((r) => r.username !== "guest").map((r) => r.username);
         const users = await User.find({ username: { $in: names } })
             .select("username uuid skinPngBase64 lastSource lastSeen")
@@ -105,6 +136,8 @@ router.get("/admin/activity", requireAuth, async (req, res) => {
             day,
             days,
             daily,
+            reach,
+            signups,
             today: online,
             totals: {
                 playersToday: online.filter((o) => !o.guest).length,
