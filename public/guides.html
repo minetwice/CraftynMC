@@ -86,6 +86,26 @@
   </ul>
   <p>Your full history is on the wallet page: every credit and debit, with the reason and the balance after it.</p>
 
+
+  <h2 id="shaders">5. Shaders that run on a low-end Android phone</h2>
+  <p>Shaders are the first thing that kills frame rate on a phone. These settings keep the game playable on 4–6 GB of RAM.</p>
+  <ol>
+    <li>Use a light shader — <strong>MakeUp Ultra Fast</strong> or <strong>Sildur's Lite</strong> work on most devices.</li>
+    <li>In the shader settings, turn <em>shadow quality</em> to low and disable <em>volumetric light</em> and <em>motion blur</em>.</li>
+    <li>Keep render distance at 6 chunks, and simulation distance at 4.</li>
+    <li>In FearLauncher, allocate 2 GB of RAM and use the <code>Holy GL4ES</code> renderer.</li>
+    <li>If it still stutters, drop the resolution scale to 0.75 in the launcher's performance settings.</li>
+  </ol>
+  <p>Shaders do not need to be installed on the server — they are client-side only, so you can use any of them on any server.</p>
+
+  <h2 id="capes">6. Capes, cosmetics and what they change</h2>
+  <p>Capes and cosmetics are visual only. They never change hitboxes, reach or damage, so they are safe on every server.</p>
+  <ul>
+    <li><strong>Capes</strong> — unlocked from the cosmetics shop with coins. A cape shows on your back in the 3D preview and in game when the server has capes enabled.</li>
+    <li><strong>Cosmetics</strong> — hats, trails and particles that follow your character.</li>
+    <li><strong>Avatar frame</strong> — the ring around your head in the player directory and messages.</li>
+  </ul>
+  <p>If a cape does not show in game, check that you saved it in the studio and that you joined through CraftynMC auth. Servers that do not support capes simply will not display it.</p>
   <footer>
     <a href="/">Home</a>
     <a href="/guides.html">Guides</a>
