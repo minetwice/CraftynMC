@@ -1,0 +1,12 @@
+name: awake-api-test
+on: [push, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health
+        run: curl -sS -m 120 -w "\nHTTP %{http_code}\n" https://farmer-my1t.onrender.com/awake/health
+      - name: Register
+        run: curl -sS -m 120 -w "\nHTTP %{http_code}\n" -X POST https://farmer-my1t.onrender.com/awake/api/register -H 'Content-Type: application/json' -d '{"username":"ghcheck1","password":"pass1234"}'
+      - name: Login
+        run: curl -sS -m 120 -w "\nHTTP %{http_code}\n" -X POST https://farmer-my1t.onrender.com/awake/api/login -H 'Content-Type: application/json' -d '{"username":"ghcheck1","password":"pass1234"}'
