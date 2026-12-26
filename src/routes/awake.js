@@ -486,6 +486,17 @@ function buildAwakeRouter(options) {
         }
     });
 
+    /* ---- debug: is deploy me kaunse routes hain ---- */
+    router.get("/debug", (req, res) => {
+        const routes = [];
+        router.stack.forEach((layer) => {
+            if (layer.route) {
+                routes.push(Object.keys(layer.route.methods).join(",").toUpperCase() + " " + layer.route.path);
+            }
+        });
+        res.json({ version: "awake-4", store: store.kind, routes });
+    });
+
     router.get("/health", (req, res) => res.json({ ok: true, service: "awake", store: store.kind, seq }));
 
     return router;
