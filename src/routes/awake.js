@@ -427,11 +427,13 @@ function buildAwakeRouter(options) {
             const target = await store.userByUsernameLower(name);
             if (!target) return res.status(404).json({ error: "User nahi mila." });
 
+            // khud par test alarm allowed hai (ek hi phone par test karne ke liye)
+            const isSelf = target.id === me.id;
             const accepted = await store.listAccepted(me.id);
             const isFriend = accepted.some(
                 (r) => (r.from === me.id && r.to === target.id) || (r.from === target.id && r.to === me.id)
             );
-            if (!isFriend) {
+            if (!isSelf && !isFriend) {
                 return res
                     .status(403)
                     .json({ error: "Alarm sirf un users ko bhej sakte ho jinhone aapko accept kiya ho." });
