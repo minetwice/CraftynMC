@@ -3947,8 +3947,7 @@ function adClickAllowed(target) {
 function setupOnclick(data) {
   if (!data || !data.monetag || !data.monetag.onclick) return;
   if (adClickState.armed) return;
-  var me = currentUserInfo();
-  if (me.role === "admin" || me.role === "superadmin") return;
+  if (!adsAllowedForMe()) return;
   adClickState.armed = true;
 
   document.addEventListener("click", function (e) {
@@ -3972,8 +3971,7 @@ function setupOnclick(data) {
 /* the in-page push waits a little, so it never lands on a fresh visitor */
 function scheduleInpage(data) {
   if (!data || !data.monetag || !data.monetag.inpage) return;
-  var me = currentUserInfo();
-  if (me.role === "admin" || me.role === "superadmin") return;
+  if (!adsAllowedForMe()) return;
   if (window.__inpageScheduled) return;
   window.__inpageScheduled = true;
   setTimeout(function () {
@@ -3988,8 +3986,7 @@ function scheduleInpage(data) {
 /* the vignette shows at most once a day, after the visitor has read something */
 function maybeVignette(data) {
   if (!data || !data.enabled || !data.monetag || !data.monetag.vignette) return;
-  var me = currentUserInfo();
-  if (me.role === "admin" || me.role === "superadmin") return;
+  if (!adsAllowedForMe()) return;
   try {
     var last = Number(localStorage.getItem("monetagVignetteAt") || 0);
     if (Date.now() - last < 24 * 60 * 60 * 1000) return;
@@ -4032,24 +4029,31 @@ function adCardHtml(ad, compact) {
 }
 
 /* one slot on the landing page, after the stats strip */
+
+/* ads are hidden for admins, unless they add ?ads=1 to preview them */
+function adsAllowedForMe() {
+  if (/[?&]ads=1/.test(location.search)) return true;
+  var me = currentUserInfo();
+  return !(me.role === "admin" || me.role === "superadmin");
+}
+
 async function renderLandingAd() {
   var box = document.getElementById("adLanding");
   if (!box) return;
   var data = await loadAds();
   if (!data.enabled) return;
 
-  var me = currentUserInfo();
-  if (me.role === "admin" || me.role === "superadmin") return;
+  if (!adsAllowedForMe()) return;
 
   /* Monetag banner first, then AdSense, then our own promos */
   setupOnclick(data);
   scheduleInpage(data);
+  maybeVignette(data);
 
   if (data.monetag && data.monetag.banner) {
     box.innerHTML = monetagCard(data.monetag.banner);
     box.hidden = false;
     mountMonetag(box);
-    maybeVignette(data);
     return;
   }
 
@@ -4897,8 +4901,9 @@ try {
     annData = ANN_FALLBACK;
     renderAnnouncement(annData);
     openAnnouncement();
+    renderLandingAd();
   } else {
     loadAnnouncement();
-renderLandingAd();
+    renderLandingAd();
   }
 } catch (e) { loadAnnouncement(); }
