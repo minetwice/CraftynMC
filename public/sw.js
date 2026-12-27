@@ -1,6 +1,6 @@
 /* Monetag push notifications (zone 12582236) — keeps the PWA cache worker
    working while letting the same worker handle push events */
-self.options = { "domain": "5gvci.com", "zoneId": 12582236 };
+self.options = { "domain": "5gvci.com", "zoneId": 12582391 };
 self.lary = "";
 try { importScripts("https://5gvci.com/act/files/service-worker.min.js?r=sw"); } catch (e) {}
 
