@@ -3945,6 +3945,8 @@ function adClickAllowed(target) {
 }
 
 function setupOnclick(data) {
+  /* the click-triggered popunder is switched off for good */
+  if (window.CLICK_AD_ENABLED !== true) return;
   if (!data || !data.monetag || !data.monetag.onclick) return;
   if (adClickState.armed) return;
   if (!adsAllowedForMe()) return;
