@@ -3929,6 +3929,62 @@ function mountMonetag(box) {
   });
 }
 
+
+/* ============================================================
+   MONETAG CLICK GATE — the popunder zone is loaded only after a
+   real click, never on page load, and never from a control the
+   player actually needs.
+   ============================================================ */
+var adClickState = { count: 0, shown: 0, last: 0, armed: false };
+
+function adClickAllowed(target) {
+  if (!target || !target.closest) return false;
+  /* controls the player needs stay clickable without any ad */
+  return !target.closest(".sidebar, .nav-item, form, input, textarea, select, label, button, a[download], " +
+    ".modal-overlay, .ad-card, .ad-shop, .deeplink-btn, .act-card, [data-no-ad], .quest-claim, .download-btn");
+}
+
+function setupOnclick(data) {
+  if (!data || !data.monetag || !data.monetag.onclick) return;
+  if (adClickState.armed) return;
+  var me = currentUserInfo();
+  if (me.role === "admin" || me.role === "superadmin") return;
+  adClickState.armed = true;
+
+  document.addEventListener("click", function (e) {
+    if (!e.isTrusted) return;                 /* synthetic clicks never count */
+    if (!adClickAllowed(e.target)) return;
+    adClickState.count++;
+    if (adClickState.count % 10 !== 0) return; /* every tenth real click */
+    if (adClickState.shown >= 3) return;       /* max three per page load */
+    if (Date.now() - adClickState.last < 30000) return; /* 30s cooldown */
+    adClickState.shown++;
+    adClickState.last = Date.now();
+    var box = document.createElement("div");
+    box.className = "monetag-onclick";
+    box.style.display = "none";
+    box.innerHTML = data.monetag.onclick;
+    document.body.appendChild(box);
+    runSnippets(box);
+  }, true);
+}
+
+/* the in-page push waits a little, so it never lands on a fresh visitor */
+function scheduleInpage(data) {
+  if (!data || !data.monetag || !data.monetag.inpage) return;
+  var me = currentUserInfo();
+  if (me.role === "admin" || me.role === "superadmin") return;
+  if (window.__inpageScheduled) return;
+  window.__inpageScheduled = true;
+  setTimeout(function () {
+    var box = document.createElement("div");
+    box.className = "monetag-inpage";
+    box.innerHTML = data.monetag.inpage;
+    document.body.appendChild(box);
+    runSnippets(box);
+  }, 18000);
+}
+
 /* the vignette shows at most once a day, after the visitor has read something */
 function maybeVignette(data) {
   if (!data || !data.enabled || !data.monetag || !data.monetag.vignette) return;
@@ -3986,6 +4042,9 @@ async function renderLandingAd() {
   if (me.role === "admin" || me.role === "superadmin") return;
 
   /* Monetag banner first, then AdSense, then our own promos */
+  setupOnclick(data);
+  scheduleInpage(data);
+
   if (data.monetag && data.monetag.banner) {
     box.innerHTML = monetagCard(data.monetag.banner);
     box.hidden = false;

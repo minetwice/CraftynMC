@@ -3,6 +3,13 @@ const house = require("../data/ads");
 
 const router = express.Router();
 
+/* Monetag zones: defaults ship with the site, env can override each one. */
+const INPAGE = '<script>(function(s){s.dataset.zone="12105284",s.src="https://nap5k.com/tag.min.js"})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")))<\/script>';
+const VIGNETTE = '<script>(function(s){s.dataset.zone="11762431",s.src="https://n6wxm.com/vignette.min.js"})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")))<\/script>';
+const ONCLICK = '<script src="https://quge5.com/88/tag.min.js" data-zone="328301" async data-cfasync="false"><\/script>';
+
+
+
 /**
  * GET /api/ads — what the frontend should render.
  * ADS_OFF=1 turns every slot off, ADSENSE_CLIENT switches from house ads to a
@@ -23,8 +30,12 @@ router.get("/api/ads", (req, res) => {
            into these env vars and the site injects it in the labelled slots */
         monetag: {
             banner: off ? "" : String(process.env.MONETAG_BANNER_SNIPPET || "").trim(),
-            inpage: off ? "" : String(process.env.MONETAG_INPAGE_SNIPPET || "").trim(),
-            vignette: off ? "" : String(process.env.MONETAG_VIGNETTE_SNIPPET || "").trim(),
+            /* in-page push (zone 12105284) */
+            inpage: off ? "" : String(process.env.MONETAG_INPAGE_SNIPPET || INPAGE).trim(),
+            /* vignette banner (zone 11762431) */
+            vignette: off ? "" : String(process.env.MONETAG_VIGNETTE_SNIPPET || VIGNETTE).trim(),
+            /* onclick / popunder (zone 328301) — gated on the client */
+            onclick: off ? "" : String(process.env.MONETAG_ONCLICK_SNIPPET || ONCLICK).trim(),
         },
         policy: {
             maxPerView: 1,
