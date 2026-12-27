@@ -173,8 +173,7 @@ const FRONTEND_SCRIPTS =
     '<script src="/js/edit-assets.js" defer></script>\n' +
     '' +
     '<script src="/js/skin-studio.js?v=2026-10-27a" defer></script>\n' +
-    '' +
-    '' +
+    '';
 const INDEX_HTML_PATH = path.join(__dirname, "..", "public", "index.html");
 let patchedIndexHtml = null;
 let patchedIndexMtime = 0;
