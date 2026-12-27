@@ -4037,10 +4037,41 @@ function adsAllowedForMe() {
   return !(me.role === "admin" || me.role === "superadmin");
 }
 
+
+/* with ?ads=1 an admin also sees a small status line: which slots loaded,
+   or why nothing can load (e.g. ADS_OFF=1 on the server) */
+function adsDebugBadge(data) {
+  if (!/[?&]ads=1/.test(location.search)) return;
+  var el = document.getElementById("adsDebugBadge");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "adsDebugBadge";
+    el.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:9999;padding:8px 12px;border-radius:10px;" +
+      "background:rgba(20,6,60,.9);color:#fff;font:600 11px/1.5 system-ui,sans-serif;max-width:340px";
+    document.body.appendChild(el);
+  }
+  if (!data || !data.enabled) {
+    el.textContent = "Ads OFF: server returned enabled=false (check ADS_OFF env on Render)";
+    return;
+  }
+  var m = data.monetag || {};
+  var parts = [];
+  if (m.banner) parts.push("banner");
+  if (m.inpage) parts.push("inpage");
+  if (m.vignette) parts.push("vignette");
+  if (m.onclick) parts.push("onclick");
+  el.textContent = "Ads ON — Monetag: " + (parts.join(", ") || "none") +
+    " · AdSense: " + (data.adsenseClient ? "set" : "no") +
+    " · house: " + ((data.house || []).length) +
+    " · after 10 clicks / 18s / 25s";
+  console.log("[ads]", data);
+}
+
 async function renderLandingAd() {
   var box = document.getElementById("adLanding");
   if (!box) return;
   var data = await loadAds();
+  adsDebugBadge(data);
   if (!data.enabled) return;
 
   if (!adsAllowedForMe()) return;
