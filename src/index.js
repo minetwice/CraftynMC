@@ -14,6 +14,7 @@ const adminRoutes = require("./routes/admin");
 const profileRoutes = require("./routes/profile");
 const assetRoutes = require("./routes/assets");
 const adsRoutes = require("./routes/ads");
+const chatRoutes = require("./routes/chat");
 const buildAwakeRouter = require("./routes/awake");
 const buildYggdrasilRouter = require("./routes/yggdrasil");
 
@@ -36,6 +37,7 @@ async function main() {
     app.use("/", profileRoutes);
     app.use("/", assetRoutes);
     app.use("/", adsRoutes);
+    app.use("/", chatRoutes);
 
     // Plzz Awake Me — wake-up alarm API (app ka Server URL: <aapka-url>/awake)
     app.use("/awake", buildAwakeRouter());
