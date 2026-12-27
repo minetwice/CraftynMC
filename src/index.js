@@ -85,7 +85,7 @@ const buildYggdrasilRouter = require("./routes/yggdrasil");
 // pointer-events:none on the HilltopAds popunder/overlays and stop them from
 // working. The file stays in the repo for easy re-enabling.
 // HilltopAds domain-ownership verification tag (must sit before </head>).
-const SITE_VERIFY = '<meta name="a463f835504346d220c283a4e3e7b951db7a8266" content="a463f835504346d220c283a4e3e7b951db7a8266" />';
+const SITE_VERIFY = ""; /* HilltopAds verification meta removed */
 
 // ---- search-engine verification --------------------------------------------
 // You can verify the site in Google Search Console (and Bing) WITHOUT owning a
@@ -97,7 +97,7 @@ const GOOGLE_VERIFY = String(process.env.GOOGLE_SITE_VERIFICATION || "").trim();
 const BING_VERIFY = String(process.env.BING_SITE_VERIFICATION || "").trim();
 // Monetag verifies a site with a meta tag in <head>. Paste just the VALUE from
 // their tag into MONETAG_VERIFICATION and it is injected for you.
-const MONETAG_VERIFY = String(process.env.MONETAG_VERIFICATION || "").trim();
+const MONETAG_VERIFY = ""; /* Monetag removed */
 const VERIFY_TAGS =
     (GOOGLE_VERIFY ? '<meta name="google-site-verification" content="' + GOOGLE_VERIFY.replace(/[^A-Za-z0-9_-]/g, "") + '" />\n' : "") +
     (BING_VERIFY ? '<meta name="msvalidate.01" content="' + BING_VERIFY.replace(/[^A-Za-z0-9_-]/g, "") + '" />\n' : "") +
@@ -105,11 +105,7 @@ const VERIFY_TAGS =
 // Video VAST tags, tried in order with fallback (index 0 = the Google/AdX one,
 // which usually pays more). Fetched SERVER-side (see /api/vast) so the browser
 // has no CORS problem; the gate still fires the impression pixels client-side.
-const VAST_TAGS = [
-    "https://second-director.com/d/mJFlzSd.GkNzvAZHGQUU/gegmj9JuSZdU/lDkhPLTSc/1YM/D/Yo1jN/TTM_t/N/zqUgwaNfjVUl1ANYygZMsXaiWM1zpudPD/0sxd",
-    "https://second-director.com/dJmzFtz.dMGINbvBZ/GZUu/-e/m/9suhZXUelck/PPTDcp1/MHDPYH1TNDT/MvtaNXzIUQwxNdj/Uw1ONUwQ",
-    "https://second-director.com/damuFAz.dAGkNHvaZdGpUD/LeGmO9luSZNU/l/kkP/TIco1SMQDUYF1QNVT-MOtuNnz/UqwfN/jXU/1aNbwf"
-];
+const VAST_TAGS = []; /* old video ad network removed */
 // HilltopAds popunder tags (affectionatestorage.com). ONE loads per page view,
 // rotating through the pool so every zone keeps serving. A popunder hijacks
 // clicks by design - that is how the format works.
@@ -136,7 +132,7 @@ const POPUNDER_PLACEHOLDER = "<!--FL_POPUNDER-->";
 // rewarded "watch an ad for coins" feature are all removed, because AdSense
 // prohibits pop-unders and any incentive to view ads. Nothing else changes.
 const ADSENSE_MODE = String(process.env.ADSENSE_MODE || "").trim() === "1";
-const ADSENSE_CLIENT = String(process.env.ADSENSE_CLIENT || "").trim();
+const ADSENSE_CLIENT = String(process.env.ADSENSE_CLIENT || "ca-pub-5949915414960033").trim();
 const ADSENSE_TAG = ADSENSE_CLIENT
     ? '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' +
       ADSENSE_CLIENT.replace(/[^A-Za-z0-9-]/g, "") + '" crossorigin="anonymous"></script>\n'
@@ -154,7 +150,6 @@ const FRONTEND_SCRIPTS =
     '<script src="/js/admin-presence.js" defer></script>\n' +
     '<script src="/js/admin-analytics.js" defer></script>\n' +
     '<script src="/js/admin-daily.js?v=2026-10-30b" defer></script>\n' +
-    (ADSENSE_MODE ? "" : '<script src="/js/earn-coins.js" defer></script>\n') +
     '<script src="/js/coin-shop.js" defer></script>\n' +
     '<script src="/js/referral.js" defer></script>\n' +
     '<script src="/js/leaderboard.js" defer></script>\n' +
@@ -176,16 +171,10 @@ const FRONTEND_SCRIPTS =
     '<script src="/js/follow.js" defer></script>\n' +
     '<script src="/js/notifications.js" defer></script>\n' +
     '<script src="/js/edit-assets.js" defer></script>\n' +
-    '<script src="/js/hilltop-video-slider.js" defer></script>\n' +
-    '<script src="/js/hilltop-banner.js" defer></script>\n' +
     '' +
     '<script src="/js/skin-studio.js?v=2026-10-27a" defer></script>\n' +
     '' +
     '' +
-    (ADSENSE_MODE ? "" : '<script src="/js/monetag.js" defer></script>\n') +
-    (ADSENSE_MODE ? "" : '<script src="/js/monetag-multi.js" defer></script>\n') +
-    (ADSENSE_MODE ? "" : '<script src="/js/download-gate.js" defer></script>' +
-    '<script src="/js/click-popunder.js?v=2026-12-06a" defer></script>');
 const INDEX_HTML_PATH = path.join(__dirname, "..", "public", "index.html");
 let patchedIndexHtml = null;
 let patchedIndexMtime = 0;
