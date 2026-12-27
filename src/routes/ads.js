@@ -16,7 +16,8 @@ const ONCLICK = ""; /* onclick / popunder removed at the owner's request */
  * real network unit. Nothing here is a popup or an interstitial by design.
  */
 router.get("/api/ads", (req, res) => {
-    const off = String(process.env.ADS_OFF || "").trim() === "1";
+    /* all ads are switched off; ADS_ON=1 would bring the slot back */
+    const off = String(process.env.ADS_ON || "").trim() !== "1";
     /* the publisher id ships with the site; env can still override it */
     const client = String(process.env.ADSENSE_CLIENT || "ca-pub-5949915414960033").trim();
     const slot = String(process.env.ADSENSE_SLOT || "").trim();
