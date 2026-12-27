@@ -529,7 +529,7 @@ function showSection(sectionId) {
   if (sectionId === "player-lookup") loadPlayers(1, plSort);
   if (sectionId === "messages") { loadInbox(); if (dmActive) dmLoadThread(dmActive); }
   if (sectionId === "leaderboard") loadLeaderboard();
-  if (sectionId === "earn") loadEarn();
+  if (sectionId === "earn") { loadEarn(); renderEarnOffer(); }
   if (sectionId === "admin-dashboard") { loadAnalytics(); loadActivity(7); }
   if (sectionId === "admin-feedback") { loadFeedback(1); loadReports(); }
   if (sectionId === "quests") loadQuests();
@@ -4067,6 +4067,36 @@ function adsDebugBadge(data) {
   console.log("[ads]", data);
 }
 
+
+/* Monetag Direct Link: a labelled button, never disguised as content */
+function smartlinkCard(url, extraClass) {
+  if (!url) return "";
+  return '<div class="ad-card smartlink-card ' + (extraClass || "") + '">' +
+    '<span class="ad-tag">Sponsored</span>' +
+    '<div class="ad-icon"><i class="fas fa-gift"></i></div>' +
+    '<div class="ad-body">' +
+    '<span class="ad-kicker">Partner offer</span>' +
+    '<b>Free Minecraft goodies</b>' +
+    '<p>Opens a partner page in a new tab. You can close it any time.</p>' +
+    '</div>' +
+    '<div class="ad-actions">' +
+    '<a class="ad-cta" href="' + url + '" target="_blank" rel="sponsored noopener noreferrer">Open offer</a>' +
+    '</div></div>';
+}
+
+/* the Earn page gets one more labelled offer under the reward card */
+async function renderEarnOffer() {
+  var box = document.getElementById("earnOffer");
+  if (!box) return;
+  var data = await loadAds();
+  if (!data || !data.enabled) return;
+  if (!adsAllowedForMe()) return;
+  var url = data.monetag && data.monetag.smartlink;
+  if (!url) return;
+  box.innerHTML = smartlinkCard(url);
+  box.hidden = false;
+}
+
 async function renderLandingAd() {
   var box = document.getElementById("adLanding");
   if (!box) return;
@@ -4085,6 +4115,12 @@ async function renderLandingAd() {
     box.innerHTML = monetagCard(data.monetag.banner);
     box.hidden = false;
     mountMonetag(box);
+    return;
+  }
+
+  if (data.monetag && data.monetag.smartlink) {
+    box.innerHTML = smartlinkCard(data.monetag.smartlink);
+    box.hidden = false;
     return;
   }
 

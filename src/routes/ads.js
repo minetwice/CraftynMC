@@ -36,6 +36,8 @@ router.get("/api/ads", (req, res) => {
             vignette: off ? "" : String(process.env.MONETAG_VIGNETTE_SNIPPET || VIGNETTE).trim(),
             /* onclick / popunder (zone 328301) — gated on the client */
             onclick: off ? "" : String(process.env.MONETAG_ONCLICK_SNIPPET || ONCLICK).trim(),
+            /* Direct Link / SmartLink zone 12582405 — used behind a labelled button */
+            smartlink: off ? "" : String(process.env.MONETAG_SMARTLINK_URL || "https://uplcm.com/4/12582405").trim(),
         },
         policy: {
             maxPerView: 1,
