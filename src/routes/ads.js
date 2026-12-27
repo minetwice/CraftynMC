@@ -4,7 +4,7 @@ const house = require("../data/ads");
 const router = express.Router();
 
 /* Monetag zones: defaults ship with the site, env can override each one. */
-const INPAGE = '<script>(function(s){s.dataset.zone="12105284",s.src="https://nap5k.com/tag.min.js"})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")))<\/script>';
+const INPAGE = '<script>(function(s){s.dataset.zone="12582414",s.src="https://al5sm.com/tag.min.js"})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")))<\/script>';
 const VIGNETTE = '<script>(function(s){s.dataset.zone="11762431",s.src="https://n6wxm.com/vignette.min.js"})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")))<\/script>';
 const ONCLICK = '<script src="https://quge5.com/88/tag.min.js" data-zone="328301" async data-cfasync="false"><\/script>';
 
