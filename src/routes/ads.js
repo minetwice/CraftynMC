@@ -6,7 +6,7 @@ const router = express.Router();
 /* Monetag zones: defaults ship with the site, env can override each one. */
 const INPAGE = ""; /* zone 12582414 is placed in index.html <head> directly */
 const VIGNETTE = ""; /* zone 11762431 sits in index.html <head> */
-const ONCLICK = '<script src="https://quge5.com/88/tag.min.js" data-zone="328301" async data-cfasync="false"><\/script>'; /* injected by the click gate, never in the page on load */
+const ONCLICK = ""; /* onclick / popunder removed at the owner's request */
 
 
 
