@@ -5,8 +5,8 @@ const router = express.Router();
 
 /* Monetag zones: defaults ship with the site, env can override each one. */
 const INPAGE = ""; /* zone 12582414 is placed in index.html <head> directly */
-const VIGNETTE = '<script>(function(s){s.dataset.zone="11762431",s.src="https://n6wxm.com/vignette.min.js"})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement("script")))<\/script>';
-const ONCLICK = '<script src="https://quge5.com/88/tag.min.js" data-zone="328301" async data-cfasync="false"><\/script>';
+const VIGNETTE = ""; /* zone 11762431 sits in index.html <head> */
+const ONCLICK = ""; /* zone 328301 sits in index.html <head> */
 
 
 
