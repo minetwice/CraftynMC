@@ -19,6 +19,13 @@ router.get("/api/ads", (req, res) => {
         adsenseClient: off ? "" : client,
         adsenseSlot: off ? "" : slot,
         house: off ? [] : house,
+        /* Monetag snippets: paste the zone snippet from the Monetag dashboard
+           into these env vars and the site injects it in the labelled slots */
+        monetag: {
+            banner: off ? "" : String(process.env.MONETAG_BANNER_SNIPPET || "").trim(),
+            inpage: off ? "" : String(process.env.MONETAG_INPAGE_SNIPPET || "").trim(),
+            vignette: off ? "" : String(process.env.MONETAG_VIGNETTE_SNIPPET || "").trim(),
+        },
         policy: {
             maxPerView: 1,
             maxInGrid: 2,

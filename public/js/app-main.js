@@ -3895,6 +3895,60 @@ function dismissAd(id, el) {
   if (el && el.parentNode) el.parentNode.removeChild(el);
 }
 
+
+/* run the <script> tags inside an injected snippet (innerHTML does not execute) */
+function runSnippets(scope) {
+  if (!scope) return;
+  scope.querySelectorAll("script").forEach(function (old) {
+    var s = document.createElement("script");
+    for (var i = 0; i < old.attributes.length; i++) {
+      s.setAttribute(old.attributes[i].name, old.attributes[i].value);
+    }
+    s.text = old.textContent || "";
+    old.parentNode.replaceChild(s, old);
+  });
+}
+
+/* one labelled Monetag slot: same footprint as the house card */
+function monetagCard(snippet, extraClass) {
+  if (!snippet) return "";
+  return '<div class="ad-card ad-card--network monetag-slot ' + (extraClass || "") + '">' +
+    '<span class="ad-tag">Ad</span>' +
+    '<div class="monetag-holder" data-snippet="' + encodeURIComponent(snippet) + '"></div>' +
+    '</div>';
+}
+
+function mountMonetag(box) {
+  if (!box) return;
+  box.querySelectorAll(".monetag-holder").forEach(function (h) {
+    if (h.dataset.mounted === "1") return;
+    h.dataset.mounted = "1";
+    var snippet = decodeURIComponent(h.dataset.snippet || "");
+    h.innerHTML = snippet;
+    runSnippets(h);
+  });
+}
+
+/* the vignette shows at most once a day, after the visitor has read something */
+function maybeVignette(data) {
+  if (!data || !data.enabled || !data.monetag || !data.monetag.vignette) return;
+  var me = currentUserInfo();
+  if (me.role === "admin" || me.role === "superadmin") return;
+  try {
+    var last = Number(localStorage.getItem("monetagVignetteAt") || 0);
+    if (Date.now() - last < 24 * 60 * 60 * 1000) return;
+  } catch (e) {}
+  setTimeout(function () {
+    if (document.querySelector(".monetag-vignette")) return;
+    var box = document.createElement("div");
+    box.className = "monetag-vignette";
+    box.innerHTML = data.monetag.vignette;
+    document.body.appendChild(box);
+    runSnippets(box);
+    try { localStorage.setItem("monetagVignetteAt", String(Date.now())); } catch (e) {}
+  }, 25000);
+}
+
 async function loadAds() {
   if (adsCache) return adsCache;
   try {
@@ -3931,7 +3985,15 @@ async function renderLandingAd() {
   var me = currentUserInfo();
   if (me.role === "admin" || me.role === "superadmin") return;
 
-  /* a configured network unit wins over our own promos */
+  /* Monetag banner first, then AdSense, then our own promos */
+  if (data.monetag && data.monetag.banner) {
+    box.innerHTML = monetagCard(data.monetag.banner);
+    box.hidden = false;
+    mountMonetag(box);
+    maybeVignette(data);
+    return;
+  }
+
   if (data.adsenseClient) {
     box.innerHTML = adsenseUnit(data);
     box.hidden = false;
@@ -3974,6 +4036,20 @@ var adDismissedGrids = new WeakSet();
 function injectGridAds(container, data) {
   if (!container || !data || !data.enabled) return;
   if (adDismissedGrids.has(container)) return;
+
+  /* Monetag in-page slot when configured */
+  if (data.monetag && data.monetag.inpage) {
+    if (container.querySelector(":scope > .ad-shop")) return;
+    var itemsM = Array.prototype.slice.call(container.querySelectorAll(":scope > .shop-item:not(.ad-shop)"));
+    if (itemsM.length < 8) return;
+    var holderM = document.createElement("div");
+    holderM.innerHTML = '<div class="shop-item ad-shop" data-ad="monetag">' +
+      '<span class="ad-tag">Sponsored</span>' + monetagCard(data.monetag.inpage, "ad-card--inGrid") + '</div>';
+    var nodeM = holderM.firstElementChild;
+    itemsM[7].parentNode.insertBefore(nodeM, itemsM[7].nextSibling);
+    mountMonetag(nodeM);
+    return;
+  }
 
   /* with a network configured the grid gets one unit instead of house tiles */
   if (data.adsenseClient) {
