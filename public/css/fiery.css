@@ -334,3 +334,36 @@ p, li, .sx-head p, .stat-label, small { color: #a8bccf !important; }
 @media (prefers-reduced-motion: reduce) {
   .bubble, .sidebar, .sidebar .nav-item { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
 }
+
+/* ============================================================
+   POLISH — buttons, section heads, spacing
+   ============================================================ */
+/* consistent section head */
+.section .sx-head {
+  padding: 22px 24px 18px !important;
+  border-radius: 20px !important;
+  margin-bottom: 16px;
+}
+.section .sx-head h1 { font-size: clamp(24px, 3vw, 34px); line-height: 1.15; margin: 6px 0 8px; }
+.section .sx-head p { max-width: 720px; }
+
+/* store cards: tidy the top corner ribbon and the action row */
+.shop-item { padding: 16px 16px 14px !important; }
+.shop-item::before { width: 30px !important; height: 30px !important; border-radius: 0 14px 0 10px !important; }
+.shop-item .full-width { margin-top: 6px; }
+.shop-item h4 { margin-bottom: 2px; }
+
+/* the primary action row on cards lines up */
+.card .ad-actions, .earn-card, .hub-card { align-items: stretch; }
+.earn-card button.full-width, .hub-card button { min-height: 40px; }
+
+/* top bar spacing */
+.top-bar { padding: 10px 14px !important; }
+.top-bar .quick-dl { margin-right: 2px; }
+.search-field--top { max-width: 300px; }
+
+/* sidebar: nicer grouping + scroll */
+.sidebar { padding-top: 10px; }
+.sidebar .nav-section { margin: 10px 0 2px; }
+.sidebar .nav-title { margin: 8px 12px 6px; }
+.sidebar .nav-item { padding: 9px 12px; }

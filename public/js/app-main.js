@@ -454,7 +454,7 @@ async function loadEarn() {
         bigBtn.innerHTML = ad.adFree
           ? '<i class="fas fa-check"></i> Ad-free pass active'
           : capped
-            ? '<i class="fas fa-clock"></i> Daily limit done — kal aana'
+            ? '<i class="fas fa-clock"></i> Daily limit done — come back tomorrow'
             : (ad.cooldownSeconds
                 ? '<i class="fas fa-hourglass-half"></i> Wait ' + ad.cooldownSeconds + "s"
                 : '<i class="fas fa-play"></i> Watch ad &amp; earn ' + fmtNum(per));
