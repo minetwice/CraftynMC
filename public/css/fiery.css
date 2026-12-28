@@ -698,3 +698,30 @@ body::after { animation: none !important; background-image: radial-gradient(rgba
 @media (max-width: 700px) {
   .bento--stats .stat-card .stat-ico { aspect-ratio: 16 / 7; }
 }
+
+/* ============================================================
+   STAT CARD — coin chest art + the earn caption
+   ============================================================ */
+.bento--stats .stat-card .stat-ico { position: relative; }
+.bento--stats .stat-card .stat-ico img {
+  mix-blend-mode: screen;
+  padding: 0;
+  object-fit: cover;
+  filter: none;
+}
+.bento--stats .stat-card .stat-ico-cap {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 22px 8px 9px;
+  background: linear-gradient(180deg, transparent, rgba(8, 5, 18, .94) 62%);
+  color: #f3edfb;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: .01em;
+  pointer-events: none;
+}
