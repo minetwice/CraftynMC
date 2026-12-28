@@ -1,0 +1,132 @@
+/* ============================================================
+   NEON — dark gaming dashboard theme (fiery.gg style)
+   Loaded after site.css, so it re-skins the whole app.
+   ============================================================ */
+:root {
+  --ink: #eef2ff;
+  --ink-2: #a9b4cc;
+  --ink-3: #7b86a3;
+  --canvas: #0a0d16;
+  --surface: #131826;
+  --surface-2: #171d2e;
+  --surface-3: #1c2338;
+  --line: rgba(255, 255, 255, .08);
+  --line-strong: rgba(255, 255, 255, .16);
+  --violet: #8b5cf6;
+  --violet-deep: #a78bfa;
+  --cyan: #22d3ee;
+  --lime: #b8f04a;
+  --amber: #fbbf24;
+  --text-primary: #eef2ff;
+  --text-secondary: #a9b4cc;
+  --text-muted: #7b86a3;
+  --g-brand: linear-gradient(135deg, #7c3aed 0%, #22d3ee 100%);
+}
+
+html, body { background: #070a12 !important; color: var(--ink); }
+
+/* the app frame */
+.app-container { background: transparent; }
+.main-content { background: transparent; }
+
+/* sidebar: icon rail look */
+.sidebar {
+  background: #0d1220 !important;
+  border-right: 1px solid var(--line);
+  border-radius: 0 22px 22px 0;
+}
+.sidebar .brand-word { color: #fff; }
+.nav-title { color: #5f6b8a; }
+.nav-item { color: #9aa6c2; border-radius: 12px; }
+.nav-item:hover { background: rgba(255, 255, 255, .05); color: #fff; }
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(139, 92, 246, .25), rgba(34, 211, 238, .15)) !important;
+  color: #fff !important;
+  border: 1px solid rgba(139, 92, 246, .35);
+}
+.side-cta { background: linear-gradient(135deg, #7c3aed, #22d3ee) !important; border-radius: 16px; }
+.cmdk-trigger { background: #131a2a !important; border-color: var(--line) !important; color: #8b96b3 !important; }
+.cmdk-trigger kbd { background: #1c2438; border-color: var(--line); color: #8b96b3; }
+
+/* top bar */
+.top-bar {
+  background: rgba(13, 18, 32, .86) !important;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+}
+.top-bar h3, .top-bar .user-details h3 { color: #fff; }
+.top-bar .user-details p { color: #7b86a3; }
+.search-field { background: #131a2a !important; border: 1px solid var(--line) !important; }
+.search-field input { background: transparent !important; color: #fff !important; }
+.search-field input::placeholder { color: #5f6b8a; }
+.coin-display { background: #131a2a !important; color: #ffd24a !important; border: 1px solid var(--line) !important; }
+.notif-btn, .sidebar-toggle-btn { background: #131a2a !important; color: #c9d2ea !important; border: 1px solid var(--line) !important; }
+
+/* every card surface goes dark */
+.card, .shop-item, .pl-tile, .online-card, .bento > *, .act-card,
+.earn-card, .quest-row, .rev-item, .fb-row, .dm-row, .lb-row, .ad-card,
+.pdm-card, .proj-card, .h-card, .notif-panel, .tour2, .ann, .stat, .tile,
+.act-kpi, .sx-head, .search-field--top, .modal, .pdm-overlay > div {
+  background: #131a26 !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+  box-shadow: 0 18px 40px -30px rgba(0, 0, 0, .8) !important;
+}
+.card:hover, .shop-item:hover, .pl-tile:hover, .online-card:hover {
+  border-color: rgba(184, 240, 74, .45) !important;
+  box-shadow: 0 22px 50px -26px rgba(184, 240, 74, .25) !important;
+}
+.card-title, .card-header, h1, h2, h3, h4, .sx-head h1, .card b { color: #fff !important; }
+p, li, .card p, .sx-head p, .act-sub, .act-meta, small { color: var(--ink-2) !important; }
+
+/* neon buttons */
+button, .btn, .ad-cta, .quest-claim, .side-cta {
+  border-radius: 12px;
+}
+button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row), .btn:not(.secondary) {
+  background: linear-gradient(135deg, #7c3aed 0%, #22d3ee 100%) !important;
+  color: #06121c !important;
+  border: none !important;
+  font-weight: 800;
+}
+button.secondary, .btn.secondary {
+  background: #1a2234 !important;
+  color: #cfd8ee !important;
+  border: 1px solid var(--line-strong) !important;
+}
+
+/* inputs */
+input, select, textarea {
+  background: #0f1524 !important;
+  color: #eef2ff !important;
+  border: 1px solid var(--line) !important;
+}
+input::placeholder, textarea::placeholder { color: #5f6b8a !important; }
+
+/* chips and badges keep a neon tint */
+.sx-chip, .tier-badge, .act-chip, .on-badge {
+  background: rgba(139, 92, 246, .14) !important;
+  color: #c4b5fd !important;
+  border: 1px solid rgba(139, 92, 246, .3) !important;
+}
+
+/* section headings */
+.sx-head-kicker { color: #b8f04a !important; }
+.sx-head--cyan .sx-head-kicker { color: #22d3ee !important; }
+
+/* scrollbars */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #232c44; border-radius: 8px; }
+
+/* quick-hub cards and any remaining light panels */
+.hub-card, .hub-grid > *, .hub-side, .hub-rail, .quick-card, .home-card,
+.stat-card, .profile-card, .tour-card, .step-card, .bento--hub, .hub-head {
+  background: #131a26 !important;
+  border-color: var(--line) !important;
+  color: var(--ink) !important;
+}
+.hub-card b, .hub-card h3, .hub-card h4 { color: #fff !important; }
+.hub-card p, .hub-card small { color: var(--ink-2) !important; }
+.hub-card:hover { border-color: rgba(184, 240, 74, .45) !important; }
+.hub-side, .hub-rail { background: linear-gradient(180deg, #1a1030, #0f1626) !important; }
