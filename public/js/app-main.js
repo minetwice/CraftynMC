@@ -433,7 +433,7 @@ async function loadEarn() {
         adBtn.disabled = !!ad.cooldownSeconds || (ad.watchedToday || 0) >= (ad.dailyLimit || 0) || !!ad.adFree;
         adBtn.innerHTML = ad.adFree
           ? '<i class="fas fa-check"></i> Ad-free pass active'
-          : (ad.cooldownSeconds ? '<i class="fas fa-clock"></i> Wait ' + ad.cooldownSeconds + "s" : '<i class="fas fa-play"></i> Watch &amp; earn');
+          : (ad.cooldownSeconds ? '<i class="fas fa-clock"></i> Wait ' + ad.cooldownSeconds + "s" : '<i class="fas fa-gift"></i> Claim bonus');
       }
 
       /* the big ad board */
@@ -462,7 +462,7 @@ async function loadEarn() {
             ? '<i class="fas fa-clock"></i> Daily limit done — come back tomorrow'
             : (ad.cooldownSeconds
                 ? '<i class="fas fa-hourglass-half"></i> Wait ' + ad.cooldownSeconds + "s"
-                : '<i class="fas fa-play"></i> Watch ad &amp; earn ' + fmtNum(per));
+                : '<i class="fas fa-gift"></i> Claim ' + fmtNum(per) + ' coins');
       }
     }
   } catch (e) { /* silent: panel still works for streak + referral */ }
@@ -2613,7 +2613,7 @@ var ANN_FALLBACK = {
     { icon: "fa-clock", demo: "clock", title: "Time on FearLauncher board", desc: "A second board for players who live in the launcher. Hours reset every Monday." },
     { icon: "fa-comment-dots", demo: "chat", title: "Messages that feel like an app", desc: "Inbox with real heads, group chats, reactions, replies, seen ticks and coin gifting in real time." },
     { icon: "fa-users", demo: "profile", title: "Profiles people want to visit", desc: "A 3D character dashboard, badges from real activity, a featured project and followers." },
-    { icon: "fa-coins", demo: "coins", title: "Coins you can actually use", desc: "Daily rewards, rewarded ads, referrals and leaderboard prizes, all in your wallet history." },
+    { icon: "fa-coins", demo: "coins", title: "Coins you can actually use", desc: "Daily rewards, bonus drops, referrals and leaderboard prizes, all in your wallet history." },
   ],
 };
 
@@ -2693,7 +2693,7 @@ var TOUR_POINTS = {
   clock: ["Counted while the launcher is open", "Resets every Monday", "Runs next to the coin board"],
   chat: ["Real-time messages with seen ticks", "Groups, reactions and quoted replies", "Threads clean up 7 days after the last reply"],
   profile: ["3D character on your dashboard", "Badges earned from real activity", "Followers, featured project and links"],
-  coins: ["Daily rewards and rewarded ads", "Referrals and leaderboard prizes", "Every credit and debit in your history"],
+  coins: ["Daily rewards and bonus drops", "Referrals and leaderboard prizes", "Every credit and debit in your history"],
 };
 
 function tourDemoHtml(kind) {

@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta name="google-adsense-account" content="ca-pub-5949915414960033" />
+
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Guides — CraftynMC</title>
 <meta name="description" content="Step-by-step CraftynMC guides: install FearLauncher on Android, install a resource pack, make and upload a skin, and earn coins." />
@@ -32,7 +34,26 @@
   .page-social { display:inline-grid; place-items:center; width:36px; height:36px; font-size:20px;
     color:#a78bfa; text-decoration:none; background:none; border:none; box-shadow:none; }
   .page-social:hover { color:#e879f9; }
+  .cookie-banner { position: fixed; left:16px; right:16px; bottom:16px; z-index:200; max-width:720px; margin:0 auto;
+    padding:14px 16px; border-radius:16px; background:rgba(18,12,32,.97); border:1px solid rgba(192,132,252,.35);
+    box-shadow:0 24px 50px -24px rgba(0,0,0,.95); color:#e6dcf7; font-size:12.5px; line-height:1.55;
+    display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+  .cookie-banner p { margin:0; flex:1 1 340px; }
+  .cookie-banner a { color:#c084fc; }
+  .cookie-actions { display:flex; gap:8px; flex:0 0 auto; }
+  .cookie-banner button { padding:9px 16px; border-radius:11px; border:none; cursor:pointer; font-size:12.5px;
+    font-weight:800; font-family:inherit; background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; }
+  .cookie-banner .cookie-refuse { background:rgba(255,255,255,.06); border:1px solid rgba(192,132,252,.3); color:#e6dcf7; }
 </style>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+(function () {
+  var c = "denied";
+  try { if (localStorage.getItem("craftyn-consent") === "granted") c = "granted"; } catch (e) {}
+  gtag("consent", "default", { ad_storage: c, ad_user_data: c, ad_personalization: c, analytics_storage: c });
+})();
+</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5949915414960033" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -86,7 +107,7 @@
   <p>Coins are the site currency. They buy cosmetics and paid projects, and they decide the weekly leaderboard.</p>
   <ul>
     <li><strong>Daily reward</strong> — claim once a day, the streak grows the amount.</li>
-    <li><strong>Rewarded ad</strong> — 50 coins per ad, up to 10 ads a day.</li>
+    <li><strong>Bonus drop</strong> — 50 coins per drop, up to 10 drops a day.</li>
     <li><strong>Daily quests</strong> — download three projects, leave a review, send five messages.</li>
     <li><strong>Weekly races</strong> — the top three earn 1000, 500 and 100 coins. Only coins earned inside that week count, and the board resets every Monday.</li>
   </ul>
@@ -112,6 +133,36 @@
     <li><strong>Avatar frame</strong> — the ring around your head in the player directory and messages.</li>
   </ul>
   <p>If a cape does not show in game, check that you saved it in the studio and that you joined through CraftynMC auth. Servers that do not support capes simply will not display it.</p>
+
+  <h2 id="mods">7. Install a mod on FearLauncher</h2>
+  <p>A mod is a client-side change: it runs on your phone, so you install it yourself. Server plugins are the other way round — the server owner installs them and you change nothing.</p>
+  <ol>
+    <li>Download the mod from the project page and check the <strong>supported version</strong> against the Minecraft version you launch.</li>
+    <li>Open FearLauncher → <em>Settings → Mods → Open mods folder</em>.</li>
+    <li>Copy the <code>.jar</code> file into that folder. Do not unzip it.</li>
+    <li>Restart the game. If the mod needs Fabric or Forge, pick that profile in the launcher first.</li>
+    <li>If the game crashes on the loading screen, remove the mod you just added and read the last line of the crash log — it names the culprit.</li>
+  </ol>
+
+  <h2 id="plugins">8. Install a server plugin</h2>
+  <p>Plugins run on the server, not on the players' phones. Only the server owner does this.</p>
+  <ol>
+    <li>Stop the server before you touch the <code>plugins</code> folder.</li>
+    <li>Drop the plugin's <code>.jar</code> into the server's <code>plugins</code> folder.</li>
+    <li>Start the server and read the console — a loaded plugin prints its name and version.</li>
+    <li>Most plugins write a <code>config.yml</code> on first run. Edit it, then restart.</li>
+    <li>Keep a copy of the working <code>plugins</code> folder before adding anything new, so a bad plugin is a thirty-second rollback.</li>
+  </ol>
+
+  <h2 id="lookup">9. Look up a player</h2>
+  <p>The player directory lists every CraftynMC account with a paginated list. Open <em>Player Lookup</em>, type a username, and the 3D character loads with the skin and cape that player actually saved. You can download a player's skin from their card — that is how skins spread on the site.</p>
+
+  <h2 id="report">10. Report a bug or a broken project</h2>
+  <p>On a project page, press <em>Report this project</em>. It sends the project name, your account and your message straight to the admin mailbox. For a launcher bug, include your phone model, Android version, the Minecraft version and the exact text of the crash. More detail is on the <a href="/contact.html">contact page</a>.</p>
+
+  <h2 id="help">11. Where to get help</h2>
+  <p>The Discord server is where announcements, help and bug reports live, and most questions get an answer the same day. The <a href="/faq.html">FAQ</a> answers the common ones instantly, and the <a href="/blog.html">blog</a> goes deeper on the launcher, skins and the coin economy.</p>
+
   <footer>
     <a href="/">Home</a>
     <a href="/guides.html">Guides</a>
@@ -125,5 +176,6 @@
     </span>
   </footer>
 </div>
+<script src="/js/consent.js?v=1" defer></script>
 </body>
 </html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="google-adsense-account" content="ca-pub-5949915414960033" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Server plugins: what they are and how to install one — CraftynMC</title>
+<meta name="description" content="A beginner guide to Minecraft server plugins: what a plugin does, where the jar goes, how to check it is safe, and how to roll back if it breaks the server." />
+<link rel="canonical" href="https://craftynmc.onrender.com/blog-server-plugins.html" />
+<link rel="icon" href="/favicon.ico?v=3" />
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; background:#0b0518; color:#f5f0ff;
+    font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.7; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 22px 80px; }
+  a { color:#c4b5fd; }
+  header.top { display:flex; align-items:center; gap:12px; margin-bottom: 26px; }
+  header.top img { width:44px; height:44px; border-radius:12px; }
+  header.top b { font-size:18px; letter-spacing:.2px; }
+  h1 { font-size: clamp(26px,4vw,36px); line-height:1.2; margin: 8px 0 6px; }
+  h2 { font-size:20px; margin: 34px 0 8px; color:#e9d5ff; }
+  h3 { font-size:16px; margin: 20px 0 6px; }
+  p, li { color:#ddd6fe; }
+  .lede { color:#c4b5fd; font-size:16px; }
+  .card { background:rgba(255,255,255,.04); border:1px solid rgba(167,139,250,.28);
+    border-radius:16px; padding:16px 18px; margin:16px 0; }
+  ol, ul { padding-left: 22px; }
+  code { background:rgba(255,255,255,.08); padding:2px 6px; border-radius:6px; font-size:.92em; }
+  footer { margin-top:44px; padding-top:18px; border-top:1px solid rgba(167,139,250,.25);
+    color:#a78bfa; font-size:13px; display:flex; flex-wrap:wrap; gap:14px; }
+
+  .page-socials { display:inline-flex; align-items:center; gap:8px; margin-left:auto; }
+  .page-social { display:inline-grid; place-items:center; width:36px; height:36px; font-size:20px;
+    color:#a78bfa; text-decoration:none; background:none; border:none; box-shadow:none; }
+  .page-social:hover { color:#e879f9; }
+  .cookie-banner { position: fixed; left:16px; right:16px; bottom:16px; z-index:200; max-width:720px; margin:0 auto;
+    padding:14px 16px; border-radius:16px; background:rgba(18,12,32,.97); border:1px solid rgba(192,132,252,.35);
+    box-shadow:0 24px 50px -24px rgba(0,0,0,.95); color:#e6dcf7; font-size:12.5px; line-height:1.55;
+    display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+  .cookie-banner p { margin:0; flex:1 1 340px; }
+  .cookie-banner a { color:#c084fc; }
+  .cookie-actions { display:flex; gap:8px; flex:0 0 auto; }
+  .cookie-banner button { padding:9px 16px; border-radius:11px; border:none; cursor:pointer; font-size:12.5px;
+    font-weight:800; font-family:inherit; background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; }
+  .cookie-banner .cookie-refuse { background:rgba(255,255,255,.06); border:1px solid rgba(192,132,252,.3); color:#e6dcf7; }
+</style>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+(function () {
+  var c = "denied";
+  try { if (localStorage.getItem("craftyn-consent") === "granted") c = "granted"; } catch (e) {}
+  gtag("consent", "default", { ad_storage: c, ad_user_data: c, ad_personalization: c, analytics_storage: c });
+})();
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5949915414960033" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="/logo.png?v=5" alt="CraftynMC" />
+    <b>CraftynMC</b>
+  </header>
+<h1>Server plugins: what they are and how to install one safely</h1>
+  <p class="lede">Published 27 December 2026 · 6 min read</p>
+  <p>A mod changes the game on your computer. A plugin changes the server everyone is connected to. That is the whole difference, and it decides everything else: who needs to install it, where the file goes, and what happens if it breaks.</p>
+
+  <h2>What a plugin actually is</h2>
+  <p>A plugin is a <code>.jar</code> file built against the server API — Paper, Spigot or Purpur, which all share the same plugin format. It runs inside the server process and can listen for events: a player joins, a block breaks, a chat message is sent. That is how a plugin adds a new command, a new game mechanic, or a new item without touching the client at all.</p>
+  <p>Because it runs on the server, players do not need to install anything to join. If a plugin adds a custom texture or model, that part does need a resource pack — which the server can push to players automatically.</p>
+
+  <h2>Installing one, step by step</h2>
+  <ol>
+    <li><b>Check the server version.</b> A plugin built for 1.20.4 will refuse to load on 1.21.4, or crash on start.</li>
+    <li><b>Download the jar from the project page.</b> Read the supported versions and the licence before you download.</li>
+    <li><b>Stop the server.</b> Never drop a jar into a running server's <code>plugins</code> folder.</li>
+    <li><b>Put the jar in the <code>plugins</code> folder</b> at the root of the server directory. Create the folder if it does not exist.</li>
+    <li><b>Start the server</b> and read the console. A plugin that loaded prints its name and version; a plugin that failed prints a stack trace and the reason.</li>
+    <li><b>Configure it.</b> Most plugins create a folder with a <code>config.yml</code> on first run. Edit it, then reload or restart.</li>
+  </ol>
+
+  <h2>Checking a plugin is safe</h2>
+  <p>A plugin is arbitrary code running on your machine. Before you install one: prefer projects with a real creator page, read the reviews, check that the version matches, and look at what the plugin asks for. Anything that wants to open outbound connections is worth a second look. On CraftynMC every project page has a <em>Report this project</em> button — reports go straight to the admin mailbox.</p>
+
+  <h2>If it breaks the server</h2>
+  <p>Stop the server, delete the jar (and its config folder if you do not need it), and start again. Keep a copy of the working <code>plugins</code> folder before you add anything new — it turns a panic into a thirty-second rollback. The console log is your friend: the last line before the crash usually names the plugin responsible.</p>
+  <footer>
+    <a href="/">Home</a>
+    <a href="/guides.html">Guides</a>
+    <a href="/blog.html">Blog</a>
+    <a href="/faq.html">FAQ</a>
+    <a href="/about.html">About</a>
+    <a href="/contact.html">Contact</a>
+    <a href="/legal.html">Privacy &amp; Terms</a>
+      <span class="page-socials">
+      <a class="page-social" href="https://discord.gg/gPU5h2H7Ky" target="_blank" rel="noopener" aria-label="Join the CraftynMC Discord" title="Join our Discord"><i class="fab fa-discord"></i></a>
+      <a class="page-social" href="https://youtube.com/@twicefear3?si=L-9gPns0T5rgdVZ3" target="_blank" rel="noopener" aria-label="CraftynMC on YouTube" title="CraftynMC on YouTube"><i class="fab fa-youtube"></i></a>
+    </span>
+  </footer>
+</div>
+<script src="/js/consent.js?v=1" defer></script>
+</body>
+</html>

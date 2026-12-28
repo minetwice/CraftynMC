@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta name="google-adsense-account" content="ca-pub-5949915414960033" />
+
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>FAQ — CraftynMC</title>
 <meta name="description" content="Frequently asked questions about CraftynMC accounts, the FearLauncher app, skins, coins, resource packs and account safety." />
@@ -32,8 +34,39 @@
   .page-social { display:inline-grid; place-items:center; width:36px; height:36px; font-size:20px;
     color:#a78bfa; text-decoration:none; background:none; border:none; box-shadow:none; }
   .page-social:hover { color:#e879f9; }
+  .cookie-banner { position: fixed; left:16px; right:16px; bottom:16px; z-index:200; max-width:720px; margin:0 auto;
+    padding:14px 16px; border-radius:16px; background:rgba(18,12,32,.97); border:1px solid rgba(192,132,252,.35);
+    box-shadow:0 24px 50px -24px rgba(0,0,0,.95); color:#e6dcf7; font-size:12.5px; line-height:1.55;
+    display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+  .cookie-banner p { margin:0; flex:1 1 340px; }
+  .cookie-banner a { color:#c084fc; }
+  .cookie-actions { display:flex; gap:8px; flex:0 0 auto; }
+  .cookie-banner button { padding:9px 16px; border-radius:11px; border:none; cursor:pointer; font-size:12.5px;
+    font-weight:800; font-family:inherit; background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; }
+  .cookie-banner .cookie-refuse { background:rgba(255,255,255,.06); border:1px solid rgba(192,132,252,.3); color:#e6dcf7; }
 </style>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+(function () {
+  var c = "denied";
+  try { if (localStorage.getItem("craftyn-consent") === "granted") c = "granted"; } catch (e) {}
+  gtag("consent", "default", { ad_storage: c, ad_user_data: c, ad_personalization: c, analytics_storage: c });
+})();
+</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5949915414960033" crossorigin="anonymous"></script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Do I need a Microsoft account to play?","acceptedAnswer":{"@type":"Answer","text":"No. CraftynMC runs its own authentication service, so you sign in with a CraftynMC username and password."}},
+{"@type":"Question","name":"Is FearLauncher free?","acceptedAnswer":{"@type":"Answer","text":"Yes. FearLauncher is a free Android app that runs Minecraft: Java Edition on a phone."}},
+{"@type":"Question","name":"Will FearLauncher run on my phone?","acceptedAnswer":{"@type":"Answer","text":"Android 8 or newer and at least 4 GB of RAM. Six GB is comfortable, eight is smooth."}},
+{"@type":"Question","name":"What size should a Minecraft skin be?","acceptedAnswer":{"@type":"Answer","text":"64x64 PNG. Classic (Steve) and slim (Alex) arm widths are both supported."}},
+{"@type":"Question","name":"How do I get coins without paying?","acceptedAnswer":{"@type":"Answer","text":"Daily reward, bonus drops (50 coins each, 10 a day), daily quests, referrals and the weekly leaderboard. There is no purchase option for coins."}},
+{"@type":"Question","name":"Are the projects safe to download?","acceptedAnswer":{"@type":"Answer","text":"Every upload is reviewed before it appears, and each project page shows the creator, the licence and the supported versions."}},
+{"@type":"Question","name":"Do I need an account to download?","acceptedAnswer":{"@type":"Answer","text":"No. Free projects download without an account. Coin-priced projects need a signed-in account with enough coins."}},
+{"@type":"Question","name":"Is the site free to use?","acceptedAnswer":{"@type":"Answer","text":"Yes. There is no paid tier, no subscription and no hidden cost."}}
+]}
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -74,7 +107,7 @@
 
   <h2>Coins and the store</h2>
   <h3>How do I get coins without paying?</h3>
-  <p>Daily reward, rewarded ads (50 coins each, 10 a day), daily quests, referrals and the weekly leaderboard. There is no purchase option for coins.</p>
+  <p>Daily reward, bonus drops (50 coins each, 10 a day), daily quests, referrals and the weekly leaderboard. There is no purchase option for coins.</p>
 
   <h3>Do coins expire?</h3>
   <p>Your balance does not expire. The weekly leaderboard only counts coins earned inside that week, so an old balance cannot win a race.</p>
@@ -93,6 +126,40 @@
   <h3>How do I delete my account?</h3>
   <p>Ask in Discord or through the contact page. We remove the account, its skin, capes and messages. Coins and purchases are not refundable.</p>
 
+
+  <h2>Store and downloads</h2>
+  <h3>Are the projects safe to download?</h3>
+  <p>Every upload is reviewed before it appears, and each project page shows the creator, the licence and the supported versions. Still, a mod is code you run on your own machine — read the description, check the reviews, and report anything that looks wrong.</p>
+
+  <h3>Why is a project priced in coins?</h3>
+  <p>Creators can set a coin price on their own work. Coins are earned on the site, never bought, so a paid project costs you time, not money.</p>
+
+  <h3>Do I need an account to download?</h3>
+  <p>No. Free projects download without an account — press <em>Skip for now</em> on the login screen and browse. Coin-priced projects need a signed-in account with enough coins.</p>
+
+  <h3>How do I report a broken or stolen project?</h3>
+  <p>Use <em>Report this project</em> on the project page. It attaches the project name and your account, and the report goes straight to the admin mailbox. Copyright complaints go through the <a href="/contact.html">contact page</a>.</p>
+
+  <h2>The launcher and servers</h2>
+  <h3>Can I join any server with FearLauncher?</h3>
+  <p>You can join any Java Edition server you are allowed on. Servers that use CraftynMC auth accept your CraftynMC account directly; most public servers need a Microsoft account, which the launcher also supports.</p>
+
+  <h3>Does the launcher work on iPhone or a PC?</h3>
+  <p>No. FearLauncher is an Android app. On a PC, use the normal Minecraft launcher and sign in with the same CraftynMC account to keep your skin and cape.</p>
+
+  <h3>Where is the APK hosted?</h3>
+  <p>The current build is hosted on our MediaFire mirror and linked from the launcher page. We do not use Google Drive, and we never ask you to install anything from a random link.</p>
+
+  <h2>Website and account safety</h2>
+  <h3>Is the site free to use?</h3>
+  <p>Yes. There is no paid tier, no subscription and no hidden cost. Hosting is paid for by advertising and by the community's support.</p>
+
+  <h3>What data do you keep?</h3>
+  <p>Your username, a hashed password, your skin and cape, your coins ledger, and the projects you upload. The <a href="/legal.html">privacy policy</a> lists every field and how to have it deleted.</p>
+
+  <h3>How do I contact the team?</h3>
+  <p>Discord is the fastest route for support. Email is best for account, security and legal requests — the <a href="/contact.html">contact page</a> has both.</p>
+
   <footer>
     <a href="/">Home</a>
     <a href="/guides.html">Guides</a>
@@ -106,5 +173,6 @@
     </span>
   </footer>
 </div>
+<script src="/js/consent.js?v=1" defer></script>
 </body>
 </html>

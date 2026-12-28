@@ -127,11 +127,21 @@
 })();
 </script>
 
+<script>
+/* Google Consent Mode v2: everything denied until the visitor chooses. */
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+(function () {
+  var c = "denied";
+  try { if (localStorage.getItem("craftyn-consent") === "granted") c = "granted"; } catch (e) {}
+  gtag("consent", "default", { ad_storage: c, ad_user_data: c, ad_personalization: c, analytics_storage: c });
+})();
+</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-29u" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-30a" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
-<link rel="stylesheet" href="/css/neon.css?v=2026-12-29u" />
-<link rel="stylesheet" href="/css/fiery.css?v=2026-12-29u" />
+<link rel="stylesheet" href="/css/neon.css?v=2026-12-30a" />
+<link rel="stylesheet" href="/css/fiery.css?v=2026-12-30a" />
 </head>
 <body>
 
@@ -338,7 +348,7 @@
           <div class="stat-meter"><span style="width:48%"></span></div>
         </div>
         <div class="stat-card" data-reveal style="--i:3">
-          <div class="stat-top"><span class="stat-ico"><span class="stat-slides"><span class="stat-slide is-active"><img src="/img/coin-chest.jpg?v=1" alt="Coin chest" /><span class="stat-ico-cap">Earn coins by watching ads</span></span></span></span><span class="stat-trend">wardrobe</span></div>
+          <div class="stat-top"><span class="stat-ico"><span class="stat-slides"><span class="stat-slide is-active"><img src="/img/coin-chest.jpg?v=1" alt="Coin chest" /><span class="stat-ico-cap">Earn coins every day</span></span></span></span><span class="stat-trend">wardrobe</span></div>
           <div><div class="stat-value" id="statCosmetics">&mdash;</div><div class="stat-label">Cosmetics</div>
           <span class="stat-ring" style="--p:36"></span></div>
           <div class="stat-meter"><span style="width:36%"></span></div>
@@ -838,10 +848,10 @@
       <div class="sx-head" data-reveal>
         <span class="sx-head-kicker"><i class="fas fa-sack-dollar"></i> Earn</span>
         <h1>Earn coins</h1>
-        <p>Four ways to fill the wallet without paying: streak, ads, referrals and achievements.</p>
+        <p>Four ways to fill the wallet without paying: streak, bonus drops, referrals and achievements.</p>
         <div class="sx-head-chips">
           <span class="sx-chip"><i class="fas fa-fire"></i>Daily streak</span>
-          <span class="sx-chip"><i class="fas fa-video"></i>Watch an ad</span>
+          <span class="sx-chip"><i class="fas fa-gift"></i>Bonus drop</span>
           <span class="sx-chip"><i class="fas fa-user-group"></i>Referrals</span>
         </div>
       </div>
@@ -849,21 +859,21 @@
       <div class="ad-card shine shine--slow" data-reveal>
         <div class="ad-top">
           <div>
-            <h2 class="ad-title">Watch an ad, get 50 coins</h2>
-            <p class="ad-sub">Watch one short rewarded ad for 50 coins straight into your wallet. Up to 10 ads a day, free.</p>
+            <h2 class="ad-title">Claim your bonus drop</h2>
+            <p class="ad-sub">One tap adds 50 coins to your wallet. Ten drops a day, free, no purchase needed.</p>
           </div>
-          <div class="ad-reward"><b>+50</b><span>coins per ad</span></div>
+          <div class="ad-reward"><b>+50</b><span>coins per drop</span></div>
         </div>
 
         <div class="ad-meta">
-          <span class="ad-chip"><i class="fas fa-video"></i> <span id="adWatched">0</span> / <span id="adLimit">10</span> ads today</span>
+          <span class="ad-chip"><i class="fas fa-gift"></i> <span id="adWatched">0</span> / <span id="adLimit">10</span> drops today</span>
           <span class="ad-chip"><i class="fas fa-hourglass-half"></i> <span id="adCooldown">ready now</span></span>
           <span class="ad-chip"><i class="fas fa-fire"></i> streak <span id="adStreak">0</span></span>
         </div>
         <div class="ad-progress"><span id="adBar" style="width:0%"></span></div>
 
         <div class="ad-actions">
-          <button id="adWatchBtn"><i class="fas fa-play"></i> Watch ad &amp; earn 50</button>
+          <button id="adWatchBtn"><i class="fas fa-gift"></i> Claim 50 coins</button>
           <button class="secondary" onclick="showSection('coins')"><i class="fas fa-wallet"></i> Open wallet</button>
         </div>
         <div class="msg" id="adMsg" style="color:#fff"></div>
@@ -881,10 +891,10 @@
         </div>
         <div class="earn-card">
           <i class="ico fas fa-video"></i>
-          <b>Watch an ad</b>
-          <p id="earnAdText">50 coins per ad — up to 10 ads a day.</p>
-          <span class="amt" id="earnAdAmt">+50 per ad</span>
-          <button class="full-width" id="earnAdBtn"><i class="fas fa-play"></i> Watch &amp; earn</button>
+          <b>Bonus drop</b>
+          <p id="earnAdText">50 coins per drop — up to 10 drops a day.</p>
+          <span class="amt" id="earnAdAmt">+50 per drop</span>
+          <button class="full-width" id="earnAdBtn"><i class="fas fa-gift"></i> Claim bonus</button>
         </div>
         <div class="earn-card">
           <i class="ico fas fa-user-group"></i>
@@ -1798,17 +1808,41 @@
       </div>
     </div>
 
-    <section class="seo-about" id="about-craftynmc" style="max-width:980px;margin:40px auto 0;padding:0 18px;color:var(--ink-2);font-size:13.5px;line-height:1.75">
-        <h2 style="font-family:'Outfit',sans-serif;font-size:20px;color:var(--ink);margin:0 0 8px">About CraftynMC</h2>
-        <p>CraftynMC is a free Minecraft: Java Edition community hub. It brings three things together in one account: an Android launcher (FearLauncher) that runs Java Edition on a phone, a 3D skin, cape and cosmetics studio, and a store of mods, plugins, resource packs and shaders uploaded by the community.</p>
-        <p>Players earn coins by claiming a daily reward, answering daily quests and using rewarded ads, then spend them on cosmetics or paid projects. A weekly leaderboard ranks the coins earned inside each week and pays out 1000, 500 and 100 coins to the top three.</p>
-        <p>The site is run by a small team and the community. Everything is free to download; there is no paid tier. If something is broken, the report button on a project page reaches the admin mailbox directly.</p>
-        <h2 style="font-family:'Outfit',sans-serif;font-size:20px;color:var(--ink);margin:22px 0 8px">Common questions</h2>
-        <p><b>Is FearLauncher free?</b> Yes. It is an Android app that runs Minecraft: Java Edition; you still need to own the game on a Microsoft account to join most servers, or use a CraftynMC account on servers that accept our auth.</p>
-        <p><b>Do I need a Microsoft account?</b> No. CraftynMC runs its own authentication service, so you sign in with a CraftynMC username and password.</p>
-        <p><b>How do I install a resource pack?</b> Copy the zip into the game's <code>resourcepacks</code> folder, then select it in Options → Resource Packs. The Magic Fruits pack also needs OptiFine or CIT Resewn.</p>
-        <p><b>Where do downloads come from?</b> The launcher APK is hosted on MediaFire; project files are hosted by their uploaders. The site counts downloads and checks the coin cost before sending you to the file.</p>
-        <p>More detail is on the <a href="/guides.html">guides page</a>, the <a href="/faq.html">FAQ</a> and the <a href="/blog.html">blog</a>.</p>
+    <section class="seo-about" id="about-craftynmc">
+      <h2>What is CraftynMC?</h2>
+      <p>CraftynMC is a free Minecraft: Java Edition community platform. One account gives you an Android launcher (FearLauncher) that runs Java Edition on a phone, a 3D skin, cape and cosmetics studio, a player directory, and a store of mods, plugins, resource packs and shaders uploaded by the community.</p>
+      <p>Everything on the site is free to download. There is no paid tier and no subscription. The project is run by a small team of players, and the store is filled by creators who publish their own work.</p>
+
+      <h2>What you can do here</h2>
+      <ul>
+        <li><b>FearLauncher</b> — an Android client for Minecraft: Java Edition. It bundles a Java runtime, an OpenGL-to-OpenGL-ES bridge and on-screen controls, so the real game jar runs on a phone.</li>
+        <li><b>3D skin studio</b> — paint a 64×64 skin on a live 3D model, switch between the classic (Steve) and slim (Alex) arm widths, add a cape and save it to your account.</li>
+        <li><b>Project store</b> — mods, server plugins, resource packs and shaders, each with its own page showing the version, licence, creator, downloads and reviews.</li>
+        <li><b>Player lookup</b> — search any player and see their character in 3D with the skin and cape they actually use.</li>
+        <li><b>Weekly leaderboard</b> — two boards (coins earned, launcher time) with grade badges and real coin prizes for the top three.</li>
+      </ul>
+
+      <h2>How the coins work</h2>
+      <p>Coins are the site currency. You earn them from a daily reward that grows with your streak, from daily quests, from inviting friends, and from the weekly leaderboard, which pays 1000, 500 and 100 coins to the top three every Monday. Coins buy cosmetics and coin-priced projects in the store, and they can never be bought with money.</p>
+      <p>Every coin movement is written to a ledger, so the wallet page always shows exactly where each coin came from.</p>
+
+      <h2>How to get started</h2>
+      <ol>
+        <li>Create a free account with a username and password — no email is needed.</li>
+        <li>Open the skin studio and save a skin, or leave the default one.</li>
+        <li>Download FearLauncher from the launcher page and sign in with the same account.</li>
+        <li>Browse the store, claim your daily reward, and join the Discord if you want help.</li>
+      </ol>
+
+      <h2>Common questions</h2>
+      <p><b>Is FearLauncher free?</b> Yes. It is an Android app that runs Minecraft: Java Edition; you still need to own the game on a Microsoft account to join most servers, or use a CraftynMC account on servers that accept our auth.</p>
+      <p><b>Do I need a Microsoft account?</b> No. CraftynMC runs its own authentication service, so you sign in with a CraftynMC username and password.</p>
+      <p><b>How do I install a resource pack?</b> Copy the zip into the game's <code>resourcepacks</code> folder, then select it in Options → Resource Packs. The Magic Fruits pack also needs OptiFine or CIT Resewn.</p>
+      <p><b>Where do downloads come from?</b> The launcher APK is hosted on MediaFire; project files are hosted by their uploaders. The site counts downloads and checks the coin cost before sending you to the file.</p>
+      <p><b>Is CraftynMC affiliated with Mojang?</b> No. Minecraft is a trademark of Mojang Synergies AB; CraftynMC is an independent fan project.</p>
+
+      <h2>Read more</h2>
+      <p>Step-by-step instructions are on the <a href="/guides.html">guides page</a>, short answers on the <a href="/faq.html">FAQ</a>, and longer write-ups on the <a href="/blog.html">blog</a>. You can also read <a href="/about.html">about the project</a> or <a href="/contact.html">contact us</a>.</p>
       </section>
 
       <script type="application/ld+json">
@@ -1832,7 +1866,7 @@
         <a class="page-social" href="https://discord.gg/gPU5h2H7Ky" target="_blank" rel="noopener" aria-label="Join the CraftynMC Discord" title="Join our Discord"><i class="fab fa-discord"></i></a>
         <a class="page-social" href="https://youtube.com/@twicefear3?si=L-9gPns0T5rgdVZ3" target="_blank" rel="noopener" aria-label="CraftynMC on YouTube" title="CraftynMC on YouTube"><i class="fab fa-youtube"></i></a>
       </div>
-      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-29u</div>
+      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-30a</div>
   </main>
 </div>
 
@@ -1917,12 +1951,13 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-29u"></script>
-<script src="/js/scroll-fx.js?v=2026-12-29u"></script>
-  <script src="/js/command-palette.js?v=2026-12-29u" defer></script>
-  <script src="/js/deeplink.js?v=2026-12-29u" defer></script>
-  <script src="/js/bubble.js?v=2026-12-29u" defer></script>
-  <script src="/js/pop.js?v=2026-12-29u" defer></script>
+<script src="/js/app-main.js?v=2026-12-30a"></script>
+<script src="/js/scroll-fx.js?v=2026-12-30a"></script>
+  <script src="/js/consent.js?v=1" defer></script>
+  <script src="/js/command-palette.js?v=2026-12-30a" defer></script>
+  <script src="/js/deeplink.js?v=2026-12-30a" defer></script>
+  <script src="/js/bubble.js?v=2026-12-30a" defer></script>
+  <script src="/js/pop.js?v=2026-12-30a" defer></script>
 
   <script>
     function heroBannerClick() {

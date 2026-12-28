@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
+<meta name="google-adsense-account" content="ca-pub-5949915414960033" />
+
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Fixing lag in FearLauncher — CraftynMC</title>
 <meta name="description" content="A short, ordered checklist for stutter, low fps and crashes on Android — from renderer to shader settings." />
@@ -32,7 +34,26 @@
   .page-social { display:inline-grid; place-items:center; width:36px; height:36px; font-size:20px;
     color:#a78bfa; text-decoration:none; background:none; border:none; box-shadow:none; }
   .page-social:hover { color:#e879f9; }
+  .cookie-banner { position: fixed; left:16px; right:16px; bottom:16px; z-index:200; max-width:720px; margin:0 auto;
+    padding:14px 16px; border-radius:16px; background:rgba(18,12,32,.97); border:1px solid rgba(192,132,252,.35);
+    box-shadow:0 24px 50px -24px rgba(0,0,0,.95); color:#e6dcf7; font-size:12.5px; line-height:1.55;
+    display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+  .cookie-banner p { margin:0; flex:1 1 340px; }
+  .cookie-banner a { color:#c084fc; }
+  .cookie-actions { display:flex; gap:8px; flex:0 0 auto; }
+  .cookie-banner button { padding:9px 16px; border-radius:11px; border:none; cursor:pointer; font-size:12.5px;
+    font-weight:800; font-family:inherit; background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; }
+  .cookie-banner .cookie-refuse { background:rgba(255,255,255,.06); border:1px solid rgba(192,132,252,.3); color:#e6dcf7; }
 </style>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+(function () {
+  var c = "denied";
+  try { if (localStorage.getItem("craftyn-consent") === "granted") c = "granted"; } catch (e) {}
+  gtag("consent", "default", { ad_storage: c, ad_user_data: c, ad_personalization: c, analytics_storage: c });
+})();
+</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5949915414960033" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -72,5 +93,6 @@
     </span>
   </footer>
 </div>
+<script src="/js/consent.js?v=1" defer></script>
 </body>
 </html>

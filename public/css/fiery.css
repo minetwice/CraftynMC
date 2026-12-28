@@ -460,11 +460,20 @@ p, li, .sx-head p, .stat-label, small { color: #bcb0d6 !important; }
 /* the "new messages" toast was covering the top bar / search field */
 .msg-toast { top: auto !important; bottom: 24px !important; }
 
-/* the SEO About block belongs on the dashboard only, not on every panel */
+/* the About block is real page content: show it on the landing view too, so a
+   logged-out visitor (and a search engine) sees the site's content */
 .seo-about { display: none; }
-#dashboard.active ~ .seo-about { display: block; }
-#dashboard.active ~ .site-links { display: flex; }
+#dashboard.active ~ .seo-about, #authView.active ~ .seo-about { display: block; }
+#dashboard.active ~ .site-links, #authView.active ~ .site-links { display: flex; }
 .site-links { display: none; }
+.seo-about { max-width: 980px; margin: 34px auto 0; padding: 0 18px; color: var(--ink-2); font-size: 13.5px; line-height: 1.75; }
+.seo-about h2 { font-family: 'Outfit', sans-serif; font-size: 19px; color: var(--ink); margin: 26px 0 8px; }
+.seo-about h2:first-child { margin-top: 0; }
+.seo-about p { margin: 0 0 10px; }
+.seo-about ul, .seo-about ol { margin: 0 0 12px; padding-left: 20px; }
+.seo-about li { margin: 4px 0; }
+.seo-about a { color: #c084fc; }
+.seo-about code { background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 6px; }
 
 /* board rail label was clipped ("UB" instead of "Quick Hub") */
 .board-rail .rail-label { font-size: 10.5px !important; letter-spacing: .12em !important; white-space: nowrap; }
@@ -1097,4 +1106,41 @@ button[onclick*="purchaseAndDownloadAsset"]:hover {
   box-shadow: 0 10px 22px -12px rgba(124, 58, 237, .95) !important;
   border: 1px solid rgba(192, 132, 252, .40) !important;
   background: linear-gradient(135deg, #7c3aed, #a855f7) !important;
+}
+
+/* ============================================================
+   COOKIE CONSENT BANNER
+   ============================================================ */
+.cookie-banner {
+  position: fixed;
+  left: 16px; right: 16px; bottom: 16px;
+  z-index: 200;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(18, 12, 32, .97);
+  border: 1px solid rgba(192, 132, 252, .35);
+  box-shadow: 0 24px 50px -24px rgba(0, 0, 0, .95);
+  color: #e6dcf7;
+  font-size: 12.5px;
+  line-height: 1.55;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.cookie-banner p { margin: 0; flex: 1 1 340px; }
+.cookie-banner a { color: #c084fc; }
+.cookie-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.cookie-banner button {
+  padding: 9px 16px !important;
+  border-radius: 11px !important;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.cookie-refuse {
+  background: rgba(255, 255, 255, .06) !important;
+  border: 1px solid rgba(192, 132, 252, .3) !important;
+  color: #e6dcf7 !important;
 }

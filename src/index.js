@@ -469,7 +469,10 @@ async function main() {
 
             const pages = ["", "about", "mods", "plugins", "resources", "shaders", "fearlauncher",
                 "player-lookup", "leaderboard", "earn-coins", "coin-shop", "daily-rewards", "achievements",
-                "legal/privacy", "legal/terms", "legal/rules", "legal/licence"];
+                "legal/privacy", "legal/terms", "legal/rules", "legal/licence",
+                "guides.html", "faq.html", "contact.html", "legal.html", "blog.html",
+                "blog-android-java.html", "blog-coins.html", "blog-lag.html",
+                "blog-skin-guide.html", "blog-resource-packs.html", "blog-server-plugins.html"];
 
             const rows = pages.map((p) => ({ loc: base + "/" + p, pri: p === "" ? "1.0" : "0.8", last: null }));
 

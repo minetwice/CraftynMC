@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="google-adsense-account" content="ca-pub-5949915414960033" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How to make a Minecraft skin that looks good — CraftynMC</title>
+<meta name="description" content="A practical guide to making a 64x64 Minecraft skin: the layout, the two arm widths, shading, and how to get it onto your character on CraftynMC." />
+<link rel="canonical" href="https://craftynmc.onrender.com/blog-skin-guide.html" />
+<link rel="icon" href="/favicon.ico?v=3" />
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; background:#0b0518; color:#f5f0ff;
+    font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; line-height:1.7; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 40px 22px 80px; }
+  a { color:#c4b5fd; }
+  header.top { display:flex; align-items:center; gap:12px; margin-bottom: 26px; }
+  header.top img { width:44px; height:44px; border-radius:12px; }
+  header.top b { font-size:18px; letter-spacing:.2px; }
+  h1 { font-size: clamp(26px,4vw,36px); line-height:1.2; margin: 8px 0 6px; }
+  h2 { font-size:20px; margin: 34px 0 8px; color:#e9d5ff; }
+  h3 { font-size:16px; margin: 20px 0 6px; }
+  p, li { color:#ddd6fe; }
+  .lede { color:#c4b5fd; font-size:16px; }
+  .card { background:rgba(255,255,255,.04); border:1px solid rgba(167,139,250,.28);
+    border-radius:16px; padding:16px 18px; margin:16px 0; }
+  ol, ul { padding-left: 22px; }
+  code { background:rgba(255,255,255,.08); padding:2px 6px; border-radius:6px; font-size:.92em; }
+  footer { margin-top:44px; padding-top:18px; border-top:1px solid rgba(167,139,250,.25);
+    color:#a78bfa; font-size:13px; display:flex; flex-wrap:wrap; gap:14px; }
+
+  .page-socials { display:inline-flex; align-items:center; gap:8px; margin-left:auto; }
+  .page-social { display:inline-grid; place-items:center; width:36px; height:36px; font-size:20px;
+    color:#a78bfa; text-decoration:none; background:none; border:none; box-shadow:none; }
+  .page-social:hover { color:#e879f9; }
+  .cookie-banner { position: fixed; left:16px; right:16px; bottom:16px; z-index:200; max-width:720px; margin:0 auto;
+    padding:14px 16px; border-radius:16px; background:rgba(18,12,32,.97); border:1px solid rgba(192,132,252,.35);
+    box-shadow:0 24px 50px -24px rgba(0,0,0,.95); color:#e6dcf7; font-size:12.5px; line-height:1.55;
+    display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+  .cookie-banner p { margin:0; flex:1 1 340px; }
+  .cookie-banner a { color:#c084fc; }
+  .cookie-actions { display:flex; gap:8px; flex:0 0 auto; }
+  .cookie-banner button { padding:9px 16px; border-radius:11px; border:none; cursor:pointer; font-size:12.5px;
+    font-weight:800; font-family:inherit; background:linear-gradient(135deg,#7c3aed,#a855f7); color:#fff; }
+  .cookie-banner .cookie-refuse { background:rgba(255,255,255,.06); border:1px solid rgba(192,132,252,.3); color:#e6dcf7; }
+</style>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+(function () {
+  var c = "denied";
+  try { if (localStorage.getItem("craftyn-consent") === "granted") c = "granted"; } catch (e) {}
+  gtag("consent", "default", { ad_storage: c, ad_user_data: c, ad_personalization: c, analytics_storage: c });
+})();
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5949915414960033" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="/logo.png?v=5" alt="CraftynMC" />
+    <b>CraftynMC</b>
+  </header>
+<h1>How to make a Minecraft skin that looks good</h1>
+  <p class="lede">Published 26 December 2026 · 5 min read</p>
+  <p>A Minecraft skin is a single 64×64 PNG. That is the whole format — no layers, no project files, no special editor required. The hard part is not the file, it is knowing where each body part lives on the texture and how to shade it so the character does not look flat.</p>
+
+  <h2>The layout, in one paragraph</h2>
+  <p>The top-left 32×16 block is the head. Below it sit the right leg, body and right arm. The bottom half of the image holds the left leg and left arm, plus the "overlay" layers that draw a second, slightly larger shell around each part — that is where hair, jackets and hats live. If you paint on the base layer, the colour shows everywhere; if you paint on the overlay, the base stays visible underneath and you get depth.</p>
+
+  <h2>Classic or slim?</h2>
+  <p>Classic (Steve) arms are 4 pixels wide. Slim (Alex) arms are 3 pixels wide. The texture itself is the same size, but a classic skin placed on a slim model leaves a one-pixel gap on the inside of the arm, and a slim skin on a classic model stretches. Pick one before you start: the CraftynMC skin studio lets you switch the preview between the two, so you can check which one your skin was drawn for.</p>
+
+  <h2>Shading in three steps</h2>
+  <ol>
+    <li><b>Base colour first.</b> Fill every body part with its main colour before you touch a single detail. A skin with gaps looks broken in game.</li>
+    <li><b>One light direction.</b> Pick top-left and stay with it. Lighten the top and left faces of each limb by one shade, darken the bottom and right faces. That alone is what separates a flat skin from one that reads as 3D.</li>
+    <li><b>Small details, low contrast.</b> Two or three pixels of a darker shade at the eyes, a belt line at the waist, cuffs at the wrists. High-contrast noise at 64×64 turns into mush from a distance.</li>
+  </ol>
+
+  <h2>What not to do</h2>
+  <ul>
+    <li>Do not draw a face on the back of the head — most skins look wrong from behind because of it.</li>
+    <li>Do not use pure black or pure white. A dark grey and a light grey shade better and do not glow in shader packs.</li>
+    <li>Do not forget the bottom faces of the feet and the inside of the arms; they are visible when the character walks or swings.</li>
+  </ul>
+
+  <h2>Getting it onto your character</h2>
+  <p>Open the 3D skin studio on CraftynMC, upload your PNG (anything larger than 64×64 is resized), check the model type, add a cape if you have one unlocked, and press save. The skin then loads from your account on every server that uses CraftynMC auth, and it shows in the player lookup for anyone who searches your username.</p>
+  <p>If you would rather paint from scratch, the studio has a brush, an eraser, mirroring between the left and right limbs, and a live 3D preview that rotates while you work.</p>
+  <footer>
+    <a href="/">Home</a>
+    <a href="/guides.html">Guides</a>
+    <a href="/blog.html">Blog</a>
+    <a href="/faq.html">FAQ</a>
+    <a href="/about.html">About</a>
+    <a href="/contact.html">Contact</a>
+    <a href="/legal.html">Privacy &amp; Terms</a>
+      <span class="page-socials">
+      <a class="page-social" href="https://discord.gg/gPU5h2H7Ky" target="_blank" rel="noopener" aria-label="Join the CraftynMC Discord" title="Join our Discord"><i class="fab fa-discord"></i></a>
+      <a class="page-social" href="https://youtube.com/@twicefear3?si=L-9gPns0T5rgdVZ3" target="_blank" rel="noopener" aria-label="CraftynMC on YouTube" title="CraftynMC on YouTube"><i class="fab fa-youtube"></i></a>
+    </span>
+  </footer>
+</div>
+<script src="/js/consent.js?v=1" defer></script>
+</body>
+</html>
