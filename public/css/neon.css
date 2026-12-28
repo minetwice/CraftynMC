@@ -14,13 +14,13 @@
   --line-strong: rgba(255, 255, 255, .16);
   --violet: #8b5cf6;
   --violet-deep: #a78bfa;
-  --cyan: #22d3ee;
+  --cyan: #e879f9;
   --lime: #b8f04a;
   --amber: #fbbf24;
   --text-primary: #eef2ff;
   --text-secondary: #a9b4cc;
   --text-muted: #7b86a3;
-  --g-brand: linear-gradient(135deg, #7c3aed 0%, #22d3ee 100%);
+  --g-brand: linear-gradient(135deg, #7c3aed 0%, #e879f9 100%);
 }
 
 html, body { background: #070a12 !important; color: var(--ink); }
@@ -40,11 +40,11 @@ html, body { background: #070a12 !important; color: var(--ink); }
 .nav-item { color: #9aa6c2; border-radius: 12px; }
 .nav-item:hover { background: rgba(255, 255, 255, .05); color: #fff; }
 .nav-item.active {
-  background: linear-gradient(135deg, rgba(139, 92, 246, .25), rgba(34, 211, 238, .15)) !important;
+  background: linear-gradient(135deg, rgba(139, 92, 246, .25), rgba(232, 121, 249, .15)) !important;
   color: #fff !important;
   border: 1px solid rgba(139, 92, 246, .35);
 }
-.side-cta { background: linear-gradient(135deg, #7c3aed, #22d3ee) !important; border-radius: 16px; }
+.side-cta { background: linear-gradient(135deg, #7c3aed, #e879f9) !important; border-radius: 16px; }
 .cmdk-trigger { background: #131a2a !important; border-color: var(--line) !important; color: #8b96b3 !important; }
 .cmdk-trigger kbd { background: #1c2438; border-color: var(--line); color: #8b96b3; }
 
@@ -85,7 +85,7 @@ button, .btn, .ad-cta, .quest-claim, .side-cta {
   border-radius: 12px;
 }
 button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row), .btn:not(.secondary) {
-  background: linear-gradient(135deg, #7c3aed 0%, #22d3ee 100%) !important;
+  background: linear-gradient(135deg, #7c3aed 0%, #e879f9 100%) !important;
   color: #06121c !important;
   border: none !important;
   font-weight: 800;
@@ -113,7 +113,7 @@ input::placeholder, textarea::placeholder { color: #5f6b8a !important; }
 
 /* section headings */
 .sx-head-kicker { color: #b8f04a !important; }
-.sx-head--cyan .sx-head-kicker { color: #22d3ee !important; }
+.sx-head--cyan .sx-head-kicker { color: #e879f9 !important; }
 
 /* scrollbars */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -202,7 +202,7 @@ input::placeholder, textarea::placeholder { color: #5f6b8a !important; }
 .quick-dl {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 8px 12px; border-radius: 999px;
-  background: linear-gradient(135deg, #b8f04a, #22d3ee);
+  background: linear-gradient(135deg, #b8f04a, #e879f9);
   color: #06121c; font-size: 11.5px; font-weight: 900;
   border: none; cursor: pointer; white-space: nowrap;
   box-shadow: 0 0 0 0 rgba(184,240,74,.5);
@@ -216,7 +216,7 @@ input::placeholder, textarea::placeholder { color: #5f6b8a !important; }
 @media (max-width: 700px) { .quick-dl span { display: none; } }
 
 /* sidebar download CTA stands out more */
-.side-cta { box-shadow: 0 0 26px -8px rgba(34, 211, 238, .65) !important; }
+.side-cta { box-shadow: 0 0 26px -8px rgba(232, 121, 249, .65) !important; }
 
 /* ============================================================
    DARK FIXES — the last light surfaces left in the app
@@ -251,4 +251,79 @@ input::placeholder, textarea::placeholder { color: #5f6b8a !important; }
   background: rgba(255, 255, 255, .10) !important;
   border: 1px solid rgba(255, 255, 255, .22) !important;
   color: #ffffff !important;
+}
+
+/* ============================================================
+   GLASS BUTTONS + CIRCLE AVATARS
+   ============================================================ */
+button, .btn, .btn-hero, .quick-dl, .side-cta, .ad-cta, .quest-claim,
+.act-tabs button, .cmdk-trigger, .deeplink-btn, .nav-item, .sx-chip {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04)) !important;
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,.22) !important;
+  box-shadow:
+    0 12px 26px -14px rgba(0,0,0,.85),
+    inset 0 1px 0 rgba(255,255,255,.35),
+    inset 0 -1px 0 rgba(255,255,255,.05) !important;
+  color: #f4f2ff !important;
+  transform: translateY(0);
+  transition: transform 180ms cubic-bezier(.22,1,.36,1), box-shadow 220ms ease, border-color 220ms ease;
+}
+button:hover, .btn:hover, .btn-hero:hover, .quick-dl:hover, .side-cta:hover, .ad-cta:hover, .quest-claim:hover, .nav-item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255,255,255,.45) !important;
+  box-shadow:
+    0 20px 36px -18px rgba(0,0,0,.9),
+    inset 0 1px 0 rgba(255,255,255,.5),
+    0 0 22px -12px rgba(167,139,250,.7) !important;
+}
+button:active, .btn:active, .btn-hero:active { transform: translateY(0) scale(.97); }
+
+/* the moving reflection on every button */
+button::after, .btn::after, .btn-hero::after, .quick-dl::after, .side-cta::after,
+.ad-cta::after, .quest-claim::after, .nav-item::after {
+  content: "";
+  position: absolute; top: -60%; left: -70%;
+  width: 40%; height: 220%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent);
+  transform: skewX(-18deg);
+  animation: glassShine 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes glassShine {
+  0%, 60% { left: -70%; opacity: 0; }
+  70% { opacity: 1; }
+  100% { left: 130%; opacity: 0; }
+}
+
+/* keep primary action buttons colourful under the glass */
+.side-cta, .quick-dl, .btn-hero:not(.ghost) {
+  background: linear-gradient(180deg, rgba(139,92,246,.55), rgba(232, 121, 249,.28)) !important;
+}
+
+/* ---------- every face / avatar in a circle ---------- */
+.avatar, .avatar img,
+.act-face, .act-face img,
+.online-face, .online-face img,
+.pl-tile-face, .pl-tile-face img,
+.dm-row-face, .dm-row-face img,
+.rev-face, .rev-face img,
+.pdm-face, .pdm-face img,
+.notif-avatar, .notif-avatar img,
+.head-tile, .head-tile img {
+  border-radius: 50% !important;
+  overflow: hidden;
+}
+.avatar, .act-face, .online-face, .pl-tile-face, .dm-row-face, .rev-face, .pdm-face {
+  aspect-ratio: 1 / 1;
+}
+.act-face.on { box-shadow: 0 0 0 2px #34d399, 0 0 12px rgba(52,211,153,.6) !important; }
+.pl-tile, .online-card { border-radius: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  button::after, .btn::after, .btn-hero::after, .quick-dl::after, .side-cta::after,
+  .ad-cta::after, .quest-claim::after, .nav-item::after { animation: none !important; }
 }
