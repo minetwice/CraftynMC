@@ -75,14 +75,14 @@
   var CSS = [
     ".pp-wrap{max-width:1180px}",
     ".pp-head{display:flex;gap:18px;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap}",
-    ".pp-icon{width:104px;height:104px;border-radius:20px;flex:0 0 auto;object-fit:cover;background:#1b1e29;display:flex;align-items:center;justify-content:center;font-size:40px;color:#8b8ea0;box-shadow:0 14px 34px rgba(0,0,0,.5)}",
+    ".pp-icon{width:104px;height:104px;border-radius:20px;flex:0 0 auto;object-fit:cover;background:#17122a;display:flex;align-items:center;justify-content:center;font-size:40px;color:#b9a6d8;box-shadow:0 14px 34px rgba(0,0,0,.5)}",
     ".pp-hinfo{flex:1;min-width:240px}",
     ".pp-title{font-family:'Outfit',sans-serif;font-size:27px;font-weight:800;color:#fff;margin:0 0 4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}",
     ".pp-tag{font-size:14px;color:var(--text-secondary);margin:0 0 12px;line-height:1.6}",
     ".pp-stats{display:flex;gap:18px;flex-wrap:wrap;font-size:13.5px;color:#fff}",
     ".pp-stats span b{font-weight:800}",
     ".pp-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}",
-    ".pp-btn{padding:13px 22px;border:none;border-radius:13px;background:linear-gradient(135deg,#ff0048,#8b0022);color:#fff;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:9px}",
+    ".pp-btn{padding:13px 22px;border:none;border-radius:13px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:9px}",
     ".pp-ghost{background:rgba(255,255,255,.06);border:1px solid var(--border-color);color:#fff}",
     ".pp-grid{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}",
     "@media (max-width:900px){.pp-grid{grid-template-columns:1fr}.pp-main{order:-1}.pp-side{order:1}}",
@@ -92,22 +92,22 @@
     ".pp-sub{font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--text-secondary);text-transform:uppercase;margin:10px 0 6px}",
     ".pp-chips{display:flex;flex-wrap:wrap;gap:6px}",
     ".pp-chip{background:rgba(255,255,255,.06);border:1px solid var(--border-color);border-radius:20px;padding:4px 11px;font-size:12px;color:#fff}",
-    ".pp-chip.acc{background:rgba(255,0,72,.14);border-color:rgba(255,0,72,.4);color:#ff9bb4}",
-    ".pp-chip.ok{background:rgba(0,255,136,.12);border-color:rgba(0,255,136,.3);color:#00ff88}",
+    ".pp-chip.acc{background:rgba(124, 58, 237,.14);border-color:rgba(124, 58, 237,.4);color:#d8b4fe}",
+    ".pp-chip.ok{background:rgba(192, 132, 252,.12);border-color:rgba(192, 132, 252,.3);color:#c084fc}",
     ".pp-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--border-color)}",
     ".pp-row:last-child{border-bottom:none}",
     ".pp-row span{color:var(--text-secondary)}",
     ".pp-row b{color:#fff;font-weight:600;text-align:right}",
-    ".pp-links a{display:block;font-size:13px;color:#ff7a9c;text-decoration:none;padding:5px 0}",
+    ".pp-links a{display:block;font-size:13px;color:#c084fc;text-decoration:none;padding:5px 0}",
     ".pp-main{min-width:0}",
     ".pp-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border-color);margin-bottom:16px;padding-bottom:2px}",
     ".pp-tab{padding:10px 14px;border:none;background:none;color:var(--text-secondary);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border-bottom:2px solid transparent}",
     ".pp-tab.on{color:#fff;border-bottom-color:var(--primary-red)}",
     ".pp-panel{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:20px}",
-    ".pp-desc{color:#dcdde6;font-size:14.5px;line-height:1.75;word-wrap:break-word}",
+    ".pp-desc{color:#e9e2f6;font-size:14.5px;line-height:1.75;word-wrap:break-word}",
     ".pp-desc img{max-width:100%;border-radius:12px}",
     ".pp-desc h1,.pp-desc h2,.pp-desc h3{color:#fff;font-family:'Outfit',sans-serif}",
-    ".pp-desc a{color:#ff7a9c}",
+    ".pp-desc a{color:#c084fc}",
     ".pp-desc code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px}",
     ".pp-ver{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px;border:1px solid var(--border-color);border-radius:14px;background:rgba(255,255,255,.02)}",
     ".pp-ver b{color:#fff;font-size:14px}",
@@ -117,11 +117,11 @@
     ".pp-gal img{width:100%;border-radius:14px;border:1px solid var(--border-color);cursor:pointer}",
     ".pp-rev{padding:11px 0;border-bottom:1px solid var(--border-color)}",
     ".pp-rev-head{display:flex;align-items:center;gap:9px;font-size:13.5px;color:#fff}",
-    ".pp-stars i{color:gold;font-size:12px}",
+    ".pp-stars i{color:#d8b4fe;font-size:12px}",
     ".pp-rev p{margin:5px 0 0;font-size:13.5px;color:var(--text-secondary);line-height:1.6}",
     ".pp-star-pick{display:flex;gap:6px;margin:4px 0 10px;cursor:pointer}",
-    ".pp-star-pick i{font-size:22px;color:#4a4a55}",
-    ".pp-star-pick i.on{color:gold}",
+    ".pp-star-pick i{font-size:22px;color:#3b2d55}",
+    ".pp-star-pick i.on{color:#d8b4fe}",
     ".pp-rev-form textarea{width:100%;box-sizing:border-box;padding:11px 13px;border-radius:12px;border:1px solid var(--border-color);background:rgba(10,12,18,.6);color:#fff;font-family:inherit;font-size:13.5px;resize:vertical;margin-bottom:10px}",
     // Phone: tabs scroll sideways, actions go full width, the sidebar drops below.
     "@media (max-width:700px){" +
@@ -169,7 +169,7 @@
           : '<div class="pp-icon"><i class="fas ' + m.icon + '"></i></div>') +
         '<div class="pp-hinfo">' +
           '<h1 class="pp-title">' + esc(a.name) +
-            (a.featuredUntil && new Date(a.featuredUntil) > new Date() ? ' <span class="pp-chip" style="background:rgba(255,215,0,.16);color:gold">★ Featured</span>' : "") +
+            (a.featuredUntil && new Date(a.featuredUntil) > new Date() ? ' <span class="pp-chip" style="background:rgba(216, 180, 254,.16);color:#d8b4fe">★ Featured</span>' : "") +
           "</h1>" +
           (a.lore ? '<p class="pp-tag">' + esc(a.lore) + "</p>" : (a.description ? '<p class="pp-tag">' + esc(String(a.description).replace(/[#*`>_]/g, "").slice(0, 160)) + "</p>" : "")) +
           '<div class="pp-stats">' +
@@ -221,7 +221,7 @@
       "</div>" +
       '<div class="pp-card"><h4><i class="fas fa-circle-info"></i> Details</h4>' +
         '<div class="pp-row"><span>Licence</span><b>' +
-          (a.licence ? '<a href="/legal/licence" target="_blank" style="color:#ff7a9c;text-decoration:none">' + esc(a.licence) + "</a>" : '<span class="pp-muted">Not specified</span>') +
+          (a.licence ? '<a href="/legal/licence" target="_blank" style="color:#c084fc;text-decoration:none">' + esc(a.licence) + "</a>" : '<span class="pp-muted">Not specified</span>') +
         "</b></div>" +
         '<div class="pp-row"><span>Published</span><b>' + timeAgo(a.createdAt) + "</b></div>" +
         '<div class="pp-row"><span>Updated</span><b>' + timeAgo(a.updatedAt) + "</b></div>" +

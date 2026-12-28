@@ -367,7 +367,7 @@
   /* ============================================================
      6. DARK-THEME ERADICATION
         index.html ships a dark theme: rgba(10,12,18,.6) panels,
-        rgba(255,255,255,.05) glass, #00ff88 / #ff0048 / #ffd700 neon.
+        rgba(255,255,255,.05) glass, #c084fc / #7c3aed / #d8b4fe neon.
         All of it is overridden here, by value and by role.
      ============================================================ */
 
@@ -424,25 +424,25 @@
   }
 
   /* ---- the neon palette is gone ---- */
-  /* neon green #00ff88 -> forest */
+  /* neon green #c084fc -> forest */
   [style*="00ff88"], [style*="00FF88"]{
     color: #3f7a2a !important; background: #f2f8ec !important; border-color: rgba(63,122,42,.28) !important;
   }
-  /* neon red #ff0048 / #ff1e5c -> forest */
+  /* neon red #7c3aed / #ff1e5c -> forest */
   [style*="ff0048"], [style*="FF0048"], [style*="ff1e5c"], [style*="FF1E5C"]{
     color: #ffffff !important; background: #3f7a2a !important; border-color: #3f7a2a !important;
   }
-  /* gold #ffd700 -> sand */
+  /* gold #d8b4fe -> sand */
   [style*="ffd700"], [style*="FFD700"], [style*="ffd44a"]{
     color: #6b4a00 !important; background: #fdf6e6 !important; border-color: rgba(232,160,44,.30) !important;
   }
-  /* grey #6a7182 / #8b8ea0 -> ink-muted */
+  /* grey #6a7182 / #b9a6d8 -> ink-muted */
   [style*="6a7182"], [style*="8b8ea0"]{ color: rgba(18,34,43,.62) !important; }
 
   /* ---- svg + icon colours follow the text colour ---- */
   svg{ color: inherit; }
-  svg [stroke="#00ff88"], svg [stroke="#ff0048"]{ stroke: #3f7a2a !important; }
-  svg [fill="#00ff88"], svg [fill="#ff0048"]{ fill: #3f7a2a !important; }
+  svg [stroke="#c084fc"], svg [stroke="#7c3aed"]{ stroke: #3f7a2a !important; }
+  svg [fill="#c084fc"], svg [fill="#7c3aed"]{ fill: #3f7a2a !important; }
 
   /* ---- borders and dividers ---- */
   hr, .divider, .separator{ border-color: rgba(18,34,43,.10) !important; }

@@ -53,19 +53,19 @@
     ".st-search input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-family:inherit;font-size:14px}",
     ".st-sel{padding:11px 13px;border-radius:13px;border:1px solid var(--border-color);background:rgba(10,12,18,.7);color:#fff;font-family:inherit;font-size:13px;cursor:pointer}",
     ".st-fbtn{padding:11px 15px;border-radius:13px;border:1px solid var(--border-color);background:rgba(255,255,255,.05);color:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}",
-    ".st-fbtn.on{border-color:var(--primary-red);background:rgba(255,0,72,.14)}",
+    ".st-fbtn.on{border-color:var(--primary-red);background:rgba(124, 58, 237,.14)}",
     ".st-filters{display:none;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;padding:16px;border:1px solid var(--border-color);border-radius:16px;background:var(--bg-card);margin-bottom:14px}",
     ".st-filters.open{display:grid}",
     ".st-fgroup h5{margin:0 0 8px;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--text-secondary)}",
     ".st-opts{display:flex;flex-wrap:wrap;gap:6px}",
     ".st-opt{padding:6px 12px;border-radius:20px;border:1px solid var(--border-color);background:rgba(255,255,255,.04);color:var(--text-secondary);font-family:inherit;font-size:12.5px;cursor:pointer}",
-    ".st-opt.on{background:rgba(255,0,72,.16);border-color:var(--primary-red);color:#fff}",
+    ".st-opt.on{background:rgba(124, 58, 237,.16);border-color:var(--primary-red);color:#fff}",
     ".st-count{font-size:13px;color:var(--text-secondary);margin:0 0 12px}",
     ".st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}",
     "@media (max-width:700px){.st-grid{grid-template-columns:1fr}}",
     ".st-card{display:flex;gap:14px;padding:15px;border:1px solid var(--border-color);border-radius:16px;background:var(--bg-card);cursor:pointer;transition:border-color .15s,transform .15s}",
     ".st-card:hover{border-color:var(--primary-red);transform:translateY(-2px)}",
-    ".st-ico{width:66px;height:66px;border-radius:15px;flex:0 0 auto;object-fit:cover;background:#1b1e29;display:flex;align-items:center;justify-content:center;font-size:26px;color:#8b8ea0}",
+    ".st-ico{width:66px;height:66px;border-radius:15px;flex:0 0 auto;object-fit:cover;background:#17122a;display:flex;align-items:center;justify-content:center;font-size:26px;color:#b9a6d8}",
     ".st-body{min-width:0;flex:1}",
     ".st-title{font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;color:#fff;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     ".st-by{font-size:12px;color:var(--text-secondary);margin:0 0 6px}",
@@ -73,9 +73,9 @@
     ".st-meta{display:flex;gap:13px;font-size:12.5px;color:var(--text-secondary);margin-bottom:9px;flex-wrap:wrap}",
     ".st-tags{display:flex;gap:6px;flex-wrap:wrap}",
     ".st-tag{background:rgba(255,255,255,.06);border:1px solid var(--border-color);border-radius:20px;padding:3px 10px;font-size:11.5px;color:#fff}",
-    ".st-tag.acc{background:rgba(255,0,72,.14);border-color:rgba(255,0,72,.4);color:#ff9bb4}",
-    ".st-tag.ok{background:rgba(0,255,136,.12);border-color:rgba(0,255,136,.3);color:#00ff88}",
-    ".st-tag.gold{background:rgba(255,215,0,.16);border-color:rgba(255,215,0,.4);color:gold}",
+    ".st-tag.acc{background:rgba(124, 58, 237,.14);border-color:rgba(124, 58, 237,.4);color:#d8b4fe}",
+    ".st-tag.ok{background:rgba(192, 132, 252,.12);border-color:rgba(192, 132, 252,.3);color:#c084fc}",
+    ".st-tag.gold{background:rgba(216, 180, 254,.16);border-color:rgba(216, 180, 254,.4);color:#d8b4fe}",
     ".st-pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:20px;flex-wrap:wrap}",
     ".st-pg{padding:10px 16px;border-radius:12px;border:1px solid var(--border-color);background:rgba(255,255,255,.05);color:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}",
     ".st-pg:disabled{opacity:.35;cursor:default}",
@@ -155,7 +155,7 @@
           '<div class="st-meta">' +
             '<span><i class="fas fa-download"></i> ' + big(a.downloadsCount) + "</span>" +
             '<span><i class="fas fa-eye"></i> ' + big(a.views) + "</span>" +
-            (a.ratingCount ? '<span><i class="fas fa-star" style="color:gold"></i> ' + (a.ratingAvg || 0) + "</span>" : "") +
+            (a.ratingCount ? '<span><i class="fas fa-star" style="color:#d8b4fe"></i> ' + (a.ratingAvg || 0) + "</span>" : "") +
             (a.updatedAt ? "<span>" + timeAgo(a.updatedAt) + "</span>" : "") +
           "</div>" +
           '<div class="st-tags">' + tags.join("") + "</div>" +

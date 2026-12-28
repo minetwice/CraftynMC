@@ -26,27 +26,27 @@
     ".flp-ac input:focus{outline:none;border-color:var(--primary-red)}",
     ".flp-sug{position:absolute;left:0;right:0;top:calc(100% + 6px);background:rgba(12,14,22,.98);border:1px solid var(--border-hover);border-radius:14px;z-index:60;box-shadow:0 18px 40px rgba(0,0,0,.6);max-height:280px;overflow-y:auto}",
     ".flp-sug-item{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;font-size:14px;color:#fff;border-bottom:1px solid rgba(255,255,255,.05)}",
-    ".flp-sug-item:hover,.flp-sug-item.active{background:rgba(255,0,72,.14)}",
+    ".flp-sug-item:hover,.flp-sug-item.active{background:rgba(124, 58, 237,.14)}",
     ".flp-sug-role{font-size:10px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.4px;margin-left:auto}",
     ".flp-dl{padding:11px 16px;border:1px solid var(--border-hover);border-radius:12px;background:rgba(255,255,255,.05);color:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}",
-    ".flp-dl:hover{background:rgba(255,0,72,.16);border-color:var(--primary-red)}",
-    ".flp-search button{padding:14px 22px;border:none;border-radius:14px;background:linear-gradient(135deg,#ff0048,#8b0022);color:#fff;font-weight:700;cursor:pointer;font-family:inherit}",
+    ".flp-dl:hover{background:rgba(124, 58, 237,.16);border-color:var(--primary-red)}",
+    ".flp-search button{padding:14px 22px;border:none;border-radius:14px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;font-weight:700;cursor:pointer;font-family:inherit}",
     ".flp-msg{font-size:13px;min-height:18px;margin-bottom:12px}",
     ".flp-err{color:#ff6b8b}",
     ".flp-grid{display:grid;grid-template-columns:minmax(280px,340px) 1fr;gap:20px;align-items:start}",
     "@media (max-width:820px){.flp-grid{grid-template-columns:1fr}}",
-    ".flp-stage{background:radial-gradient(circle at 50% 20%,rgba(255,0,72,.16),rgba(8,10,16,.9));border:1px solid var(--border-hover);border-radius:20px;padding:14px;display:flex;align-items:center;justify-content:center;min-height:480px}",
+    ".flp-stage{background:radial-gradient(circle at 50% 20%,rgba(124, 58, 237,.16),rgba(8,10,16,.9));border:1px solid var(--border-hover);border-radius:20px;padding:14px;display:flex;align-items:center;justify-content:center;min-height:480px}",
     ".flp-stage canvas{border-radius:14px;cursor:grab}",
     ".flp-stage canvas:active{cursor:grabbing}",
     ".flp-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:20px;padding:22px}",
     ".flp-name{font-family:'Outfit',sans-serif;font-size:26px;font-weight:800;color:#fff;margin:0 0 4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}",
-    ".flp-crown{color:gold}",
+    ".flp-crown{color:#d8b4fe}",
     ".flp-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}",
     ".flp-badge{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:4px 10px;border-radius:20px}",
-    ".flp-b-role{background:rgba(255,0,72,.16);color:#ff6b8b}",
+    ".flp-b-role{background:rgba(124, 58, 237,.16);color:#ff6b8b}",
     ".flp-b-user{background:rgba(255,255,255,.07);color:var(--text-secondary)}",
-    ".flp-b-model{background:rgba(0,255,136,.14);color:#00ff88}",
-    ".flp-b-coins{background:rgba(255,215,0,.16);color:gold}",
+    ".flp-b-model{background:rgba(192, 132, 252,.14);color:#c084fc}",
+    ".flp-b-coins{background:rgba(216, 180, 254,.16);color:#d8b4fe}",
     ".flp-label{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--text-secondary);font-weight:700;margin:14px 0 4px}",
     ".flp-text{color:#e8e8ee;font-size:14px;line-height:1.6;margin:0}",
     ".flp-chips{display:flex;flex-wrap:wrap;gap:6px}",
@@ -330,7 +330,7 @@
       if (!items.length) { hideSug(); return; }
       sug.innerHTML = items.map(function (p, i) {
         return '<div class="flp-sug-item" data-i="' + i + '"><i class="fas fa-user"></i> <b>' + esc(p.username) + "</b>" +
-          (p.premium ? ' <i class="fas fa-crown" style="color:gold"></i>' : "") +
+          (p.premium ? ' <i class="fas fa-crown" style="color:#d8b4fe"></i>' : "") +
           '<span class="flp-sug-role">' + esc(p.role) + "</span></div>";
       }).join("");
       sug.style.display = "block";

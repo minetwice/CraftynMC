@@ -86,34 +86,34 @@
     ".loader-chips{display:flex;flex-wrap:wrap;gap:8px}",
     ".loader-chip{width:auto;min-width:0;padding:8px 14px;border-radius:20px;border:1px solid var(--border-color);background:rgba(255,255,255,.03);color:var(--text-secondary);font-size:13px;font-weight:600;cursor:pointer;box-shadow:none;font-family:inherit}",
     ".loader-chip:hover{color:#fff;border-color:var(--border-hover);transform:none;box-shadow:none}",
-    ".loader-chip.active{color:#fff;border-color:var(--primary-red);background:rgba(255,0,72,.2)}",
+    ".loader-chip.active{color:#fff;border-color:var(--primary-red);background:rgba(124, 58, 237,.2)}",
     ".mr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}",
     ".mr-loading,.mr-empty{grid-column:1/-1;padding:40px;text-align:center;color:var(--text-secondary)}",
     ".mr-empty i{font-size:34px;color:var(--primary-red);margin-bottom:10px;display:block}",
     ".mr-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:18px;padding:18px;cursor:pointer;transition:var(--transition);display:flex;flex-direction:column;gap:12px}",
-    ".mr-card:hover{border-color:var(--primary-red);transform:translateY(-4px);box-shadow:0 12px 30px -12px rgba(255,0,72,.5)}",
+    ".mr-card:hover{border-color:var(--primary-red);transform:translateY(-4px);box-shadow:0 12px 30px -12px rgba(124, 58, 237,.5)}",
     ".mr-card-top{display:flex;gap:12px;align-items:center}",
-    ".mr-card-icon{width:52px;height:52px;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(255,0,72,.12);color:var(--primary-red);font-size:22px;flex:0 0 auto;border:1px solid var(--border-color)}",
+    ".mr-card-icon{width:52px;height:52px;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(124, 58, 237,.12);color:var(--primary-red);font-size:22px;flex:0 0 auto;border:1px solid var(--border-color)}",
     ".mr-card-icon img{width:100%;height:100%;object-fit:cover}",
     ".mr-views{color:var(--text-secondary);font-size:12px;display:inline-flex;align-items:center;gap:5px}",
-    ".mr-tag-feat{background:rgba(255,215,0,.16);color:gold;font-weight:700}",
+    ".mr-tag-feat{background:rgba(216, 180, 254,.16);color:#d8b4fe;font-weight:700}",
     ".mr-rating{color:var(--text-secondary);font-size:12px;display:inline-flex;align-items:center;gap:5px}",
     ".mr-search{display:flex;align-items:center;gap:10px;max-width:460px;margin:0 0 16px;padding:11px 14px;border:1px solid var(--border-color);border-radius:14px;background:rgba(10,12,18,.6)}",
     ".mr-search i{color:var(--text-secondary)}",
     ".mr-search input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-family:inherit;font-size:14px}",
     ".mr-reviews{margin-top:20px;border-top:1px solid var(--border-color);padding-top:16px}",
     ".mr-reviews-title{font-family:'Outfit',sans-serif;color:#fff;font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}",
-    ".mr-avg{color:gold;font-weight:700}",
+    ".mr-avg{color:#d8b4fe;font-weight:700}",
     ".mr-muted{color:var(--text-secondary)}",
-    ".mr-stars i{color:gold;font-size:12px}",
+    ".mr-stars i{color:#d8b4fe;font-size:12px}",
     ".mr-star-pick{display:flex;gap:6px;margin-bottom:8px;cursor:pointer}",
-    ".mr-star-pick i{font-size:22px;color:#4a4a55;transition:color .15s}",
-    ".mr-star-pick i.on{color:gold}",
+    ".mr-star-pick i{font-size:22px;color:#3b2d55;transition:color .15s}",
+    ".mr-star-pick i.on{color:#d8b4fe}",
     ".mr-review-form textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--border-color);background:rgba(10,12,18,.6);color:#fff;font-family:inherit;font-size:13px;resize:vertical;margin-bottom:8px}",
-    ".mr-review-form button{padding:10px 18px;border:none;border-radius:10px;background:linear-gradient(135deg,#ff0048,#8b0022);color:#fff;font-weight:700;cursor:pointer;font-family:inherit}",
+    ".mr-review-form button{padding:10px 18px;border:none;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#5b21b6);color:#fff;font-weight:700;cursor:pointer;font-family:inherit}",
     ".mr-review-form{margin-bottom:14px}",
     ".mr-review{padding:10px 0;border-bottom:1px solid var(--border-color)}",
-    ".mr-review-mine{background:rgba(255,0,72,.06)}",
+    ".mr-review-mine{background:rgba(124, 58, 237,.06)}",
     ".mr-review-head{display:flex;align-items:center;gap:8px;font-size:13px;color:#fff}",
     ".mr-review-you{font-size:10px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px}",
     ".mr-review-text{margin:4px 0 0;font-size:13px;color:var(--text-secondary);line-height:1.5}",
@@ -125,16 +125,16 @@
     ".mr-tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--border-color);color:#cfd3de}",
     ".mr-tag-ver{color:#8ff0a4;border-color:rgba(143,240,164,.3)}",
     ".mr-card-foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-secondary);border-top:1px solid var(--border-color);padding-top:10px;margin-top:auto}",
-    ".mr-price{color:gold;font-weight:700}",
+    ".mr-price{color:#d8b4fe;font-weight:700}",
     ".mr-overlay{position:fixed;inset:0;background:rgba(4,5,10,.82);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}",
     ".mr-modal{background:var(--bg-card);border:1px solid var(--border-hover);border-radius:20px;width:min(1000px,100%);position:relative;box-shadow:0 30px 80px rgba(0,0,0,.7)}",
     ".mr-modal-close{position:absolute;top:14px;right:16px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--border-color);color:#fff;font-size:20px;line-height:1;cursor:pointer;box-shadow:none;padding:0}",
-    ".mr-modal-close:hover{background:rgba(255,0,72,.25);transform:none}",
+    ".mr-modal-close:hover{background:rgba(124, 58, 237,.25);transform:none}",
     ".mr-modal-head{display:flex;gap:16px;align-items:center;padding:24px 24px 16px;border-bottom:1px solid var(--border-color)}",
-    ".mr-modal-icon{width:72px;height:72px;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(255,0,72,.12);color:var(--primary-red);font-size:30px;flex:0 0 auto;border:1px solid var(--border-color)}",
+    ".mr-modal-icon{width:72px;height:72px;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(124, 58, 237,.12);color:var(--primary-red);font-size:30px;flex:0 0 auto;border:1px solid var(--border-color)}",
     ".mr-modal-icon img{width:100%;height:100%;object-fit:cover}",
     ".mr-modal-titles h2{font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;color:#fff;margin:0 0 4px}",
-    ".mr-modal-lore{color:#ffd700;font-style:italic;font-size:13px;margin:0 0 6px}",
+    ".mr-modal-lore{color:#d8b4fe;font-style:italic;font-size:13px;margin:0 0 6px}",
     ".mr-modal-meta{font-size:12px;color:var(--text-secondary)}",
     ".mr-modal-body{display:grid;grid-template-columns:1fr 300px;gap:24px;padding:24px}",
     ".mr-hero{border-radius:16px;overflow:hidden;border:1px solid var(--border-color);margin-bottom:18px;background:rgba(0,0,0,.3)}",
@@ -146,12 +146,12 @@
     ".mr-side-label:first-child{margin-top:0}",
     ".mr-select{width:100%;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.4);color:#fff;border:1px solid var(--border-color);font-size:13px;font-family:inherit}",
     ".mr-loaders{display:flex;flex-wrap:wrap;gap:6px}",
-    ".mr-loader-chip{font-size:12px;font-weight:600;padding:5px 11px;border-radius:12px;background:rgba(255,0,72,.15);border:1px solid rgba(255,0,72,.35);color:#fff}",
+    ".mr-loader-chip{font-size:12px;font-weight:600;padding:5px 11px;border-radius:12px;background:rgba(124, 58, 237,.15);border:1px solid rgba(124, 58, 237,.35);color:#fff}",
     ".mr-muted{color:var(--text-secondary);font-size:12px}",
-    ".mr-download-btn{width:100%;margin-top:16px;padding:14px;border-radius:12px;border:none;background:var(--gradient-main);color:#fff;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 6px 20px rgba(255,0,72,.35);font-family:inherit}",
-    ".mr-download-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(255,0,72,.5)}",
+    ".mr-download-btn{width:100%;margin-top:16px;padding:14px;border-radius:12px;border:none;background:var(--gradient-main);color:#fff;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 6px 20px rgba(124, 58, 237,.35);font-family:inherit}",
+    ".mr-download-btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(124, 58, 237,.5)}",
     ".mr-side-note{font-size:11px;color:var(--text-secondary);text-align:center;margin-top:10px}",
-    ".mr-side-note i{color:#00ff88}",
+    ".mr-side-note i{color:#c084fc}",
     ".mr-side-value{color:#fff;font-size:14px;font-weight:600}",
     "@media(max-width:760px){.mr-modal-body{grid-template-columns:1fr}.mr-overlay{padding:16px}}"
   ].join("");
@@ -291,7 +291,7 @@
       '<div class="mr-card-foot">' +
         '<span class="mr-dl"><i class="fas fa-download"></i> ' + (a.downloadsCount || 0) + "</span>" +
         '<span class="mr-views"><i class="fas fa-eye"></i> ' + (a.views || 0) + "</span>" +
-        '<span class="mr-rating"><i class="fas fa-star" style="color:gold"></i> ' + (a.ratingCount ? (a.ratingAvg || 0) + " (" + a.ratingCount + ")" : "—") + "</span>" +
+        '<span class="mr-rating"><i class="fas fa-star" style="color:#d8b4fe"></i> ' + (a.ratingCount ? (a.ratingAvg || 0) + " (" + a.ratingCount + ")" : "—") + "</span>" +
         '<span class="mr-price">' + (a.coinCost > 0 ? '<i class="fas fa-coins"></i> ' + a.coinCost : "Free") + "</span>" +
       "</div>" +
     "</div>";
@@ -421,7 +421,7 @@
             '<button type="button" id="mrReviewSave">Post review</button></div>'
           : '<p class="mr-muted">Log in to leave a review.</p>';
 
-        el.innerHTML = '<h4 class="mr-reviews-title"><i class="fas fa-star" style="color:gold"></i> Reviews' +
+        el.innerHTML = '<h4 class="mr-reviews-title"><i class="fas fa-star" style="color:#d8b4fe"></i> Reviews' +
           (d.count ? ' <span class="mr-avg">' + d.avg + ' / 5</span> <span class="mr-muted">(' + d.count + ')</span>' : "") + "</h4>" +
           form + '<div class="mr-review-list">' + list + "</div>";
 

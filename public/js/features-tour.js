@@ -21,7 +21,7 @@
   /* Every feature a normal player can use. No admin, no staff tools. */
   var SLIDES = [
     {
-      emoji: "🚀", c1: "#ff0048", c2: "#8b0022",
+      emoji: "🚀", c1: "#7c3aed", c2: "#5b21b6",
       title: "Welcome to CraftynMC",
       body: "One place for mods, plugins, resource packs, shaders and your own launcher client — all free, all in one dashboard.",
       go: { label: "Open the dashboard", section: "dashboard" }
@@ -33,57 +33,57 @@
       go: { label: "Browse mods", section: "mods" }
     },
     {
-      emoji: "🧩", c1: "#0ea5e9", c2: "#0b4f78",
+      emoji: "🧩", c1: "#a855f7", c2: "#3b1d70",
       title: "Mods, plugins, packs and shaders",
       body: "Each category has its own store with 20 projects a page, so a big library stays easy to scroll.",
       go: { label: "See plugins", section: "plugins" }
     },
     {
-      emoji: "📄", c1: "#f59e0b", c2: "#7a4a05",
+      emoji: "📄", c1: "#c084fc", c2: "#4c1d95",
       title: "A real project page for every upload",
       body: "Description, gallery, versions, reviews, the licence it ships under, who made it and when it was last updated — plus a one-tap Copy link to share it anywhere.",
       go: { label: "Open a project", section: "mods" }
     },
     {
-      emoji: "🎮", c1: "#22c55e", c2: "#0c5c2e",
+      emoji: "🎮", c1: "#c084fc", c2: "#4c1d95",
       title: "The FearLauncher client",
       body: "Our own Android launcher. Play Minecraft: Java Edition on your phone with tuned render resolution, a smooth FPS profile and no hidden 60 FPS cap.",
       go: { label: "Get the launcher", section: "fearlauncher" }
     },
     {
-      emoji: "🧑‍🎨", c1: "#ec4899", c2: "#7a0f45",
+      emoji: "🧑‍🎨", c1: "#a855f7", c2: "#4c1d95",
       title: "Your own 3D character",
       body: "Upload a 64×64 skin and a cape, pick slim or classic, and see it live in 3D. Your skin shows up for other players on the network and inside the launcher.",
       go: { label: "Customise profile", section: "profile" }
     },
     {
-      emoji: "🔍", c1: "#06b6d4", c2: "#0a5566",
+      emoji: "🔍", c1: "#c084fc", c2: "#3b1d70",
       title: "Look up any player",
       body: "Search anyone by name with live suggestions, see their character rendered in 3D with their skin, their stats and their badges — and download their skin and cape.",
       go: { label: "Open Player Lookup", section: "player-lookup" }
     },
     {
-      emoji: "🏆", c1: "#eab308", c2: "#7a5c04",
+      emoji: "🏆", c1: "#d8b4fe", c2: "#4c1d95",
       title: "Seasons — the weekly leaderboards",
       body: "A season is one week. TWO separate boards run side by side: most time online, and most coins earned. Top three of each board win coins when the season ends.",
       go: { label: "See Season 1", section: "leaderboard" },
       hero: true
     },
     {
-      emoji: "💰", c1: "#facc15", c2: "#8a6a00",
+      emoji: "💰", c1: "#d8b4fe", c2: "#4c1d95",
       title: "Prizes, paid automatically",
       body: "🥇 2,000 · 🥈 1,000 · 🥉 500 coins on BOTH boards. Payout happens by itself when the season rolls over on Monday, and winners get a notification telling them where they placed.",
       go: { label: "View the boards", section: "leaderboard" },
       hero: true
     },
     {
-      emoji: "🏅", c1: "#f97316", c2: "#7c3a05",
+      emoji: "🏅", c1: "#a855f7", c2: "#3b1d70",
       title: "Hall of fame",
       body: "Every finished season is remembered — its champions on both boards, with the coins they won. Click any name to open that player.",
       go: { label: "Open the hall of fame", section: "leaderboard" }
     },
     {
-      emoji: "📺", c1: "#ff0048", c2: "#7a0022",
+      emoji: "📺", c1: "#7c3aed", c2: "#5b21b6",
       title: "Earn coins by watching ads",
       body: "Watch a short sponsored ad and get coins instantly — up to 10 a day, with a streak bonus for coming back. Ads are what keep CraftynMC free.",
       go: { label: "Earn coins", section: "earn-coins" }
@@ -95,25 +95,25 @@
       go: { label: "Open the shop", section: "coin-shop" }
     },
     {
-      emoji: "🎁", c1: "#10b981", c2: "#0a5a43",
+      emoji: "🎁", c1: "#8b5cf6", c2: "#2e1065",
       title: "Daily rewards & streaks",
       body: "Claim a reward every day — the ladder climbs from 100 coins to 1,500 on day ten. Keep the streak alive and the rewards keep growing.",
       go: { label: "Claim today", section: "daily-rewards" }
     },
     {
-      emoji: "🤝", c1: "#3b82f6", c2: "#1b3f7a",
+      emoji: "🤝", c1: "#7c3aed", c2: "#2e1065",
       title: "Follow creators, get notified",
       body: "Follow anyone and their updates land in your bell. You get told when someone follows you, and when someone reviews a project you uploaded.",
       go: { label: "Find players", section: "player-lookup" }
     },
     {
-      emoji: "⭐", c1: "#f43f5e", c2: "#7a0f24",
+      emoji: "⭐", c1: "#a855f7", c2: "#4c1d95",
       title: "Rate, review and share",
       body: "Give any project a star rating, leave a note for the creator, and copy a shareable link to the exact page you are on — project or player.",
       go: { label: "Browse projects", section: "mods" }
     },
     {
-      emoji: "✨", c1: "#ff0048", c2: "#8b0022",
+      emoji: "✨", c1: "#7c3aed", c2: "#5b21b6",
       title: "That's everything — go explore",
       body: "Dashboard, stores, launcher, skins, players, seasons, coins. It is all free, and it is all yours. Welcome to CraftynMC.",
       go: { label: "Back to the dashboard", section: "dashboard" }

@@ -1890,7 +1890,7 @@ tbody tr:hover { background: #1a1332; }
 }
 .card::before {
   height: 3px;
-  background: linear-gradient(90deg, #c084fc, #a855f7 40%, #06b6d4 75%, #d8b4fe);
+  background: linear-gradient(90deg, #7c3aed, #a855f7 40%, #c084fc 75%, #d8b4fe);
   opacity: .9;
 }
 .card:hover {
