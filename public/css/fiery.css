@@ -288,3 +288,49 @@ p, li, .sx-head p, .stat-label, small { color: #a8bccf !important; }
   color: #cfe0ef !important;
 }
 .auth-skip button:hover { border-color: rgba(90, 160, 255, .55) !important; color: #fff !important; }
+
+/* ============================================================
+   BUBBLE REVEAL + SIDEBAR MOTION
+   ============================================================ */
+.bubble {
+  opacity: 0;
+  transform: scale(.86) translateY(14px);
+  transform-origin: 50% 70%;
+  transition:
+    opacity 380ms cubic-bezier(.22, 1, .36, 1),
+    transform 560ms cubic-bezier(.34, 1.56, .64, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+  transition-delay: calc(var(--bi, 0) * 45ms);
+  will-change: transform, opacity;
+}
+.bubble.bubble-in {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* sidebar: slides in, nav rows stagger up one by one */
+@keyframes sidebarIn {
+  from { opacity: 0; transform: translateX(-26px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes navRowIn {
+  from { opacity: 0; transform: translateX(-14px) scale(.96); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+.sidebar { animation: sidebarIn 420ms cubic-bezier(.22, 1, .36, 1) both; }
+.sidebar .nav-item { animation: navRowIn 420ms cubic-bezier(.22, 1, .36, 1) both; }
+.sidebar .nav-item:nth-child(1) { animation-delay: 60ms; }
+.sidebar .nav-item:nth-child(2) { animation-delay: 100ms; }
+.sidebar .nav-item:nth-child(3) { animation-delay: 140ms; }
+.sidebar .nav-item:nth-child(4) { animation-delay: 180ms; }
+.sidebar .nav-item:nth-child(5) { animation-delay: 220ms; }
+.sidebar .nav-item:nth-child(6) { animation-delay: 260ms; }
+.sidebar .nav-item:nth-child(7) { animation-delay: 300ms; }
+.sidebar .nav-item:nth-child(8) { animation-delay: 340ms; }
+.sidebar .nav-item:hover { transform: translateX(3px); }
+.sidebar .nav-item.active { box-shadow: 0 0 22px -10px rgba(77, 159, 255, .9), inset 0 1px 0 rgba(255, 255, 255, .12) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble, .sidebar, .sidebar .nav-item { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
+}
