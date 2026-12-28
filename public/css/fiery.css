@@ -957,3 +957,131 @@ body.sidebar-collapsed .sidebar .brand-word { opacity: 0; }
 .side-social .fa-discord, .page-social .fa-discord { color: inherit; }
 .page-socials { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 0 2px; }
 .page-social { width: 42px; height: 42px; font-size: 24px; }
+
+/* ============================================================
+   STORE — thin ID-card rows + search bar
+   ============================================================ */
+.asset-list { display: block !important; }
+.asset-search {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: rgba(22, 16, 38, .72);
+  border: 1px solid rgba(192, 132, 252, .22);
+}
+.asset-search i { color: #a78bfa; font-size: 13px; }
+.asset-search input {
+  flex: 1; min-width: 0;
+  background: transparent !important;
+  border: none !important;
+  outline: none;
+  color: #f3edfb;
+  font-size: 13.5px;
+  font-family: inherit;
+  padding: 0;
+  box-shadow: none !important;
+}
+.asset-search input::placeholder { color: #8f7fb0; }
+.asset-search:focus-within { border-color: rgba(192, 132, 252, .55); }
+
+.asset-rows { display: flex; flex-direction: column; gap: 10px; }
+
+.asset-row {
+  display: flex !important;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 14px !important;
+  border-radius: 16px !important;
+  background: rgba(22, 16, 38, .62) !important;
+  border: 1px solid rgba(255, 255, 255, .07) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 200ms ease, transform 200ms ease, background 200ms ease;
+}
+.asset-row:hover {
+  border-color: rgba(192, 132, 252, .45) !important;
+  background: rgba(30, 20, 52, .78) !important;
+  transform: translateX(3px);
+}
+
+.asset-row-logo {
+  flex: 0 0 46px;
+  width: 46px; height: 46px;
+  border-radius: 13px;
+  overflow: hidden;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #2a1b4d, #1a1030);
+  border: 1px solid rgba(192, 132, 252, .25);
+}
+.asset-row-logo .shop-item-image {
+  width: 100%; height: 100%;
+  border-radius: 0;
+  margin: 0;
+  background: transparent;
+  display: grid; place-items: center;
+  font-size: 18px;
+  color: #d8b4fe;
+}
+.asset-row-logo .shop-item-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.asset-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.asset-row-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.asset-row-desc {
+  font-size: 12px;
+  color: #a795c2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.asset-row-side { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.asset-row-side .shop-item-price {
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #d8b4fe;
+  background: rgba(124, 58, 237, .18);
+  border: 1px solid rgba(192, 132, 252, .28);
+}
+.asset-row-dl {
+  width: 36px; height: 36px;
+  padding: 0 !important;
+  display: grid; place-items: center;
+  border-radius: 11px !important;
+  font-size: 13px;
+}
+
+.asset-empty { margin: 16px 0 0; text-align: center; font-size: 13px; color: #a795c2; }
+
+@media (max-width: 640px) {
+  .asset-row { gap: 10px; padding: 9px 11px !important; }
+  .asset-row-logo { flex-basis: 40px; width: 40px; height: 40px; border-radius: 11px; }
+  .asset-row-title { font-size: 13.5px; }
+  .asset-row-desc { font-size: 11px; }
+  .asset-row-side .shop-item-price { display: none; }
+}
+
+/* the thin row must win over the old card layout */
+.asset-row.shop-item {
+  flex-direction: row !important;
+  align-items: center !important;
+  padding: 10px 14px !important;
+  border-radius: 16px !important;
+  transform: none;
+}
+.asset-row.shop-item::before, .asset-row.shop-item::after { display: none !important; content: none !important; }
+.asset-row.shop-item:hover { transform: translateX(3px) !important; }
+.asset-row-logo .shop-item-image { height: 100% !important; margin: 0 !important; box-shadow: none !important; }

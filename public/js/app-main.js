@@ -4798,20 +4798,48 @@ async function loadPublicAssets(category) {
       if (category === "resources") iconClass = "fa-box";
       if (category === "shaders") iconClass = "fa-sun";
 
-      container.innerHTML = assets.map(a => `
-        <div class="shop-item" data-project="${a._id || a.id}" role="button" tabindex="0">
-          ${assetArt(a, iconClass)}
-          <h4 style="font-family:'Outfit',sans-serif;font-size:17px;font-weight:700;margin-bottom:6px">${a.name}</h4>
-          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px">Version: ${a.version}</div>
-          <p style="font-size:13px;color:var(--text-secondary);min-height:40px;margin-bottom:14px">${a.description ? mdPreview(a.description) : 'No description provided.'}</p>
-          <div class="shop-item-price">
-            ${a.coinCost > 0 ? `<i class="fas fa-coins"></i> ${a.coinCost}` : 'FREE'}
-          </div>
-          <button class="full-width" onclick="purchaseAndDownloadAsset('${a._id}')">
-            <i class="fas fa-download"></i> ${a.coinCost > 0 ? 'Buy & Download' : 'Download'}
-          </button>
-        </div>
-      `).join("");
+      /* thin ID-card style rows + a search bar above them */
+      container.classList.remove("grid-3");
+      container.classList.add("asset-list");
+      container.innerHTML =
+        '<div class="asset-search">' +
+          '<i class="fas fa-magnifying-glass"></i>' +
+          '<input id="assetQ_' + category + '" type="search" placeholder="Search ' + category + '..." autocomplete="off" aria-label="Search ' + category + '" />' +
+        '</div>' +
+        '<div class="asset-rows" id="assetRows_' + category + '">' +
+          assets.map(a => `
+            <div class="asset-row shop-item" data-project="${a._id || a.id}" role="button" tabindex="0">
+              <span class="asset-row-logo">${assetArt(a, iconClass)}</span>
+              <span class="asset-row-body">
+                <b class="asset-row-title">${a.name}</b>
+                <span class="asset-row-desc">${a.description ? mdPreview(a.description) : 'No description provided.'}</span>
+              </span>
+              <span class="asset-row-side">
+                <span class="shop-item-price">${a.coinCost > 0 ? `<i class="fas fa-coins"></i> ${a.coinCost}` : 'FREE'}</span>
+                <button class="asset-row-dl" onclick="event.stopPropagation();purchaseAndDownloadAsset('${a._id}')" aria-label="Download ${a.name}">
+                  <i class="fas fa-download"></i>
+                </button>
+              </span>
+            </div>
+          `).join("") +
+        '</div>' +
+        '<p class="asset-empty" hidden>No projects match your search.</p>';
+
+      var qEl = document.getElementById("assetQ_" + category);
+      if (qEl) {
+        qEl.addEventListener("input", function () {
+          var term = qEl.value.trim().toLowerCase();
+          var rows = container.querySelectorAll(".asset-row");
+          var shown = 0;
+          Array.prototype.forEach.call(rows, function (row) {
+            var hit = !term || (row.textContent || "").toLowerCase().indexOf(term) !== -1;
+            row.style.display = hit ? "" : "none";
+            if (hit) shown++;
+          });
+          var empty = container.querySelector(".asset-empty");
+          if (empty) empty.hidden = shown > 0;
+        });
+      }
     }
   } catch (e) { container.innerHTML = "<p style='color:var(--danger)'>Error loading resources.</p>"; }
 }
