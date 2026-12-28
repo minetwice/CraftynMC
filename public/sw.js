@@ -1,5 +1,5 @@
 /* CraftynMC service worker: cache the shell, serve it offline. */
-const CACHE = "craftyn-v2";
+const CACHE = "craftyn-v3";
 const SHELL = [
   "/",
   "/index.html",
