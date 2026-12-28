@@ -638,3 +638,19 @@ p, li, .sx-head p, .stat-label, small { color: #bcb0d6 !important; }
   .hero-dots span { width: 14px; }
   .hero-dots span.on { width: 22px; }
 }
+
+/* ============================================================
+   PERFORMANCE — the glass blur and the drifting aurora were the
+   two things making the page stutter on phones.
+   ============================================================ */
+/* 1. no backdrop blur anywhere: keep the translucent fills, drop the blur cost */
+*, *::before, *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* 2. stop the full-screen aurora drift (it repainted a conic gradient every frame) */
+body::after { animation: none !important; background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px) !important; background-size: 30px 30px !important; }
+/* 3. the banner shine kept a blend layer alive — plain white sweep instead */
+.hero--banner::after { mix-blend-mode: normal !important; opacity: .55; }
+/* 4. free the compositor from the permanent will-change hints */
+.pop-in, .bubble, .stat-card, .card, .hub-card { will-change: auto !important; }
