@@ -128,10 +128,10 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-29d" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-29e" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
-<link rel="stylesheet" href="/css/neon.css?v=2026-12-29d" />
-<link rel="stylesheet" href="/css/fiery.css?v=2026-12-29d" />
+<link rel="stylesheet" href="/css/neon.css?v=2026-12-29e" />
+<link rel="stylesheet" href="/css/fiery.css?v=2026-12-29e" />
 </head>
 <body>
 
@@ -306,7 +306,11 @@
     <div id="dashboard" class="section">
 
       <div class="hero hero--banner" data-reveal role="button" tabindex="0" onclick="heroBannerClick()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();heroBannerClick();}">
-        <img class="hero-banner-img" src="/img/hero-banner.png?v=2" alt="Earn 100 coins on Sign Up — Claim your welcome offer today" />
+        <div class="hero-slides" id="heroSlides">
+          <img class="hero-banner-img hero-slide is-active" src="/img/hero-banner.png?v=2" alt="Earn 100 coins on Sign Up — Claim your welcome offer today" />
+          <img class="hero-banner-img hero-slide" src="/img/hero-banner-2.jpg?v=1" alt="Crafty MC — browse Minecraft modding assets" loading="lazy" />
+        </div>
+        <div class="hero-dots" id="heroDots" aria-hidden="true"><span class="on"></span><span></span></div>
       </div>
 
       <div class="bento bento--stats" style="margin-bottom:18px">
@@ -1803,7 +1807,7 @@
         <a href="/contact.html" style="color:var(--violet-deep);text-decoration:none">Contact</a>
         <a href="/legal.html" style="color:var(--violet-deep);text-decoration:none">Privacy &amp; Terms</a>
       </nav>
-      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-29d</div>
+      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-29e</div>
   </main>
 </div>
 
@@ -1888,13 +1892,13 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-29d"></script>
-<script src="/js/scroll-fx.js?v=2026-12-29d"></script>
-  <script src="/js/command-palette.js?v=2026-12-29d" defer></script>
-  <script src="/js/deeplink.js?v=2026-12-29d" defer></script>
-  <script src="/js/bubble.js?v=2026-12-29d" defer></script>
-  <script src="/js/pop.js?v=2026-12-29d" defer></script>
-  <script src="/js/smooth.js?v=2026-12-29d" defer></script>
+<script src="/js/app-main.js?v=2026-12-29e"></script>
+<script src="/js/scroll-fx.js?v=2026-12-29e"></script>
+  <script src="/js/command-palette.js?v=2026-12-29e" defer></script>
+  <script src="/js/deeplink.js?v=2026-12-29e" defer></script>
+  <script src="/js/bubble.js?v=2026-12-29e" defer></script>
+  <script src="/js/pop.js?v=2026-12-29e" defer></script>
+  <script src="/js/smooth.js?v=2026-12-29e" defer></script>
 
   <script>
     function heroBannerClick() {
@@ -1914,6 +1918,34 @@
         if (el) el.focus({ preventScroll: true });
       }, 450);
     }
+  </script>
+
+  <script>
+    /* hero banner slider: two banners, slides on its own every 4.5s */
+    (function () {
+      var slides = document.querySelectorAll(".hero--banner .hero-slide");
+      if (slides.length < 2) return;
+      var dots = document.querySelectorAll("#heroDots span");
+      var i = 0, timer = null;
+      function go(n) {
+        slides[i].classList.remove("is-active");
+        if (dots[i]) dots[i].classList.remove("on");
+        i = (n + slides.length) % slides.length;
+        slides[i].classList.add("is-active");
+        if (dots[i]) dots[i].classList.add("on");
+      }
+      function start() { stop(); timer = setInterval(function () { go(i + 1); }, 4500); }
+      function stop() { if (timer) { clearInterval(timer); timer = null; } }
+      var hero = document.querySelector(".hero--banner");
+      if (hero) {
+        hero.addEventListener("mouseenter", stop);
+        hero.addEventListener("mouseleave", start);
+        hero.addEventListener("touchstart", stop, { passive: true });
+      }
+      var reduce = false;
+      try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+      if (!reduce) start();
+    })();
   </script>
 </body>
 </html>
