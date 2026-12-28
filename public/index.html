@@ -130,8 +130,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 <link rel="stylesheet" href="/css/site.css?v=2026-12-28j" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
-<link rel="stylesheet" href="/css/neon.css?v=2026-12-28q" />
-<link rel="stylesheet" href="/css/fiery.css?v=2026-12-28q" />
+<link rel="stylesheet" href="/css/neon.css?v=2026-12-28r" />
+<link rel="stylesheet" href="/css/fiery.css?v=2026-12-28r" />
 </head>
 <body>
 
@@ -250,6 +250,19 @@
 
     <!-- ================= LANDING (logged out) ================= -->
     <div id="authView" class="section active">
+
+      <!-- first thing a new visitor sees: a login / register bar -->
+      <div class="guest-bar" id="guestBar">
+        <div class="guest-bar-brand">
+          <img src="/logo.png?v=6" alt="" width="34" height="34" />
+          <b>Craftyn<span>MC</span></b>
+        </div>
+        <p class="guest-bar-text">Play Minecraft Java on Android — free account, 100 coins on sign up.</p>
+        <div class="guest-bar-actions">
+          <button class="secondary" type="button" onclick="guestGo('login')"><i class="fas fa-right-to-bracket"></i> Log in</button>
+          <button type="button" onclick="guestGo('register')"><i class="fas fa-user-plus"></i> Register</button>
+        </div>
+      </div>
 
       <div class="scroll-progress"><span id="scrollBar"></span></div>
 
@@ -1906,7 +1919,7 @@
         <a href="/contact.html" style="color:var(--violet-deep);text-decoration:none">Contact</a>
         <a href="/legal.html" style="color:var(--violet-deep);text-decoration:none">Privacy &amp; Terms</a>
       </nav>
-      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-28q</div>
+      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-28r</div>
   </main>
 </div>
 
@@ -2004,6 +2017,17 @@
       try { logged = !!localStorage.getItem("token"); } catch (e) {}
       if (logged) { if (typeof showSection === "function") showSection("daily-rewards"); }
       else { var a = document.querySelector("#join"); if (a) a.scrollIntoView({ behavior: "smooth" }); else if (typeof showSection === "function") showSection("authView"); }
+    }
+  </script>
+
+  <script>
+    function guestGo(kind) {
+      var join = document.getElementById("join");
+      if (join) join.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(function () {
+        var el = document.getElementById(kind === "register" ? "regUsername" : "loginUsername");
+        if (el) el.focus({ preventScroll: true });
+      }, 450);
     }
   </script>
 </body>
