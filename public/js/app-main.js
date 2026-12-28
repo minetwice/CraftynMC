@@ -533,8 +533,31 @@ window.guestSkip = function () {
   if (r) r.textContent = "Browsing without an account";
   var av = document.getElementById("userAvatar");
   if (av) av.textContent = "G";
-  showSection("dashboard");
+  showSection(initialSectionFromUrl());
 };
+
+
+/* The section named in the URL — #/coins or /plugins — so a refresh stays
+   where the visitor was instead of jumping back to the dashboard. */
+function initialSectionFromUrl() {
+  try {
+    var h = String(location.hash || "").replace(/^#\/?/, "").split("?")[0];
+    if (h) {
+      var el = document.getElementById(h);
+      if (el && el.classList.contains("section") && canAccessSection(h)) return h;
+    }
+    var parts = String(location.pathname || "/").split("/").filter(Boolean);
+    if (parts.length) {
+      var seg = decodeURIComponent(parts[0]).toLowerCase();
+      if (seg === "player") seg = "player-lookup";
+      if (seg !== "index.html" && !/\.html?$/i.test(seg)) {
+        var t = document.getElementById(seg);
+        if (t && t.classList.contains("section") && canAccessSection(seg)) return seg;
+      }
+    }
+  } catch (e) {}
+  return "dashboard";
+}
 
 function showSection(sectionId) {
   if (!canAccessSection(sectionId)) {
@@ -4347,7 +4370,7 @@ async function loadDashboard() {
     document.getElementById("dashCoins").textContent = coinsData.coins != null ? coinsData.coins : (userInfo.coins || 0);
     renderAvatar(userInfo);
     document.getElementById("sidebar").style.display = "flex";
-    showSection("dashboard");
+    showSection(initialSectionFromUrl());
     applyRoleToUi();
     loadNotifications();
     pollUnread(true);
