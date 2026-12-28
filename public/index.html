@@ -128,10 +128,10 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-29q" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-29r" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
-<link rel="stylesheet" href="/css/neon.css?v=2026-12-29q" />
-<link rel="stylesheet" href="/css/fiery.css?v=2026-12-29q" />
+<link rel="stylesheet" href="/css/neon.css?v=2026-12-29r" />
+<link rel="stylesheet" href="/css/fiery.css?v=2026-12-29r" />
 </head>
 <body>
 
@@ -1319,6 +1319,22 @@
       </div>
     </div>
 
+
+    <!-- ================= SUPPORT (pops every 20s) ================= -->
+    <div class="sup-overlay" id="supOverlay" aria-hidden="true">
+      <div class="sup" role="dialog" aria-label="Support CraftynMC">
+        <button class="sup-close" id="supClose" aria-label="Close"><i class="fas fa-xmark"></i></button>
+        <span class="sup-badge"><i class="fas fa-heart"></i> Support CraftynMC</span>
+        <h2>Keep CraftynMC free</h2>
+        <p class="sup-text">No paywall, no locked features. If the site helps you, you can chip in for the server bill.</p>
+        <div class="sup-actions">
+          <a class="sup-btn sup-bmc" id="supBmc" href="#" target="_blank" rel="noopener"><i class="fas fa-mug-hot"></i> Buy me a coffee</a>
+          <button class="sup-btn sup-upi" id="supCopy" type="button"><i class="fas fa-indian-rupee-sign"></i> <span id="supUpi">UPI ID</span> <em>Copy</em></button>
+        </div>
+        <p class="sup-note">Voluntary only — donations never unlock coins or features.</p>
+      </div>
+    </div>
+
     <!-- ================= ANNOUNCEMENT ================= -->
     <div class="ann-overlay" id="annOverlay" aria-hidden="true">
       <div class="ann" role="dialog" aria-label="Announcement">
@@ -1809,7 +1825,7 @@
         <a href="/contact.html" style="color:var(--violet-deep);text-decoration:none">Contact</a>
         <a href="/legal.html" style="color:var(--violet-deep);text-decoration:none">Privacy &amp; Terms</a>
       </nav>
-      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-29q</div>
+      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-29r</div>
   </main>
 </div>
 
@@ -1894,12 +1910,12 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-29q"></script>
-<script src="/js/scroll-fx.js?v=2026-12-29q"></script>
-  <script src="/js/command-palette.js?v=2026-12-29q" defer></script>
-  <script src="/js/deeplink.js?v=2026-12-29q" defer></script>
-  <script src="/js/bubble.js?v=2026-12-29q" defer></script>
-  <script src="/js/pop.js?v=2026-12-29q" defer></script>
+<script src="/js/app-main.js?v=2026-12-29r"></script>
+<script src="/js/scroll-fx.js?v=2026-12-29r"></script>
+  <script src="/js/command-palette.js?v=2026-12-29r" defer></script>
+  <script src="/js/deeplink.js?v=2026-12-29r" defer></script>
+  <script src="/js/bubble.js?v=2026-12-29r" defer></script>
+  <script src="/js/pop.js?v=2026-12-29r" defer></script>
 
   <script>
     function heroBannerClick() {
@@ -1969,6 +1985,80 @@
           m.slides[m.i].classList.add("is-active");
         });
       }, 4000);
+    })();
+  </script>
+
+  <script>
+    /* Support popup: shows for a few seconds every 20s.
+       Fill these two in — empty values hide that button. */
+    window.CRAFTYN_SUPPORT = {
+      upi: "",                                     /* e.g. "name@okhdfcbank" */
+      bmc: "",                                     /* e.g. "https://buymeacoffee.com/yourname" */
+      everyMs: 20000,
+      showForMs: 12000
+    };
+    (function () {
+      var ov = document.getElementById("supOverlay");
+      if (!ov) return;
+      var upiBtn = document.getElementById("supCopy");
+      var bmcBtn = document.getElementById("supBmc");
+      var upiText = document.getElementById("supUpi");
+      var hideTimer = null;
+
+      function cfg() { return window.CRAFTYN_SUPPORT || {}; }
+      function hide() {
+        ov.classList.remove("open");
+        ov.setAttribute("aria-hidden", "true");
+        clearTimeout(hideTimer);
+      }
+      function busy() {
+        var blockers = ["annOverlay", "tourOverlay", "cmdk", "modalOverlay", "reportModal", "gateModal", "adminLoginModal"];
+        for (var i = 0; i < blockers.length; i++) {
+          var el = document.getElementById(blockers[i]);
+          if (el && (el.classList.contains("open") || (el.classList.contains("show") && el.offsetParent !== null))) return true;
+        }
+        return !!document.querySelector(".pdm-overlay.open, .pdm-overlay.show");
+      }
+      function show() {
+        var c = cfg();
+        if (!c.upi && !c.bmc) return;              /* nothing set yet: stay hidden */
+        if (ov.classList.contains("open") || busy()) return;
+        if (c.upi) upiText.textContent = c.upi;
+        if (upiBtn) upiBtn.style.display = c.upi ? "" : "none";
+        if (bmcBtn) { if (c.bmc) bmcBtn.href = c.bmc; bmcBtn.style.display = c.bmc ? "" : "none"; }
+        ov.classList.add("open");
+        ov.setAttribute("aria-hidden", "false");
+        hideTimer = setTimeout(hide, c.showForMs || 12000);
+      }
+
+      document.getElementById("supClose").addEventListener("click", hide);
+      ov.addEventListener("click", function (e) { if (e.target === ov) hide(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
+
+      if (upiBtn) {
+        upiBtn.addEventListener("click", function () {
+          var c = cfg();
+          if (!c.upi) return;
+          var done = function () {
+            var em = upiBtn.querySelector("em");
+            if (em) { em.textContent = "Copied"; setTimeout(function () { em.textContent = "Copy"; }, 1600); }
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(c.upi).then(done).catch(function () {});
+          } else {
+            var ta = document.createElement("textarea");
+            ta.value = c.upi; document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); done(); } catch (e) {}
+            document.body.removeChild(ta);
+          }
+        });
+      }
+
+      var reduce = false;
+      try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+      if (reduce) return;
+      setInterval(show, 20000);
+      setTimeout(show, 6000);
     })();
   </script>
 </body>
