@@ -243,7 +243,7 @@ async function buildMeta(req) {
 
     let title = SITE_TITLE;
     let desc = SITE_DESC;
-    let img = base + "/og-image.png";
+    let img = base + "/og-image.png?v=4";
     let url = base + "/";
     let sized = true;
     let app = null;   // set for the launcher page -> SoftwareApplication markup
