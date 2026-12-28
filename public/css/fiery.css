@@ -654,3 +654,47 @@ body::after { animation: none !important; background-image: radial-gradient(rgba
 .hero--banner::after { mix-blend-mode: normal !important; opacity: .55; }
 /* 4. free the compositor from the permanent will-change hints */
 .pop-in, .bubble, .stat-card, .card, .hub-card { will-change: auto !important; }
+
+/* ============================================================
+   STAT CARD ART — the CraftynMC dragon mark fills the empty space
+   ============================================================ */
+.bento--stats .stat-card { position: relative; }
+.bento--stats .stat-card .stat-top { display: block; margin-bottom: 12px; }
+.bento--stats .stat-card .stat-ico {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid rgba(192, 132, 252, .22);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(124, 58, 237, .35), transparent 62%),
+    linear-gradient(160deg, #1a1030, #0d0820);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+.bento--stats .stat-card .stat-ico img {
+  width: 100%; height: 100%;
+  object-fit: contain;
+  display: block;
+  padding: 2px;
+  border-radius: 0;
+  mix-blend-mode: screen;   /* the logo's black backdrop melts into the purple card */
+  filter: drop-shadow(0 8px 18px rgba(124, 58, 237, .45));
+}
+.bento--stats .stat-card .stat-trend {
+  position: absolute;
+  top: 20px; right: 20px;
+  z-index: 2;
+  background: rgba(10, 6, 22, .78);
+  border: 1px solid rgba(255, 255, 255, .14);
+  color: #d8c4fb;
+}
+.bento--stats .stat-card .stat-ring { display: none !important; }
+.bento--stats .stat-card .stat-value { font-size: clamp(26px, 3vw, 34px); line-height: 1; }
+.bento--stats .stat-card .stat-label { margin-top: 6px; }
+
+@media (max-width: 700px) {
+  .bento--stats .stat-card .stat-ico { aspect-ratio: 16 / 7; }
+}
