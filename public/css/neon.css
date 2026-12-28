@@ -217,3 +217,38 @@ input::placeholder, textarea::placeholder { color: #5f6b8a !important; }
 
 /* sidebar download CTA stands out more */
 .side-cta { box-shadow: 0 0 26px -8px rgba(34, 211, 238, .65) !important; }
+
+/* ============================================================
+   DARK FIXES — the last light surfaces left in the app
+   ============================================================ */
+.dm-body { background: #0f1522 !important; }
+.podium-card.first {
+  background: linear-gradient(160deg, #1b2236, #131a26) !important;
+  border-color: rgba(139, 92, 246, .45) !important;
+}
+.shop-item::before, .section .shop-item::before {
+  background: linear-gradient(225deg, rgba(139, 92, 246, .22) 50%, transparent 50%) !important;
+  border-color: rgba(255, 255, 255, .08) !important;
+}
+/* per-section accent tints were light: make them dark translucent */
+.section[id] { --pa-soft: rgba(139, 92, 246, .14) !important; }
+.podium-card .prize, .podium-card .who, .podium-card .val { color: #e9e7ff !important; }
+.podium-card .prize { background: rgba(139, 92, 246, .16) !important; border: 1px solid rgba(139, 92, 246, .3) !important; }
+
+/* chat rows and inbox unread keep readable text on the dark list */
+.dm-row, .dm-item { color: #eef2ff !important; }
+.dm-row small, .dm-item small { color: #a9b4cc !important; }
+.notif-row.unread { background: rgba(139, 92, 246, .16) !important; }
+.md .md-table tbody tr:nth-child(even) { background: #121826 !important; }
+
+/* leaderboard prize chips + medal grades: light gradients -> dark glass */
+.prize-chip, .prize-chip.gold, .prize-chip.silver, .prize-chip.bronze {
+  background: rgba(139, 92, 246, .16) !important;
+  border: 1px solid rgba(139, 92, 246, .35) !important;
+  color: #f1ecff !important;
+}
+.grade.gold, .grade.silver, .grade.bronze {
+  background: rgba(255, 255, 255, .10) !important;
+  border: 1px solid rgba(255, 255, 255, .22) !important;
+  color: #ffffff !important;
+}
