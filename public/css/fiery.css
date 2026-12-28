@@ -725,3 +725,41 @@ body::after { animation: none !important; background-image: radial-gradient(rgba
   letter-spacing: .01em;
   pointer-events: none;
 }
+
+/* ============================================================
+   STAT CARD SLIDES — the art area can hold more than one image
+   (add another <span class="stat-slide"> and it rotates in)
+   ============================================================ */
+.bento--stats .stat-card .stat-ico { position: relative; }
+.bento--stats .stat-card .stat-slides { position: absolute; inset: 0; display: block; }
+.bento--stats .stat-card .stat-slide {
+  position: absolute; inset: 0;
+  display: block;
+  opacity: 0;
+  transition: opacity 550ms ease;
+  pointer-events: none;
+}
+.bento--stats .stat-card .stat-slide.is-active { opacity: 1; }
+.bento--stats .stat-card .stat-slide img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  padding: 0;
+  border-radius: 0;
+  mix-blend-mode: screen;
+  filter: none;
+}
+.bento--stats .stat-card .stat-slide .stat-ico-cap {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 22px 8px 9px;
+  background: linear-gradient(180deg, transparent, rgba(8, 5, 18, .94) 62%);
+  color: #f3edfb;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

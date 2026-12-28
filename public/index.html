@@ -128,10 +128,10 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-29m" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-29n" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
-<link rel="stylesheet" href="/css/neon.css?v=2026-12-29m" />
-<link rel="stylesheet" href="/css/fiery.css?v=2026-12-29m" />
+<link rel="stylesheet" href="/css/neon.css?v=2026-12-29n" />
+<link rel="stylesheet" href="/css/fiery.css?v=2026-12-29n" />
 </head>
 <body>
 
@@ -316,25 +316,25 @@
 
       <div class="bento bento--stats" style="margin-bottom:18px">
         <div class="stat-card" data-reveal style="--i:0">
-          <div class="stat-top"><span class="stat-ico"><img src="/img/custom-mods.jpg?v=1" alt="Custom mods" /><span class="stat-ico-cap">Browse Custom mods</span></span><span class="stat-trend">library</span></div>
+          <div class="stat-top"><span class="stat-ico"><span class="stat-slides"><span class="stat-slide is-active"><img src="/img/custom-mods.jpg?v=1" alt="Custom mods" /><span class="stat-ico-cap">Browse Custom mods</span></span></span></span><span class="stat-trend">library</span></div>
           <div><div class="stat-value" id="statMods">&mdash;</div><div class="stat-label">Mods Available</div>
           <span class="stat-ring" style="--p:82"></span></div>
           <div class="stat-meter"><span style="width:82%"></span></div>
         </div>
         <div class="stat-card" data-reveal style="--i:1">
-          <div class="stat-top"><span class="stat-ico"><img src="/img/custom-resource-pack.jpg?v=1" alt="Custom resource packs" /><span class="stat-ico-cap">Browse Custom resource packs</span></span><span class="stat-trend">library</span></div>
+          <div class="stat-top"><span class="stat-ico"><span class="stat-slides"><span class="stat-slide is-active"><img src="/img/custom-resource-pack.jpg?v=1" alt="Custom resource packs" /><span class="stat-ico-cap">Browse Custom resource packs</span></span></span></span><span class="stat-trend">library</span></div>
           <div><div class="stat-value" id="statResources">&mdash;</div><div class="stat-label">Resource Packs</div>
           <span class="stat-ring" style="--p:64"></span></div>
           <div class="stat-meter"><span style="width:64%"></span></div>
         </div>
         <div class="stat-card" data-reveal style="--i:2">
-          <div class="stat-top"><span class="stat-ico"><img src="/img/coin-chest.jpg?v=1" alt="Coin chest" /><span class="stat-ico-cap">Earn coins by watching ads</span></span><span class="stat-trend">network</span></div>
+          <div class="stat-top"><span class="stat-ico"><span class="stat-slides"><span class="stat-slide is-active"><img src="/img/custom-plugins.jpg?v=1" alt="Custom plugins" /><span class="stat-ico-cap">Browse Custom plugins</span></span></span></span><span class="stat-trend">network</span></div>
           <div><div class="stat-value" id="statPlugins">&mdash;</div><div class="stat-label">Server Plugins</div>
           <span class="stat-ring" style="--p:48"></span></div>
           <div class="stat-meter"><span style="width:48%"></span></div>
         </div>
         <div class="stat-card" data-reveal style="--i:3">
-          <div class="stat-top"><span class="stat-ico"><img src="/img/coin-chest.jpg?v=1" alt="Coin chest" /><span class="stat-ico-cap">Earn coins by watching ads</span></span><span class="stat-trend">wardrobe</span></div>
+          <div class="stat-top"><span class="stat-ico"><span class="stat-slides"><span class="stat-slide is-active"><img src="/img/coin-chest.jpg?v=1" alt="Coin chest" /><span class="stat-ico-cap">Earn coins by watching ads</span></span></span></span><span class="stat-trend">wardrobe</span></div>
           <div><div class="stat-value" id="statCosmetics">&mdash;</div><div class="stat-label">Cosmetics</div>
           <span class="stat-ring" style="--p:36"></span></div>
           <div class="stat-meter"><span style="width:36%"></span></div>
@@ -1808,7 +1808,7 @@
         <a href="/contact.html" style="color:var(--violet-deep);text-decoration:none">Contact</a>
         <a href="/legal.html" style="color:var(--violet-deep);text-decoration:none">Privacy &amp; Terms</a>
       </nav>
-      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-29m</div>
+      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-29n</div>
   </main>
 </div>
 
@@ -1893,12 +1893,12 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-29m"></script>
-<script src="/js/scroll-fx.js?v=2026-12-29m"></script>
-  <script src="/js/command-palette.js?v=2026-12-29m" defer></script>
-  <script src="/js/deeplink.js?v=2026-12-29m" defer></script>
-  <script src="/js/bubble.js?v=2026-12-29m" defer></script>
-  <script src="/js/pop.js?v=2026-12-29m" defer></script>
+<script src="/js/app-main.js?v=2026-12-29n"></script>
+<script src="/js/scroll-fx.js?v=2026-12-29n"></script>
+  <script src="/js/command-palette.js?v=2026-12-29n" defer></script>
+  <script src="/js/deeplink.js?v=2026-12-29n" defer></script>
+  <script src="/js/bubble.js?v=2026-12-29n" defer></script>
+  <script src="/js/pop.js?v=2026-12-29n" defer></script>
 
   <script>
     function heroBannerClick() {
@@ -1945,6 +1945,29 @@
       var reduce = false;
       try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
       if (!reduce) start();
+    })();
+  </script>
+
+  <script>
+    /* stat card slides: rotate when a card holds more than one slide */
+    (function () {
+      var boxes = document.querySelectorAll(".bento--stats .stat-ico");
+      var multi = [];
+      for (var b = 0; b < boxes.length; b++) {
+        var slides = boxes[b].querySelectorAll(".stat-slide");
+        if (slides.length > 1) multi.push({ slides: slides, i: 0 });
+      }
+      if (!multi.length) return;
+      var reduce = false;
+      try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+      if (reduce) return;
+      setInterval(function () {
+        multi.forEach(function (m) {
+          m.slides[m.i].classList.remove("is-active");
+          m.i = (m.i + 1) % m.slides.length;
+          m.slides[m.i].classList.add("is-active");
+        });
+      }, 4000);
     })();
   </script>
 </body>
