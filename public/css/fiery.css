@@ -767,3 +767,62 @@ body::after { animation: none !important; background-image: radial-gradient(rgba
 /* only the active slide's caption shows, so two captions never overlap mid-fade */
 .bento--stats .stat-card .stat-slide .stat-ico-cap { opacity: 0; transition: opacity 180ms ease; }
 .bento--stats .stat-card .stat-slide.is-active .stat-ico-cap { opacity: 1; }
+
+/* ============================================================
+   SIDEBAR — search bar fix, open/close animation, scroll bar
+   ============================================================ */
+/* flex was shrinking the search button to 20px tall */
+.sidebar > * { flex: 0 0 auto; }
+
+#cmdkOpen {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 6px;
+  padding: 10px 12px;
+  width: 100%;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .05) !important;
+  border: 1px solid rgba(192, 132, 252, .25) !important;
+  color: #cbb8ea !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: left;
+  box-shadow: none !important;
+  transform: none !important;
+  transition: border-color 200ms ease, background 200ms ease, color 200ms ease;
+}
+#cmdkOpen:hover { background: rgba(124, 58, 237, .18) !important; border-color: rgba(192, 132, 252, .55) !important; color: #fff !important; }
+#cmdkOpen:active { transform: scale(.985) !important; }
+#cmdkOpen kbd {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .06);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #b9a6d8;
+}
+
+/* sidebar open / close animation (desktop collapse + phone drawer) */
+.sidebar {
+  transition:
+    width 300ms cubic-bezier(.22, 1, .36, 1),
+    flex-basis 300ms cubic-bezier(.22, 1, .36, 1),
+    transform 340ms cubic-bezier(.22, 1, .36, 1);
+}
+.sidebar .nav-item, .sidebar .nav-title, .sidebar .nav-section, .sidebar .side-cta, #cmdkOpen {
+  transition: opacity 220ms ease, transform 200ms ease, background 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+@media (max-width: 1024px) {
+  .sidebar { transition: transform 340ms cubic-bezier(.22, 1, .36, 1); }
+  .sidebar.mobile-open { transform: translateX(0); }
+}
+body.sidebar-collapsed .sidebar .nav-item span,
+body.sidebar-collapsed .sidebar .nav-title,
+body.sidebar-collapsed .sidebar .brand-word { opacity: 0; }
+
+/* scroll progress bar (the element had been removed with the old landing) */
+.scroll-progress { height: 3px !important; background: rgba(124, 58, 237, .10) !important; }
+.scroll-progress span { background: linear-gradient(90deg, #7c3aed, #c084fc 45%, #e879f9) !important; box-shadow: 0 0 12px rgba(192, 132, 252, .6); }
