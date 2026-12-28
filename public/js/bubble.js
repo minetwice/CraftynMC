@@ -11,7 +11,7 @@
     ".card", ".stat-card", ".hub-card", ".shop-item", ".pl-tile", ".online-card",
     ".quest-row", ".earn-card", ".act-kpi", ".act-card", ".ad-card",
     ".btn-hero", ".quick-dl", ".side-cta", ".cmdk-trigger", ".deeplink-btn",
-    ".nav-item", ".sx-chip", ".tier-badge", ".act-tabs button"
+    ".sx-chip", ".tier-badge", ".act-tabs button"
   ].join(",");
 
   var io = null;
