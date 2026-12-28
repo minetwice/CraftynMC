@@ -4626,7 +4626,7 @@ async function loadBanList() {
     if (!r.ok) { tbody.innerHTML = "<tr><td colspan=6 style='padding:20px;color:var(--danger);text-align:center'>Failed to load</td></tr>"; return; }
     const data = await r.json();
     const bans = data.bans || [];
-    if (!bans.length) { tbody.innerHTML = "<tr><td colspan=6 style='padding:24px;text-align:center;color:var(--text-secondary)'>No banned users 🎉</td></tr>"; return; }
+    if (!bans.length) { tbody.innerHTML = "<tr><td colspan=6 style='padding:24px;text-align:center;color:var(--text-secondary)'>No banned users yet.</td></tr>"; return; }
     tbody.innerHTML = bans.map(u => `<tr style="border-bottom:1px solid var(--border-color)">
       <td style="padding:14px;font-weight:600">${u.username}</td>
       <td style="padding:14px;color:var(--text-secondary);font-size:13px">${u.banReason || '-'}</td>

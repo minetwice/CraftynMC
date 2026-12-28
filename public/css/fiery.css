@@ -113,7 +113,7 @@ body::after { opacity: .45; }
 }
 
 /* ---------- buttons: blue gradient with glass sheen ---------- */
-button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto),
+button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto),
 .btn, .btn-hero:not(.ghost), .ad-cta, .quest-claim, .act-tabs button.on, .deeplink-btn.copied {
   background: linear-gradient(135deg, #2f6fed, #1f9bff) !important;
   color: #ffffff !important;
@@ -436,27 +436,88 @@ p, li, .sx-head p, .stat-label, small { color: #a8bccf !important; }
 }
 
 /* pager + chip-pick need a higher specificity than the generic blue button rule */
-#plPager button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
+#plPager button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
   background: rgba(255, 255, 255, .06) !important;
   color: #cfe0ef !important;
   border: 1px solid rgba(255, 255, 255, .14) !important;
   box-shadow: none !important;
 }
-#plPager button.on:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
+#plPager button.on:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
   background: linear-gradient(135deg, #2f6fed, #1f9bff) !important;
   color: #ffffff !important;
   border-color: transparent !important;
 }
 #plPager button:disabled { opacity: .4 !important; }
 
-.chip-pick button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
+.chip-pick button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
   background: rgba(255, 255, 255, .06) !important;
   color: #cfe0ef !important;
   border: 1px solid rgba(255, 255, 255, .14) !important;
   box-shadow: none !important;
 }
-.chip-pick button.on:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
+.chip-pick button.on:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
   background: linear-gradient(135deg, #2f6fed, #1f9bff) !important;
   color: #ffffff !important;
   border-color: transparent !important;
 }
+
+/* ============================================================
+   AUDIT FIXES
+   ============================================================ */
+
+/* [hidden] must win over a class that sets display */
+[hidden] { display: none !important; }
+
+/* the "new messages" toast was covering the top bar / search field */
+.msg-toast { top: auto !important; bottom: 24px !important; }
+
+/* the SEO About block belongs on the dashboard only, not on every panel */
+.seo-about { display: none; }
+#dashboard.active ~ .seo-about { display: block; }
+#dashboard.active ~ .site-links { display: flex; }
+.site-links { display: none; }
+
+/* board rail label was clipped ("UB" instead of "Quick Hub") */
+.board-rail .rail-label { font-size: 10.5px !important; letter-spacing: .12em !important; white-space: nowrap; }
+.board-rail .rail-count { font-size: 11px; }
+
+/* stat ring: soft blue ring instead of a white blob */
+.stat-card .stat-ring {
+  background: conic-gradient(#4d9fff calc(var(--p, 60) * 1%), rgba(255, 255, 255, .12) 0) !important;
+}
+.stat-card .stat-ring::before { background: rgba(10, 20, 34, .85) !important; backdrop-filter: none !important; }
+
+/* online cards: dark glass, not a blue button */
+.online-card {
+  background: rgba(16, 28, 40, .72) !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  color: #eaf2fb !important;
+}
+.online-card.state-game { border-color: rgba(134, 239, 172, .55) !important; }
+.online-name { color: #ffffff !important; }
+
+/* chat list rows: dark hover, readable text (were blue blocks) */
+.dm-row {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #eaf2fb !important;
+  box-shadow: none !important;
+}
+.dm-row:hover { background: rgba(255, 255, 255, .05) !important; }
+.dm-row.on {
+  background: rgba(47, 111, 237, .22) !important;
+  border-color: rgba(77, 159, 255, .45) !important;
+}
+.dm-row-meta b { color: #ffffff !important; }
+.dm-row-meta span { color: #9fb4c7 !important; }
+.dm-row-time, .dm-row-badge { color: #cfe0ef !important; }
+
+/* the copy-link pill lost its fixed position to the glass button rule */
+.deeplink-btn { position: fixed !important; right: 18px !important; bottom: 84px !important; }
+
+/* site links: dashboard only (inline style was winning) */
+.site-links { display: none !important; }
+#dashboard.active ~ .site-links { display: flex !important; }
+
+/* the white blob on the board rail overlapped the count text */
+.board-rail::after { display: none !important; }
