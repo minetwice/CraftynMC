@@ -6178,3 +6178,52 @@ html.book-in-view .main-content { filter: none !important; }
 .deeplink-btn:active { transform: scale(.97); }
 .deeplink-btn.copied { background: linear-gradient(135deg, #6d28d9, #0e7490); color: #fff; border-color: transparent; }
 @media (max-width: 620px) { .deeplink-btn span { display: none; } .deeplink-btn { padding: 12px; right: 14px; bottom: 76px; } }
+
+/* ============================================================
+   COMMAND PALETTE (Ctrl+K)
+   ============================================================ */
+.cmdk-trigger {
+  display: flex; align-items: center; gap: 8px;
+  margin: 10px 12px 4px; padding: 9px 12px;
+  width: calc(100% - 24px);
+  border-radius: 12px; border: 1px solid var(--line);
+  background: #fff; color: var(--ink-3);
+  font-size: 12px; font-weight: 700; text-align: left;
+  box-shadow: none; cursor: pointer;
+}
+.cmdk-trigger:hover { border-color: var(--violet); color: var(--ink); }
+.cmdk-trigger kbd {
+  margin-left: auto; padding: 2px 6px; border-radius: 6px;
+  border: 1px solid var(--line); background: #f7f4ff;
+  font-size: 9.5px; font-weight: 800; color: var(--ink-3);
+}
+#cmdk {
+  position: fixed; inset: 0; z-index: 400;
+  display: none; align-items: flex-start; justify-content: center;
+  padding-top: 12vh; background: rgba(20, 10, 40, .45);
+  backdrop-filter: blur(4px);
+}
+#cmdk.open { display: flex; }
+.cmdk-box {
+  width: min(560px, 92vw); max-height: 70vh;
+  display: flex; flex-direction: column;
+  border-radius: 18px; overflow: hidden;
+  background: #fff; border: 1px solid var(--line);
+  box-shadow: 0 40px 80px -30px rgba(40, 20, 90, .45);
+}
+.cmdk-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.cmdk-head i { color: var(--ink-3); font-size: 13px; }
+.cmdk-head input { flex: 1; border: none; outline: none; font-size: 14px; font-weight: 600; background: transparent; color: var(--ink); }
+.cmdk-head kbd { padding: 2px 7px; border-radius: 6px; border: 1px solid var(--line); font-size: 10px; color: var(--ink-3); }
+.cmdk-list { overflow-y: auto; padding: 6px; }
+.cmdk-row {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; padding: 9px 10px; border-radius: 10px;
+  border: none; background: transparent; box-shadow: none;
+  font-size: 12.5px; font-weight: 700; color: var(--ink); text-align: left; cursor: pointer;
+}
+.cmdk-row i { width: 16px; text-align: center; color: var(--violet-deep); font-size: 12px; }
+.cmdk-row .cmdk-desc { margin-left: auto; font-size: 10.5px; font-weight: 600; color: var(--ink-3); }
+.cmdk-row.on, .cmdk-row:hover { background: #f3eeff; }
+.cmdk-empty { padding: 16px; font-size: 12.5px; color: var(--ink-3); text-align: center; }
+body.cmdk-open { overflow: hidden; }
