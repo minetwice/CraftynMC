@@ -328,6 +328,8 @@ async function buildMeta(req) {
         '<meta property="og:title" content="' + esc(title) + '">',
         '<meta property="og:description" content="' + esc(desc) + '">',
         '<meta property="og:image" content="' + esc(img) + '">',
+        '<meta property="og:image:alt" content="CraftynMC — browse Minecraft modding assets">',
+        '<meta property="og:locale" content="en_IN">',
         '<meta property="og:url" content="' + esc(url) + '">',
         '<meta name="twitter:card" content="summary_large_image">',
         '<meta name="twitter:title" content="' + esc(title) + '">',
@@ -502,6 +504,9 @@ async function main() {
 
     // Serve the dashboard with our frontend scripts + ad slot injected before </body>.
     app.get("/", sendPage);
+    /* /index.html is the same page — send it through sendPage too, otherwise
+       express.static would hand out the raw file without the social meta tags */
+    app.get("/index.html", sendPage);
 
     // VAST proxy for the download gate (same-origin; follows one wrapper level;
     // tries the requested tag first, then falls back to the others).
