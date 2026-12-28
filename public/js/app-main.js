@@ -2618,7 +2618,13 @@ async function loadAnnouncement(force) {
 
   var seen = false;
   try { seen = localStorage.getItem(annSeenKey(annData.id)) === "1"; } catch (e) {}
-  if (!seen || force) {
+
+  /* never auto-open on the login/landing page: the overlay blocked every click
+     for a new visitor. It only opens after sign-in, or when ?announce=1 asks */
+  var signedIn = false;
+  try { signedIn = !!localStorage.getItem("token"); } catch (e) {}
+
+  if (force || (!seen && signedIn)) {
     setTimeout(function () { openAnnouncement(); }, force ? 0 : 1400);
   }
 }
