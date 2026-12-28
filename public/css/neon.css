@@ -84,7 +84,7 @@ p, li, .card p, .sx-head p, .act-sub, .act-meta, small { color: var(--ink-2) !im
 button, .btn, .ad-cta, .quest-claim, .side-cta {
   border-radius: 12px;
 }
-button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pp-btn):not(.pp-tab):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto), .btn:not(.secondary) {
+button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.asset-row-dl):not(.pp-btn):not(.pp-tab):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto), .btn:not(.secondary) {
   background: linear-gradient(135deg, #7c3aed 0%, #e879f9 100%) !important;
   color: #170a24 !important;
   border: none !important;
@@ -255,7 +255,7 @@ input::placeholder, textarea::placeholder { color: #7d7198 !important; }
 /* ============================================================
    GLASS BUTTONS + CIRCLE AVATARS
    ============================================================ */
-button:not(.swatch):not(.banner-swatch):not(.pp-btn):not(.pp-tab):not(.pl-tile):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto), .btn, .btn-hero, .quick-dl, .side-cta, .ad-cta, .quest-claim,
+button:not(.swatch):not(.banner-swatch):not(.asset-row-dl):not(.pp-btn):not(.pp-tab):not(.pl-tile):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto), .btn, .btn-hero, .quick-dl, .side-cta, .ad-cta, .quest-claim,
 .act-tabs button, .cmdk-trigger, .deeplink-btn, .nav-item, .sx-chip {
   position: relative;
   overflow: hidden;

@@ -113,7 +113,7 @@ body::after { opacity: .45; }
 }
 
 /* ---------- buttons: blue gradient with glass sheen ---------- */
-button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pp-btn):not(.pp-tab):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto),
+button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.asset-row-dl):not(.pp-btn):not(.pp-tab):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto),
 .btn, .btn-hero:not(.ghost), .ad-cta, .quest-claim, .act-tabs button.on, .deeplink-btn.copied {
   background: linear-gradient(135deg, #7c3aed, #a855f7) !important;
   color: #ffffff !important;
@@ -425,26 +425,26 @@ p, li, .sx-head p, .stat-label, small { color: #bcb0d6 !important; }
 }
 
 /* pager + chip-pick need a higher specificity than the generic blue button rule */
-#plPager button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pp-btn):not(.pp-tab):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
+#plPager button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.asset-row-dl):not(.pp-btn):not(.pp-tab):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
   background: rgba(255, 255, 255, .06) !important;
   color: #e6dcf7 !important;
   border: 1px solid rgba(255, 255, 255, .14) !important;
   box-shadow: none !important;
 }
-#plPager button.on:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pp-btn):not(.pp-tab):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
+#plPager button.on:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.asset-row-dl):not(.pp-btn):not(.pp-tab):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
   background: linear-gradient(135deg, #7c3aed, #a855f7) !important;
   color: #ffffff !important;
   border-color: transparent !important;
 }
 #plPager button:disabled { opacity: .4 !important; }
 
-.chip-pick button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pp-btn):not(.pp-tab):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
+.chip-pick button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.asset-row-dl):not(.pp-btn):not(.pp-tab):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
   background: rgba(255, 255, 255, .06) !important;
   color: #e6dcf7 !important;
   border: 1px solid rgba(255, 255, 255, .14) !important;
   box-shadow: none !important;
 }
-.chip-pick button.on:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pp-btn):not(.pp-tab):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
+.chip-pick button.on:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.asset-row-dl):not(.pp-btn):not(.pp-tab):not(.pl-tile):not(.online-card):not(.dm-row):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
   background: linear-gradient(135deg, #7c3aed, #a855f7) !important;
   color: #ffffff !important;
   border-color: transparent !important;
@@ -1085,3 +1085,16 @@ body.sidebar-collapsed .sidebar .brand-word { opacity: 0; }
 .asset-row.shop-item::before, .asset-row.shop-item::after { display: none !important; content: none !important; }
 .asset-row.shop-item:hover { transform: translateX(3px) !important; }
 .asset-row-logo .shop-item-image { height: 100% !important; margin: 0 !important; box-shadow: none !important; }
+
+/* ============================================================
+   DOWNLOAD BUTTONS — the glass rule left a white inset highlight
+   behind them; replace it with a purple glow
+   ============================================================ */
+.asset-row-dl,
+.asset-row-dl:hover,
+button[onclick*="purchaseAndDownloadAsset"],
+button[onclick*="purchaseAndDownloadAsset"]:hover {
+  box-shadow: 0 10px 22px -12px rgba(124, 58, 237, .95) !important;
+  border: 1px solid rgba(192, 132, 252, .40) !important;
+  background: linear-gradient(135deg, #7c3aed, #a855f7) !important;
+}
