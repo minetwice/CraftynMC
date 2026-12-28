@@ -514,6 +514,23 @@ document.addEventListener("click", async function (e) {
   }
 });
 
+
+/* ---------------- guest mode ----------------
+   The login page shows on every visit while signed out, but a visitor may
+   press Skip and browse the store and download free assets. */
+window.guestSkip = function () {
+  window.__guest = true;
+  var sb = document.getElementById("sidebar");
+  if (sb) sb.style.display = "";
+  var u = document.getElementById("dashUsername");
+  if (u) u.textContent = "Guest";
+  var r = document.getElementById("userRole");
+  if (r) r.textContent = "Browsing without an account";
+  var av = document.getElementById("userAvatar");
+  if (av) av.textContent = "G";
+  showSection("dashboard");
+};
+
 function showSection(sectionId) {
   if (!canAccessSection(sectionId)) {
     roleToast("This panel is for admins only.");
@@ -4796,22 +4813,23 @@ async function loadPublicAssets(category) {
 
 async function purchaseAndDownloadAsset(id) {
   const token = getToken();
-  if (!token) {
-    alert("Please register or log in first to purchase and download assets!");
-    showSection("authView");
-    return;
-  }
 
   try {
+    /* free assets download without an account; paid ones answer 401 */
+    const headers = { "Content-Type": "application/json" };
+    if (token) headers.Authorization = "Bearer " + token;
+
     const r = await fetch(API + `/api/assets/${id}/download`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: "Bearer " + token
-      }
+      headers: headers
     });
     const data = await r.json();
     if (!r.ok) {
+      if (r.status === 401) {
+        alert(data.error || "Create a free account to get this paid item.");
+        showSection("authView");
+        return;
+      }
       alert(data.error || "Failed to initiate download.");
       return;
     }

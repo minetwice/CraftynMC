@@ -3,6 +3,8 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 
+const jwt = require("jsonwebtoken");
+const User = require("../models/User");
 const Asset = require("../models/Asset");
 const { bumpQuest } = require("../utils/quests");
 const { requireAuth } = require("../middleware/requireAuth");
@@ -361,8 +363,21 @@ router.delete("/admin/assets/:id", requireAuth, isAdmin, async (req, res) => {
 });
 
 // 4. Download/Purchase asset endpoint for users
-router.post("/api/assets/:id/download", requireAuth, async (req, res) => {
+// A signed-out visitor may still download free assets: only paid ones need login.
+router.post("/api/assets/:id/download", async (req, res) => {
     try {
+        /* optional auth: read the bearer token if one is present */
+        req.user = null;
+        const header = req.headers.authorization || "";
+        const bearer = header.startsWith("Bearer ") ? header.slice(7) : "";
+        if (bearer) {
+            try {
+                const payload = jwt.verify(bearer, process.env.JWT_SECRET);
+                const u = await User.findById(payload.userId);
+                if (u) req.user = u;
+            } catch (e) { /* treated as a guest */ }
+        }
+
         const asset = await Asset.findById(req.params.id);
         if (!asset) {
             return res.status(404).json({ error: "Asset not found." });
@@ -370,6 +385,9 @@ router.post("/api/assets/:id/download", requireAuth, async (req, res) => {
 
         // Check if there is a coin cost
         if (asset.coinCost > 0) {
+            if (!req.user) {
+                return res.status(401).json({ error: "Create a free account to get this paid item." });
+            }
             if (req.user.coins < asset.coinCost) {
                 return res.status(402).json({ error: "Insufficient coins to purchase this asset." });
             }
@@ -381,7 +399,7 @@ router.post("/api/assets/:id/download", requireAuth, async (req, res) => {
 
         asset.downloadsCount = (asset.downloadsCount || 0) + 1;
         await asset.save();
-        bumpQuest(req.user.username, "download");
+        if (req.user) bumpQuest(req.user.username, "download");
 
         // Hand over a URL that downloads immediately — no Drive warning page.
         let downloadUrl = asset.downloadUrl;
@@ -396,7 +414,7 @@ router.post("/api/assets/:id/download", requireAuth, async (req, res) => {
             try { downloadUrl = await resolveDriveDownload(asset.downloadUrl); } catch (e) { /* keep the raw link */ }
         }
 
-        res.json({ success: true, downloadUrl: downloadUrl, downloadsCount: asset.downloadsCount, userCoins: req.user.coins });
+        res.json({ success: true, downloadUrl: downloadUrl, downloadsCount: asset.downloadsCount, userCoins: req.user ? req.user.coins : null });
     } catch (err) {
         console.error("[asset-purchase]", err);
         res.status(500).json({ error: "Failed to process download request." });
