@@ -607,3 +607,18 @@ p, li, .sx-head p, .stat-label, small { color: #a8bccf !important; }
   .podium-card.first { transform: none; order: -1; }
   .podium-card.place-2, .podium-card.place-3 { transform: none; }
 }
+
+/* ============================================================
+   ICON ART — cropped tiles from the icon sheet
+   ============================================================ */
+.stat-card .stat-ico { overflow: hidden; padding: 0; border-radius: 13px; border: 1px solid rgba(255, 255, 255, .16); }
+.stat-card .stat-ico img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 12px; }
+
+.nav-item img.nav-ico {
+  width: 26px; height: 26px; flex: 0 0 26px;
+  border-radius: 9px;
+  object-fit: cover;
+  display: block;
+  border: 1px solid rgba(255, 255, 255, .14);
+}
+.nav-item.active img.nav-ico { border-color: rgba(77, 159, 255, .55); }
