@@ -284,18 +284,22 @@ function lbRenderBoard(key) {
       : "Only coins earned this week count — older balance is ignored.";
   }
 
-  /* podium: 2nd, 1st, 3rd */
+  /* podium: 2nd, 1st, 3rd — with the player's head, a medal and the prize */
   var podium = document.getElementById("lbPodium");
   if (podium) {
     var order = [1, 0, 2];
+    var MEDALS = { 1: "fa-crown", 2: "fa-medal", 3: "fa-medal" };
     podium.innerHTML = order.map(function (i) {
       var p = top[i];
       var place = i + 1;
       var g = lbGrade(place);
       var prize = lbPrizeFor(place);
-      return '<div class="podium-card' + (place === 1 ? " first" : "") + '">' +
+      var face = p ? plFaceHtml(p) : "";
+      return '<div class="podium-card place-' + place + (place === 1 ? " first" : "") + '">' +
+        '<span class="podium-crown"><i class="fas ' + (MEDALS[place] || "fa-medal") + '"></i></span>' +
+        '<span class="podium-face">' + face + '</span>' +
         '<span class="rank">' + place + '</span>' +
-        '<span class="who">' + (p ? (p.displayName || p.username) : "—") + '</span>' +
+        '<span class="who">' + (p ? (p.displayName || p.username) : "Open spot") + '</span>' +
         '<span class="val">' + (p ? lbValue(p.value, unit) : "0") + '</span>' +
         '<span class="grade ' + g.cls + '">' + g.label + '</span>' +
         '<span class="prize">' + (prize ? "+" + fmtNum(prize) + " coins" : "no prize") + '</span>' +
@@ -320,6 +324,7 @@ function lbRenderBoard(key) {
     var pct = Math.round(((p.value || 0) / max) * 100);
     return '<div class="lb-row">' +
       '<span class="pos">' + place + '</span>' +
+      '<span class="lb-face">' + plFaceHtml(p) + '</span>' +
       '<span class="who">' + (p.displayName || p.username) + '<span class="grade ' + g.cls + '">' + g.label + '</span></span>' +
       '<span class="bar"><span style="width:' + pct + '%"></span></span>' +
       '<span class="val">' + lbValue(p.value, unit) + '</span></div>';
