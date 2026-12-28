@@ -84,7 +84,7 @@ p, li, .card p, .sx-head p, .act-sub, .act-meta, small { color: var(--ink-2) !im
 button, .btn, .ad-cta, .quest-claim, .side-cta {
   border-radius: 12px;
 }
-button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row), .btn:not(.secondary) {
+button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto), .btn:not(.secondary) {
   background: linear-gradient(135deg, #2f6fed 0%, #22d3ee 100%) !important;
   color: #06121c !important;
   border: none !important;
@@ -256,7 +256,7 @@ input::placeholder, textarea::placeholder { color: #5f6b8a !important; }
 /* ============================================================
    GLASS BUTTONS + CIRCLE AVATARS
    ============================================================ */
-button, .btn, .btn-hero, .quick-dl, .side-cta, .ad-cta, .quest-claim,
+button:not(.swatch):not(.banner-swatch):not(.pl-tile):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto), .btn, .btn-hero, .quick-dl, .side-cta, .ad-cta, .quest-claim,
 .act-tabs button, .cmdk-trigger, .deeplink-btn, .nav-item, .sx-chip {
   position: relative;
   overflow: hidden;

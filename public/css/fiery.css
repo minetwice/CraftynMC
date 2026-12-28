@@ -113,7 +113,7 @@ body::after { opacity: .45; }
 }
 
 /* ---------- buttons: blue gradient with glass sheen ---------- */
-button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row),
+button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto),
 .btn, .btn-hero:not(.ghost), .ad-cta, .quest-claim, .act-tabs button.on, .deeplink-btn.copied {
   background: linear-gradient(135deg, #2f6fed, #1f9bff) !important;
   color: #ffffff !important;
@@ -318,7 +318,11 @@ p, li, .sx-head p, .stat-label, small { color: #a8bccf !important; }
   from { opacity: 0; transform: translateX(-14px) scale(.96); }
   to   { opacity: 1; transform: translateX(0) scale(1); }
 }
-.sidebar { animation: sidebarIn 420ms cubic-bezier(.22, 1, .36, 1) both; }
+/* desktop only: on phones the drawer uses transform: translateX(-100%) to hide,
+   and a filled animation would pin it open */
+@media (min-width: 1025px) {
+  .sidebar { animation: sidebarIn 420ms cubic-bezier(.22, 1, .36, 1) both; }
+}
 .sidebar .nav-item { animation: navRowIn 420ms cubic-bezier(.22, 1, .36, 1) both; }
 .sidebar .nav-item:nth-child(1) { animation-delay: 60ms; }
 .sidebar .nav-item:nth-child(2) { animation-delay: 100ms; }
@@ -367,3 +371,92 @@ p, li, .sx-head p, .stat-label, small { color: #a8bccf !important; }
 .sidebar .nav-section { margin: 10px 0 2px; }
 .sidebar .nav-title { margin: 8px 12px 6px; }
 .sidebar .nav-item { padding: 9px 12px; }
+
+/* ---------- components that are NOT action buttons keep their own look ---------- */
+.pl-pager button {
+  background: rgba(255, 255, 255, .06) !important;
+  color: #cfe0ef !important;
+  border: 1px solid rgba(255, 255, 255, .14) !important;
+  box-shadow: none !important;
+  font-weight: 800;
+}
+.pl-pager button.on {
+  background: linear-gradient(135deg, #2f6fed, #1f9bff) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+.pl-pager button:disabled { opacity: .4 !important; }
+.pl-pager .pl-page-info { color: #8fa4b8 !important; }
+
+.chip-pick button {
+  background: rgba(255, 255, 255, .06) !important;
+  color: #cfe0ef !important;
+  border: 1px solid rgba(255, 255, 255, .14) !important;
+  box-shadow: none !important;
+}
+.chip-pick button.on {
+  background: linear-gradient(135deg, #2f6fed, #1f9bff) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+.banner-swatch {
+  background: rgba(255, 255, 255, .06) !important;
+  color: #cfe0ef !important;
+  border: 1px solid rgba(255, 255, 255, .14) !important;
+  box-shadow: none !important;
+}
+.banner-swatch.on {
+  background: linear-gradient(135deg, #2f6fed, #1f9bff) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+.swatch { border: 2px solid rgba(255, 255, 255, .85) !important; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .18) !important; }
+.swatch.on { box-shadow: 0 0 0 3px #4d9fff !important; }
+
+/* the player tiles: dark glass card, not a blue button */
+.pl-tile {
+  background: rgba(16, 28, 40, .72) !important;
+  border: 1px solid rgba(255, 255, 255, .08) !important;
+  color: #eaf2fb !important;
+  padding: 12px 14px !important;
+  border-radius: 18px !important;
+}
+.pl-tile:hover { border-color: rgba(77, 159, 255, .5) !important; }
+.pl-tile-meta b { color: #ffffff !important; }
+.pl-tile-meta span { color: #8fa4b8 !important; }
+
+/* the drawer opens over the page — no colour veil or blur behind it */
+.nav-backdrop {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+/* pager + chip-pick need a higher specificity than the generic blue button rule */
+#plPager button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
+  background: rgba(255, 255, 255, .06) !important;
+  color: #cfe0ef !important;
+  border: 1px solid rgba(255, 255, 255, .14) !important;
+  box-shadow: none !important;
+}
+#plPager button.on:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
+  background: linear-gradient(135deg, #2f6fed, #1f9bff) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+#plPager button:disabled { opacity: .4 !important; }
+
+.chip-pick button:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
+  background: rgba(255, 255, 255, .06) !important;
+  color: #cfe0ef !important;
+  border: 1px solid rgba(255, 255, 255, .14) !important;
+  box-shadow: none !important;
+}
+.chip-pick button.on:not(.secondary):not(.nav-item):not(.ad-close):not(.cmdk-row):not(.pl-tile):not(.swatch):not(.banner-swatch):not(.an-range-btn):not(.lb-tab):not(.lb-winner-tab):not(.pdm-emote):not(.pdm-close):not(.modal-close):not(.ann-close):not(.tour2-close):not(.sidebar-close):not(.notif-btn):not(.notif-clear):not(.sidebar-toggle-btn):not(.dm-back):not(.dm-newgroup):not(.dm-profile):not(.to-top):not(.tour2-auto) {
+  background: linear-gradient(135deg, #2f6fed, #1f9bff) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
