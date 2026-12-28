@@ -596,3 +596,45 @@ p, li, .sx-head p, .stat-label, small { color: #bcb0d6 !important; }
   .podium-card.first { transform: none; order: -1; }
   .podium-card.place-2, .podium-card.place-3 { transform: none; }
 }
+
+/* ============================================================
+   HERO SLIDER — two banners, auto cross-fade
+   (was cut off when the icon-art block was removed)
+   ============================================================ */
+.hero--banner { aspect-ratio: 1268 / 398; }
+.hero--banner > .hero-slides { display: block !important; position: absolute; inset: 0; }
+.hero--banner .hero-slide {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  border-radius: 0 !important;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 700ms ease, transform 1400ms cubic-bezier(.22,1,.36,1);
+  pointer-events: none;
+}
+.hero--banner .hero-slide.is-active { opacity: 1; transform: scale(1); }
+
+.hero--banner > .hero-dots {
+  display: flex !important;
+  position: absolute;
+  left: 50%; bottom: 12px;
+  transform: translateX(-50%);
+  gap: 6px;
+  z-index: 3;
+  pointer-events: none;
+}
+.hero-dots span {
+  width: 18px; height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, .35);
+  transition: background 300ms ease, width 300ms ease;
+}
+.hero-dots span.on { background: #ffffff; width: 30px; }
+
+@media (max-width: 640px) {
+  .hero--banner { aspect-ratio: 16 / 8; }
+  .hero-dots span { width: 14px; }
+  .hero-dots span.on { width: 22px; }
+}
