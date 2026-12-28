@@ -622,3 +622,65 @@ p, li, .sx-head p, .stat-label, small { color: #a8bccf !important; }
   border: 1px solid rgba(255, 255, 255, .14);
 }
 .nav-item.active img.nav-ico { border-color: rgba(77, 159, 255, .55); }
+
+/* ============================================================
+   STAT CARDS — the icon tile is the card, not a small badge
+   ============================================================ */
+.bento--stats .stat-card {
+  position: relative;
+  padding: 14px 14px 16px !important;
+  gap: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.bento--stats .stat-card .stat-top { display: block; margin-bottom: 12px; }
+
+.bento--stats .stat-card .stat-ico {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: #0d1622;
+  box-shadow: 0 18px 36px -22px rgba(0, 0, 0, .9);
+}
+.bento--stats .stat-card .stat-ico img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: 0;
+  transition: transform 400ms cubic-bezier(.22,1,.36,1);
+}
+.bento--stats .stat-card:hover .stat-ico img { transform: scale(1.06); }
+
+/* the trend chip sits on the tile corner */
+.bento--stats .stat-card .stat-trend {
+  position: absolute;
+  top: 22px; right: 22px;
+  z-index: 2;
+  background: rgba(8, 14, 24, .74);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, .16);
+  color: #dbe7f5;
+}
+
+.bento--stats .stat-card .stat-value { font-size: clamp(28px, 3vw, 36px); line-height: 1; }
+.bento--stats .stat-card .stat-label { margin-top: 6px; font-size: 11.5px; color: #a8bccf !important; }
+
+/* the white ring overlapped the number on the tile layout */
+.bento--stats .stat-card .stat-ring { display: none !important; }
+
+.bento--stats .stat-card .stat-meter {
+  margin-top: 14px;
+  height: 4px;
+  background: rgba(255, 255, 255, .12);
+}
+.bento--stats .stat-card .stat-meter span { background: linear-gradient(90deg, #2f6fed, #22d3ee); }
+
+@media (max-width: 700px) {
+  .bento--stats .stat-card .stat-ico { aspect-ratio: 16 / 7; }
+}
