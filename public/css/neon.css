@@ -130,3 +130,30 @@ input::placeholder, textarea::placeholder { color: #5f6b8a !important; }
 .hub-card p, .hub-card small { color: var(--ink-2) !important; }
 .hub-card:hover { border-color: rgba(184, 240, 74, .45) !important; }
 .hub-side, .hub-rail { background: linear-gradient(180deg, #1a1030, #0f1626) !important; }
+
+/* ============================================================
+   HERO BANNER — the supplied art replaces the old gradient hero
+   ============================================================ */
+.hero--banner {
+  position: relative;
+  padding: 0 !important;
+  margin-bottom: 18px;
+  border: none !important;
+  background: none !important;
+  border-radius: 22px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 30px 60px -40px rgba(0, 0, 0, .9);
+}
+.hero--banner .hero-banner-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 22px;
+}
+.hero--banner > :not(.hero-banner-img) { display: none !important; }
+.hero--banner:hover .hero-banner-img { filter: brightness(1.05); }
+@media (max-width: 640px) {
+  .hero--banner { border-radius: 16px; }
+  .hero--banner .hero-banner-img { border-radius: 16px; }
+}

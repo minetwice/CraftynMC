@@ -128,9 +128,9 @@
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-28c" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-28d" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
-<link rel="stylesheet" href="/css/neon.css?v=2026-12-28c" />
+<link rel="stylesheet" href="/css/neon.css?v=2026-12-28d" />
 </head>
 <body>
 
@@ -407,15 +407,8 @@
     <!-- ================= DASHBOARD ================= -->
     <div id="dashboard" class="section">
 
-      <div class="hero" data-reveal>
-        <span class="eyebrow"><i class="fas fa-wand-magic-sparkles"></i> Season live</span>
-        <h1>Everything you wear, built in 3D.</h1>
-        <p>Paint a skin, hang a cape, add a crown and a shoulder pet — then jump into the network. Coins are earned by playing, not paid for.</p>
-        <div class="hero-actions">
-          <button class="btn-hero" onclick="downloadLauncher()"><i class="fas fa-download"></i> Download FearLauncher</button>
-          <button class="btn-hero ghost" onclick="showSection('skins')"><i class="fas fa-shirt"></i> Open skin studio</button>
-          <button class="btn-hero ghost" onclick="showSection('daily-rewards')"><i class="fas fa-gift"></i> Claim daily reward</button>
-        </div>
+      <div class="hero hero--banner" data-reveal role="button" tabindex="0" onclick="heroBannerClick()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();heroBannerClick();}">
+        <img class="hero-banner-img" src="/img/hero-banner.png?v=1" alt="Earn ₹100 on Sign Up — Claim your welcome offer today" />
       </div>
 
       <div class="bento bento--stats" style="margin-bottom:18px">
@@ -1953,7 +1946,7 @@
         <a href="/contact.html" style="color:var(--violet-deep);text-decoration:none">Contact</a>
         <a href="/legal.html" style="color:var(--violet-deep);text-decoration:none">Privacy &amp; Terms</a>
       </nav>
-      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-28c</div>
+      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-28d</div>
   </main>
 </div>
 
@@ -2038,11 +2031,20 @@
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-28c"></script>
-<script src="/js/scroll-fx.js?v=2026-12-28c"></script>
-  <script src="/js/command-palette.js?v=2026-12-28c" defer></script>
-  <script src="/js/deeplink.js?v=2026-12-28c" defer></script>
-  <script src="/js/pop.js?v=2026-12-28c" defer></script>
-  <script src="/js/smooth.js?v=2026-12-28c" defer></script>
+<script src="/js/app-main.js?v=2026-12-28d"></script>
+<script src="/js/scroll-fx.js?v=2026-12-28d"></script>
+  <script src="/js/command-palette.js?v=2026-12-28d" defer></script>
+  <script src="/js/deeplink.js?v=2026-12-28d" defer></script>
+  <script src="/js/pop.js?v=2026-12-28d" defer></script>
+  <script src="/js/smooth.js?v=2026-12-28d" defer></script>
+
+  <script>
+    function heroBannerClick() {
+      var logged = false;
+      try { logged = !!localStorage.getItem("token"); } catch (e) {}
+      if (logged) { if (typeof showSection === "function") showSection("daily-rewards"); }
+      else { var a = document.querySelector("#join"); if (a) a.scrollIntoView({ behavior: "smooth" }); else if (typeof showSection === "function") showSection("authView"); }
+    }
+  </script>
 </body>
 </html>
