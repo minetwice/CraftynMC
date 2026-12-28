@@ -228,3 +228,51 @@ p, li, .sx-head p, .stat-label, small { color: #a8bccf !important; }
 .sx-hero h1 em { color: #7cc4ff; }
 .sx-hero p { color: #c4d4e4 !important; }
 .sx-hero .eyebrow { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .16); color: #cfe0ef; }
+
+/* ============================================================
+   AUTH — plain centred login / register card
+   ============================================================ */
+.auth-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 40px 18px 60px;
+}
+.auth-brand { text-align: center; margin-bottom: 26px; }
+.auth-brand img { border-radius: 18px; box-shadow: 0 16px 40px -18px rgba(47, 111, 237, .8); }
+.auth-brand h1 {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 900;
+  margin: 14px 0 6px;
+  color: #fff;
+}
+.auth-brand h1 span { color: #4d9fff; }
+.auth-brand p { margin: 0; color: #a8bccf; font-size: 13.5px; }
+
+.auth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.auth-card {
+  padding: 22px 22px 18px !important;
+  border-radius: 20px !important;
+  background: rgba(16, 28, 40, .78) !important;
+  border: 1px solid rgba(255, 255, 255, .09) !important;
+  backdrop-filter: blur(16px) saturate(1.3);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+}
+.auth-card .card-header { margin-bottom: 14px; }
+.auth-card .card-title { font-size: 15px; }
+.auth-card .field-label { display: block; margin: 12px 0 6px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #8fa4b8; }
+.auth-card input { width: 100%; margin-bottom: 2px; }
+.auth-card button.full-width { margin-top: 16px; }
+.auth-card .msg { min-height: 18px; margin-top: 10px; font-size: 12.5px; }
+
+@media (max-width: 760px) {
+  .auth-grid { grid-template-columns: 1fr; }
+}
+
+/* the auth cards had a purple top line from the old theme */
+.auth-card::before { background: linear-gradient(90deg, #2f6fed, #22d3ee) !important; }

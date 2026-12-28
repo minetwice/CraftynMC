@@ -130,8 +130,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 <link rel="stylesheet" href="/css/site.css?v=2026-12-28j" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
-<link rel="stylesheet" href="/css/neon.css?v=2026-12-28r" />
-<link rel="stylesheet" href="/css/fiery.css?v=2026-12-28r" />
+<link rel="stylesheet" href="/css/neon.css?v=2026-12-28s" />
+<link rel="stylesheet" href="/css/fiery.css?v=2026-12-28s" />
 </head>
 <body>
 
@@ -250,144 +250,19 @@
 
     <!-- ================= LANDING (logged out) ================= -->
     <div id="authView" class="section active">
-
-      <!-- first thing a new visitor sees: a login / register bar -->
-      <div class="guest-bar" id="guestBar">
-        <div class="guest-bar-brand">
-          <img src="/logo.png?v=6" alt="" width="34" height="34" />
-          <b>Craftyn<span>MC</span></b>
-        </div>
-        <p class="guest-bar-text">Play Minecraft Java on Android — free account, 100 coins on sign up.</p>
-        <div class="guest-bar-actions">
-          <button class="secondary" type="button" onclick="guestGo('login')"><i class="fas fa-right-to-bracket"></i> Log in</button>
-          <button type="button" onclick="guestGo('register')"><i class="fas fa-user-plus"></i> Register</button>
-        </div>
-      </div>
-
-      <div class="scroll-progress"><span id="scrollBar"></span></div>
-
-      <!-- hero -->
-      <section class="sx-hero" id="sxHero">
-        <span class="blob b1" data-parallax="0.18"></span>
-        <span class="blob b2" data-parallax="0.30"></span>
-        <span class="blob b3" data-parallax="0.10"></span>
-
-        <div class="sx-hero-inner">
-          <span class="eyebrow"><i class="fas fa-bolt"></i> CraftynMC network</span>
-          <h1>Wear it in <em>3D</em>.<br />Play it anywhere.</h1>
-          <p>Paint a skin, hang a cape, add a crown and a shoulder pet. Then take it into the network with FearLauncher — the phone client built for Minecraft: Java Edition.</p>
-          <div class="hero-actions">
-            <a class="btn-hero" href="#join"><i class="fas fa-user-plus"></i> Create free account</a>
-            <a class="btn-hero ghost" href="#scenes"><i class="fas fa-shirt"></i> See the studio</a>
-          </div>
+      <div class="auth-wrap">
+        <div class="auth-brand">
+          <img src="/logo.png?v=6" alt="CraftynMC" width="72" height="72" />
+          <h1>Craftyn<span>MC</span></h1>
+          <p>Play Minecraft Java on Android — free account, 100 coins on sign up.</p>
         </div>
 
-        <div class="scroll-cue"><span></span>scroll</div>
-      </section>
-
-      <!-- stats -->
-      <section class="sx-stats">
-        <div class="sx-stat" data-reveal style="--i:0"><b data-stat="mods">&mdash;</b><small>Mods available</small></div>
-        <div class="sx-stat" data-reveal style="--i:1"><b data-stat="resources">&mdash;</b><small>Resource packs</small></div>
-        <div class="sx-stat" data-reveal style="--i:2"><b data-stat="plugins">&mdash;</b><small>Server plugins</small></div>
-        <div class="sx-stat" data-reveal style="--i:3"><b data-stat="cosmetics">&mdash;</b><small>Cosmetics</small></div>
-      </section>
-
-      <!-- pinned scene 1: skin studio -->
-<section class="sx-pin" id="scenes" data-pin data-steps="3">
-        <div class="pin-sticky">
-          <div class="pin-copy">
-            <span class="pin-kicker"><i class="fas fa-shirt"></i> Scene 01 — Skin studio</span>
-            <h2>Your skin, rendered live.</h2>
-            <div class="sx-step" data-step="0"><b>Upload a 64×64 PNG</b><span>Classic or slim — the model switches instantly, no reload.</span></div>
-            <div class="sx-step" data-step="1"><b>Spin it in 3D</b><span>Drag to rotate the character and check every angle before you save.</span></div>
-            <div class="sx-step" data-step="2"><b>It shows in game</b><span>Saved through authlib-injector, so the skin is on your player in the launcher too.</span></div>
-          </div>
-          <div class="pin-visual" data-visual="skins">
-            <span class="ring" data-spin="0.6"></span>
-            <span class="ring two" data-spin="-0.9"></span>
-            <div class="plate" data-tilt><i class="fas fa-shirt"></i></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- pinned scene 2: capes -->
-      <section class="sx-pin" data-pin data-steps="3">
-        <div class="pin-sticky">
-          <div class="pin-copy">
-            <span class="pin-kicker"><i class="fas fa-flag"></i> Scene 02 — Capes</span>
-            <h2>A cape that moves.</h2>
-            <div class="sx-step" data-step="0"><b>64×32 PNG texture</b><span>Drop a cape file and the preview rebuilds in the browser.</span></div>
-            <div class="sx-step" data-step="1"><b>Animated on the model</b><span>Live preview follows the same rig the launcher uses.</span></div>
-            <div class="sx-step" data-step="2"><b>Network-wide</b><span>Your cape travels with the account across every CraftynMC server.</span></div>
-          </div>
-          <div class="pin-visual" data-visual="capes">
-            <span class="ring" data-spin="-0.7"></span>
-            <span class="ring two" data-spin="1.1"></span>
-            <div class="plate" data-tilt style="background:var(--g-cyan)"><i class="fas fa-flag"></i></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- pinned scene 3: cosmetics -->
-      <section class="sx-pin" data-pin data-steps="3">
-        <div class="pin-sticky">
-          <div class="pin-copy">
-            <span class="pin-kicker"><i class="fas fa-crown"></i> Scene 03 — Cosmetics</span>
-            <h2>Wardrobe, not a paywall.</h2>
-            <div class="sx-step" data-step="0"><b>Coins, earned by playing</b><span>Daily streaks, referrals and achievements — no card needed.</span></div>
-            <div class="sx-step" data-step="1"><b>Equip in one tap</b><span>Crowns and shoulder pets attach to your live 3D model.</span></div>
-            <div class="sx-step" data-step="2"><b>Switch whenever</b><span>Every cosmetic stays in your wardrobe once you own it.</span></div>
-          </div>
-          <div class="pin-visual" data-visual="cosmetics">
-            <span class="ring" data-spin="0.8"></span>
-            <span class="ring two" data-spin="-1.2"></span>
-            <div class="plate" data-tilt style="background:linear-gradient(135deg,#f472b6,#a855f7)"><i class="fas fa-crown"></i></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- horizontal gallery -->
-      <div class="ad-wrap" id="adLanding" hidden></div>
-
-      <section class="sx-hscroll" data-hscroll>
-        <div class="h-sticky">
-          <div class="h-head">
-            <h2>Everything you can install</h2>
-            <p>Mods, plugins, resource packs and shaders — free downloads, creators credited.</p>
-          </div>
-          <div class="h-track" id="hTrack">
-            <article class="h-card"><i class="h-ico fas fa-cube"></i><h3>Performance mods</h3><p>Frame-rate fixes, render tweaks and shader loaders for 1.20.x.</p></article>
-            <article class="h-card"><i class="h-ico fas fa-plug"></i><h3>Server plugins</h3><p>Economy, anti-cheat and event plugins running on the network.</p></article>
-            <article class="h-card"><i class="h-ico fas fa-box"></i><h3>Resource packs</h3><p>Hand-picked packs with versions and licence shown on every card.</p></article>
-            <article class="h-card"><i class="h-ico fas fa-sun"></i><h3>Shaders</h3><p>Iris and OptiFine ready, tuned to hold 60 fps on mid-range phones.</p></article>
-            <article class="h-card"><i class="h-ico fas fa-rocket"></i><h3>FearLauncher client</h3><p>The Android client that runs Java Edition — one-click mod deploy.</p></article>
-            <article class="h-card"><i class="h-ico fas fa-shield-halved"></i><h3>Anti-cheat shield</h3><p>Session protection and exploit detection across every server.</p></article>
-          </div>
-          <div class="h-progress"><span id="hBar"></span></div>
-        </div>
-      </section>
-
-      <!-- rewards teaser -->
-      <section class="card" style="text-align:center" data-reveal="scale">
-        <div style="font-size:36px;margin-bottom:6px"><i class="fas fa-gift" style="color:var(--violet)"></i></div>
-        <h2 style="font-size:clamp(22px,3vw,32px);font-weight:900;margin-bottom:8px">Day 1 pays 100 coins. Day 10 pays 1500.</h2>
-        <p style="color:var(--ink-2);margin:0 auto;max-width:520px;font-size:14px">
-          Log in once a day and the streak keeps building. Coins buy cosmetics, a premium badge or an ad-free pass.
-        </p>
-      </section>
-
-      <!-- join / login -->
-      <section class="sx-auth" id="join">
-        <div class="sx-auth-head" data-reveal>
-          <h2>Get your account</h2>
-          <p>Free, no email needed. New players start with 100 coins and a 3D skin slot.</p>
-        </div>
-        <div class="grid-2" style="max-width:940px;margin:0 auto">
-          <div class="card" data-reveal="left">
-            <div class="card-header"><div class="card-title"><i class="fas fa-right-to-bracket"></i> Welcome back</div></div>
-            <p style="color:var(--ink-2);margin:0 0 18px;font-size:13px">Sign in to reach your 3D launcher dashboard, skins and coins.</p>
+        <div class="auth-grid">
+          <div class="card auth-card">
+            <div class="card-header"><div class="card-title"><i class="fas fa-right-to-bracket"></i> Log in</div></div>
+            <label class="field-label" for="loginUsername">Username</label>
             <input id="loginUsername" placeholder="Username" autocomplete="username" />
+            <label class="field-label" for="loginPassword">Password</label>
             <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password" />
             <button id="loginBtn" class="full-width"><i class="fas fa-right-to-bracket"></i> Log In</button>
             <div class="msg" id="loginMsg"></div>
@@ -402,21 +277,23 @@
               <small class="gate-hint-text">The code is the server's <b>ADMIN_GATE_CODE</b>. If it was never set, the default is <b>craftyn-gate-2026</b>.</small>
             </div>
           </div>
-          <div class="card" data-reveal="right">
+
+          <div class="card auth-card">
             <div class="card-header"><div class="card-title"><i class="fas fa-user-plus"></i> Create account</div></div>
-            <p style="color:var(--ink-2);margin:0 0 18px;font-size:13px">Pick a name and a password — that is the whole signup.</p>
+            <label class="field-label" for="regUsername">Username</label>
             <input id="regUsername" placeholder="Username (3-16 characters)" />
+            <label class="field-label" for="regPassword">Password</label>
             <input id="regPassword" type="password" placeholder="Password (min 6 characters)" />
             <button id="registerBtn" class="full-width"><i class="fas fa-user-plus"></i> Register Now</button>
             <div class="msg" id="registerMsg"></div>
           </div>
         </div>
-      </section>
 
-      <footer class="sx-footer">
-        <span>© 2026 CraftynMC · not affiliated with Mojang or Microsoft</span>
-        <span><a href="/about">About</a><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a></span>
-      </footer>
+        <footer class="sx-footer">
+          <span>© 2026 CraftynMC · not affiliated with Mojang or Microsoft</span>
+          <span><a href="/about">About</a><a href="/legal/privacy">Privacy</a><a href="/legal/terms">Terms</a></span>
+        </footer>
+      </div>
     </div>
 
     <!-- ================= DASHBOARD ================= -->
@@ -1919,7 +1796,7 @@
         <a href="/contact.html" style="color:var(--violet-deep);text-decoration:none">Contact</a>
         <a href="/legal.html" style="color:var(--violet-deep);text-decoration:none">Privacy &amp; Terms</a>
       </nav>
-      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-28r</div>
+      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-28s</div>
   </main>
 </div>
 
