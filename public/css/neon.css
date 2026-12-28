@@ -327,3 +327,59 @@ button::after, .btn::after, .btn-hero::after, .quick-dl::after, .side-cta::after
   button::after, .btn::after, .btn-hero::after, .quick-dl::after, .side-cta::after,
   .ad-cta::after, .quest-claim::after, .nav-item::after { animation: none !important; }
 }
+
+/* ============================================================
+   PURPLE UI -> GLASS  +  richer background
+   ============================================================ */
+.section .sx-head, .section .stat-card, .section .hero, .section .hub-icon,
+.section .badge i, .section .earn-row i, .podium-card .rank, .earn-card i.ico,
+.lb-tab.active, .tx-row .tx-ico, .dl-btn, .ad-card, .lb-winner-tab.on,
+.dl-features li i, .an-range-btn.on, .role-toast, .pcard-banner, .pcard-head,
+.pl-tile-face, .pdm-face, .pdm-msg.mine, .msg-toast, .dm-row-face, .dm-face,
+.dm-bubble.mine, .dm-friend span, .pdm-badges span, .ann-hero, .ann-card i,
+.tour-icon, .d-item i, .d-bub.me, .d-ava, .d-badges span, .proj-art,
+.proj-tabs button.on, .proj-rel i, .rev-face, .slow-chip, .book-page-icon,
+.book-login-btn, .to-top, .quest-icon, .quest-claim, .chip-pick button.on,
+.act-face, .online-face, .ad-icon, .ad-cta, .act-tabs button.on,
+.deeplink-btn.copied, .section .card-title i, .section .wallet-card {
+  background: linear-gradient(180deg, rgba(168, 85, 247, .34), rgba(232, 121, 249, .14)) !important;
+  backdrop-filter: blur(14px) saturate(1.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
+  border: 1px solid rgba(255, 255, 255, .20) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .32),
+    inset 0 -1px 0 rgba(255, 255, 255, .05),
+    0 14px 30px -18px rgba(0, 0, 0, .85) !important;
+}
+.section .sx-head, .section .hero, .section .wallet-card, .pcard-banner, .ann-hero {
+  border-radius: 22px;
+}
+
+/* deeper, layered background so the glass reads properly */
+body::before {
+  background:
+    radial-gradient(1000px 620px at 10% -8%, rgba(139, 92, 246, .26), transparent 62%),
+    radial-gradient(820px 540px at 104% 12%, rgba(232, 121, 249, .18), transparent 62%),
+    radial-gradient(760px 520px at 50% 112%, rgba(76, 29, 149, .26), transparent 64%),
+    linear-gradient(180deg, #07060d 0%, #0a0813 40%, #07060c 100%) !important;
+}
+/* faint dot grid + slow aurora drift */
+body::after {
+  content: "";
+  position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+  background-image:
+    radial-gradient(rgba(255,255,255,.055) 1px, transparent 1px),
+    conic-gradient(from 120deg at 70% 30%, rgba(139,92,246,.10), transparent 30%, rgba(232,121,249,.08) 55%, transparent 80%);
+  background-size: 30px 30px, 140% 140%;
+  animation: auroraDrift 42s linear infinite;
+  opacity: .9;
+}
+@keyframes auroraDrift {
+  0% { background-position: 0 0, 0% 0%; }
+  50% { background-position: 30px 15px, 40% 20%; }
+  100% { background-position: 0 0, 0% 0%; }
+}
+@media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
+
+/* text on the glass stays crisp */
+.section .sx-head p, .section .hero p, .ad-card p { color: #e2dcf5 !important; }
