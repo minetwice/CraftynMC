@@ -282,9 +282,8 @@ button:hover, .btn:hover, .btn-hero:hover, .quick-dl:hover, .side-cta:hover, .ad
 }
 button:active, .btn:active, .btn-hero:active { transform: translateY(0) scale(.97); }
 
-/* the moving reflection on every button */
-button::after, .btn::after, .btn-hero::after, .quick-dl::after, .side-cta::after,
-.ad-cta::after, .quest-claim::after, .nav-item::after {
+/* the moving reflection: only the big, important CTAs get it */
+.side-cta::after, .quick-dl::after, .btn-hero:not(.ghost)::after {
   content: "";
   position: absolute; top: -60%; left: -70%;
   width: 40%; height: 220%;
@@ -324,8 +323,7 @@ button::after, .btn::after, .btn-hero::after, .quick-dl::after, .side-cta::after
 .pl-tile, .online-card { border-radius: 20px; }
 
 @media (prefers-reduced-motion: reduce) {
-  button::after, .btn::after, .btn-hero::after, .quick-dl::after, .side-cta::after,
-  .ad-cta::after, .quest-claim::after, .nav-item::after { animation: none !important; }
+  .side-cta::after, .quick-dl::after, .btn-hero:not(.ghost)::after { animation: none !important; }
 }
 
 /* ============================================================
