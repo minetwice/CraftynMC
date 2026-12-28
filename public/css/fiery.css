@@ -936,3 +936,24 @@ body.sidebar-collapsed .sidebar .brand-word { opacity: 0; }
    children — the support popup (and any other fixed overlay inside main)
    was sized to the page instead of the viewport */
 .main-content { will-change: auto !important; }
+
+/* ============================================================
+   SOCIALS — bare Discord / YouTube logos (no tile behind them)
+   ============================================================ */
+.side-socials { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 2px 0 10px; }
+.side-social, .page-social {
+  display: inline-grid; place-items: center;
+  width: 38px; height: 38px;
+  border-radius: 12px;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #a78bfa;
+  font-size: 21px;
+  text-decoration: none;
+  transition: color 180ms ease, transform 180ms ease;
+}
+.side-social:hover, .page-social:hover { color: #e879f9; transform: translateY(-2px); }
+.side-social .fa-discord, .page-social .fa-discord { color: inherit; }
+.page-socials { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 0 2px; }
+.page-social { width: 42px; height: 42px; font-size: 24px; }
