@@ -763,3 +763,7 @@ body::after { animation: none !important; background-image: radial-gradient(rgba
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* only the active slide's caption shows, so two captions never overlap mid-fade */
+.bento--stats .stat-card .stat-slide .stat-ico-cap { opacity: 0; transition: opacity 180ms ease; }
+.bento--stats .stat-card .stat-slide.is-active .stat-ico-cap { opacity: 1; }
