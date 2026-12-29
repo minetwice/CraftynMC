@@ -1144,3 +1144,22 @@ button[onclick*="purchaseAndDownloadAsset"]:hover {
   border: 1px solid rgba(192, 132, 252, .3) !important;
   color: #e6dcf7 !important;
 }
+
+/* ============================================================
+   ADMIN — Daily visitors card (audience)
+   ============================================================ */
+.aud-legend { display: flex; gap: 14px; margin-top: 12px; font-size: 11.5px; font-weight: 800; color: var(--ink-2); }
+.aud-legend .lg { display: inline-flex; align-items: center; gap: 6px; }
+.aud-legend .lg::before { content: ''; width: 10px; height: 10px; border-radius: 3px; }
+.aud-legend .lg-visitors::before { background: linear-gradient(180deg, #c084fc, #7c3aed); }
+.aud-legend .lg-returning::before { background: linear-gradient(180deg, #f0abfc, #d946ef); }
+.aud-table-wrap { margin-top: 14px; max-height: 360px; overflow-y: auto; }
+.aud-pct { font-size: 10.5px; font-weight: 800; color: #d8b4fe; }
+.aud-note { margin: 10px 0 0; font-size: 11.5px; color: var(--ink-3); }
+/* the "returning" slice drawn inside each visitors bar */
+.act-bar span { position: relative; overflow: hidden; }
+.act-bar span i {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: block;
+  background: linear-gradient(180deg, #f0abfc, #d946ef);
+}

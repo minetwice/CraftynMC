@@ -28,16 +28,20 @@ async function whoAmI(req) {
     }
 }
 
-/* POST /api/visit — called once when the site opens */
+/* POST /api/visit — called once when the site opens.
+   A guest is stored as "guest:<browser id>" so two guests on the same day are
+   two visitors, not one shared "guest" row. */
 router.post("/api/visit", async (req, res) => {
     try {
         const me = await whoAmI(req);
         const source = String((req.body && req.body.source) || "web").slice(0, 12);
+        const vid = String((req.body && req.body.vid) || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 24);
+        const person = me.username === "guest" ? ("guest:" + (vid || "anon")) : me.username;
         const day = today();
         const now = new Date();
 
         await Visit.updateOne(
-            { username: me.username, day },
+            { username: person, day },
             {
                 $inc: { visits: 1 },
                 $set: { lastSeen: now, source },
@@ -67,8 +71,8 @@ router.get("/admin/activity", requireAuth, async (req, res) => {
             {
                 $group: {
                     _id: "$day",
-                    players: { $addToSet: { $cond: [{ $ne: ["$username", "guest"] }, "$username", "$$REMOVE"] } },
-                    guests: { $sum: { $cond: [{ $eq: ["$username", "guest"] }, 1, 0] } },
+                    players: { $addToSet: { $cond: [{ $not: [{ $regexMatch: { input: "$username", regex: "^guest" } }] }, "$username", "$$REMOVE"] } },
+                    guests: { $sum: { $cond: [{ $regexMatch: { input: "$username", regex: "^guest" } }, 1, 0] } },
                     visits: { $sum: "$visits" },
                     launcher: { $sum: { $cond: [{ $eq: ["$source", "launcher"] }, 1, 0] } },
                 },
@@ -96,8 +100,8 @@ router.get("/admin/activity", requireAuth, async (req, res) => {
 
         const people = (uniq[0] && uniq[0].people) || [];
         const reach = {
-            visitors: people.filter(function (u) { return u !== "guest"; }).length,
-            guests: people.filter(function (u) { return u === "guest"; }).length,
+            visitors: people.filter(function (u) { return !/^guest/.test(String(u)); }).length,
+            guests: people.filter(function (u) { return /^guest/.test(String(u)); }).length,
             visits: (uniq[0] && uniq[0].visits) || 0,
             newUsers: signupRows.length,
         };
@@ -111,7 +115,8 @@ router.get("/admin/activity", requireAuth, async (req, res) => {
             };
         });
 
-        const names = todays.filter((r) => r.username !== "guest").map((r) => r.username);
+        const isGuestName = (n) => /^guest/.test(String(n || ""));
+        const names = todays.filter((r) => !isGuestName(r.username)).map((r) => r.username);
         const users = await User.find({ username: { $in: names } })
             .select("username uuid skinPngBase64 lastSource lastSeen")
             .lean();
@@ -122,7 +127,7 @@ router.get("/admin/activity", requireAuth, async (req, res) => {
             const u = byName[String(r.username).toLowerCase()];
             return {
                 username: r.username,
-                guest: r.username === "guest",
+                guest: isGuestName(r.username),
                 visits: r.visits,
                 source: r.source,
                 firstSeen: r.firstSeen,
@@ -147,6 +152,117 @@ router.get("/admin/activity", requireAuth, async (req, res) => {
         });
     } catch (e) {
         res.status(500).json({ error: "Could not load activity." });
+    }
+});
+
+/* ============================================================
+   GET /admin/audience?days=14
+   The audience picture: every day how many people came, how many were
+   signed in, how many were guests, how many came BACK (seen on an
+   earlier day) and how many accounts were created that day.
+   ============================================================ */
+router.get("/admin/audience", requireAuth, async (req, res) => {
+    try {
+        if (req.user.role !== "admin" && req.user.role !== "superadmin") {
+            return res.status(403).json({ error: "Admins only." });
+        }
+
+        const days = Math.min(60, Math.max(3, parseInt(req.query.days, 10) || 14));
+
+        /* IST day keys, oldest -> newest */
+        const keys = [];
+        for (let i = days - 1; i >= 0; i--) {
+            keys.push(new Date(Date.now() - i * 86400000 + 5.5 * 3600000).toISOString().slice(0, 10));
+        }
+        const from = keys[0];
+
+        const [visits, seenBefore, signups] = await Promise.all([
+            Visit.find({ day: { $gte: from } }).select("username day visits").lean(),
+            Visit.distinct("username", { day: { $lt: from } }),
+            User.find({ createdAt: { $gte: new Date(Date.now() - (days - 1) * 86400000) } })
+                .select("username createdAt")
+                .lean(),
+        ]);
+
+        const isGuest = (n) => /^guest/.test(String(n || ""));
+
+        /* bucket the visits per day */
+        const byDay = {};
+        keys.forEach((k) => { byDay[k] = { people: new Set(), loggedIn: new Set(), guests: new Set(), visits: 0 }; });
+        visits.forEach((v) => {
+            const b = byDay[v.day];
+            if (!b) return;
+            b.visits += v.visits || 0;
+            b.people.add(v.username);
+            if (isGuest(v.username)) b.guests.add(v.username);
+            else b.loggedIn.add(v.username);
+        });
+
+        /* accounts created per IST day */
+        const newByDay = {};
+        signups.forEach((u) => {
+            const k = new Date(new Date(u.createdAt).getTime() + 5.5 * 3600000).toISOString().slice(0, 10);
+            newByDay[k] = (newByDay[k] || 0) + 1;
+        });
+
+        const seen = new Set(seenBefore);
+        const rows = [];
+        let uniqueEver = seenBefore.length;
+
+        keys.forEach((k) => {
+            const b = byDay[k];
+            let returning = 0;
+            b.people.forEach((p) => { if (seen.has(p)) returning++; });
+            const visitors = b.people.size;
+            rows.push({
+                day: k,
+                visitors,
+                loggedIn: b.loggedIn.size,
+                guests: b.guests.size,
+                returning,
+                fresh: Math.max(0, visitors - returning),
+                newAccounts: newByDay[k] || 0,
+                visits: b.visits,
+                returnPct: visitors ? Math.round((returning / visitors) * 100) : 0,
+            });
+            b.people.forEach((p) => seen.add(p));
+        });
+
+        uniqueEver = seen.size;
+        rows.reverse();   // newest first for the table
+
+        const todayRow = rows[0] || { visitors: 0, loggedIn: 0, guests: 0, returning: 0, newAccounts: 0, visits: 0 };
+
+        /* "online now" = a signed-in player seen in the last two minutes */
+        const onlineNow = await User.countDocuments({ lastSeen: { $gte: new Date(Date.now() - 2 * 60 * 1000) } });
+
+        res.json({
+            days,
+            from,
+            today: {
+                day: todayRow.day,
+                visitors: todayRow.visitors,
+                loggedIn: todayRow.loggedIn,
+                guests: todayRow.guests,
+                returning: todayRow.returning,
+                newAccounts: todayRow.newAccounts,
+                visits: todayRow.visits,
+                onlineNow,
+            },
+            rows,
+            totals: {
+                uniqueEver,
+                visitorsInRange: rows.reduce((n, r) => n + r.visitors, 0),
+                returningInRange: rows.reduce((n, r) => n + r.returning, 0),
+                newAccountsInRange: rows.reduce((n, r) => n + r.newAccounts, 0),
+                returnRate: rows.length
+                    ? Math.round((rows.reduce((n, r) => n + r.returning, 0) / Math.max(1, rows.reduce((n, r) => n + r.visitors, 0))) * 100)
+                    : 0,
+            },
+        });
+    } catch (e) {
+        console.error("[audience]", e);
+        res.status(500).json({ error: "Could not load the audience numbers." });
     }
 });
 

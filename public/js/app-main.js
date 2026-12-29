@@ -575,7 +575,7 @@ function showSection(sectionId) {
   if (sectionId === "messages") { loadInbox(); if (dmActive) dmLoadThread(dmActive); }
   if (sectionId === "leaderboard") loadLeaderboard();
   if (sectionId === "earn") { loadEarn(); renderEarnOffer(); }
-  if (sectionId === "admin-dashboard") { loadAnalytics(); loadActivity(7); }
+  if (sectionId === "admin-dashboard") { loadAnalytics(); loadAudience(7); }
   if (sectionId === "admin-feedback") { loadFeedback(1); loadReports(); }
   if (sectionId === "quests") loadQuests();
   if (sectionId === "online") { loadOnline(); startOnlineRefresh(); }
@@ -949,8 +949,6 @@ async function loadAnalytics() {
     var box = document.getElementById("anChart");
     if (box) box.innerHTML = '<div class="search-empty">Could not load analytics — check the admin login.</div>';
   }
-  /* server health keeps its own endpoint */
-  loadAdminStats();
 }
 
 document.addEventListener("click", function (e) {
@@ -3801,80 +3799,97 @@ function assetArt(a, iconClass) {
 
 
 /* ============================================================
-   DAILY ACTIVITY — who came online, and the day by day numbers
+   DAILY VISITORS — how many came, how many were signed in,
+   how many came back, and the new accounts of each day.
+   Data: GET /admin/audience?days=N
    ============================================================ */
-async function loadActivity(days) {
+var audDays = 7;
+
+async function loadAudience(days) {
+  if (days) audDays = days;
   var token = getToken();
-  var chart = document.getElementById("actChart");
-  var todayBox = document.getElementById("actToday");
-  var signupBox = document.getElementById("actSignups");
+  var chart = document.getElementById("audChart");
+  var table = document.getElementById("audTable");
   if (!chart || !token) return;
 
   try {
-    var r = await fetch(API + "/admin/activity?days=" + (days || 7), { headers: { Authorization: "Bearer " + token } });
+    var r = await fetch(API + "/admin/audience?days=" + audDays, { headers: { Authorization: "Bearer " + token } });
     var d = await r.json();
     if (!r.ok) throw new Error(d.error || "failed");
 
-    var reach = d.reach || {};
-    var totals = d.totals || {};
+    var t = d.today || {};
     var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = fmtNum(v || 0); };
-    set("kVisitors", reach.visitors);
-    set("kVisits", reach.visits);
-    set("kSignups", reach.newUsers);
-    set("kOnline", totals.onlineNow);
+    set("audVisitors", t.visitors);
+    set("audLoggedIn", t.loggedIn);
+    set("audReturning", t.returning);
+    set("audNewAccounts", t.newAccounts);
 
-    /* bar chart: one column per day in range */
-    var daily = d.daily || [];
+    var rows = (d.rows || []).slice().reverse();   // oldest -> newest for the chart
     var max = 1;
-    daily.forEach(function (x) { max = Math.max(max, x.visits || 0); });
-    chart.innerHTML = daily.length ? daily.map(function (x) {
-      var h = Math.max(6, Math.round(((x.visits || 0) / max) * 100));
-      return '<div class="act-bar" title="' + x.day + ' · ' + fmtNum(x.visits || 0) + ' visits">' +
-        '<span style="height:' + h + '%"></span>' +
+    rows.forEach(function (x) { max = Math.max(max, x.visitors || 0); });
+
+    chart.innerHTML = rows.length ? rows.map(function (x) {
+      var h = Math.max(4, Math.round(((x.visitors || 0) / max) * 100));
+      var rh = Math.max(0, Math.round(((x.returning || 0) / max) * 100));
+      var tip = x.day + " · " + (x.visitors || 0) + " visitors · " + (x.loggedIn || 0) + " logged in · " +
+        (x.returning || 0) + " returning · " + (x.newAccounts || 0) + " new";
+      return '<div class="act-bar" title="' + tip + '">' +
+        '<span style="height:' + h + '%"><i style="height:' + Math.round((rh / Math.max(1, h)) * 100) + '%"></i></span>' +
         '<em>' + x.day.slice(8) + '</em>' +
-        '<small>' + fmtNum(x.players || 0) + 'p</small></div>';
-    }).join("") : '<div class="search-empty">No visits recorded yet.</div>';
+        '<small>' + fmtNum(x.visitors || 0) + '</small></div>';
+    }).join("") : '<div class="search-empty">No visits recorded yet — numbers appear as people open the site.</div>';
 
-    /* today's visitors */
-    var rows = d.today || [];
-    todayBox.innerHTML = rows.length ? rows.map(function (u) {
-      var initial = String(u.username).charAt(0).toUpperCase();
-      var face = '<b>' + initial + '</b>' + (u.headUrl ? '<img alt="" src="' + u.headUrl + '" onerror="this.remove()">' : '');
-      return '<div class="act-person">' +
-        '<span class="act-face' + (u.online ? " on" : "") + '">' + face + '</span>' +
-        '<span class="act-name">' + (u.guest ? "Guest" : u.username) + '</span>' +
-        '<span class="act-meta">' + fmtNum(u.visits || 1) + '× · ' + (u.source || "web") + '</span>' +
-        '<time>' + new Date(u.lastSeen).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) + '</time></div>';
-    }).join("") : '<div class="search-empty">Nobody yet today.</div>';
+    var list = d.rows || [];
+    table.innerHTML = list.length ? list.map(function (x) {
+      return '<tr>' +
+        '<td>' + x.day + '</td>' +
+        '<td><b>' + fmtNum(x.visitors) + '</b></td>' +
+        '<td>' + fmtNum(x.loggedIn) + '</td>' +
+        '<td>' + fmtNum(x.guests) + '</td>' +
+        '<td>' + fmtNum(x.returning) + (x.visitors ? ' <span class="aud-pct">' + x.returnPct + '%</span>' : '') + '</td>' +
+        '<td>' + fmtNum(x.newAccounts) + '</td>' +
+        '<td>' + fmtNum(x.visits) + '</td>' +
+        '</tr>';
+    }).join("") : '<tr><td colspan="7" style="padding:18px;text-align:center">No visits yet.</td></tr>';
 
-    /* new accounts in the range */
-    var su = d.signups || [];
-    var cnt = document.getElementById("actSignupCount");
-    if (cnt) cnt.textContent = su.length ? "(" + su.length + ")" : "";
-    signupBox.innerHTML = su.length ? su.map(function (u) {
-      var initial = String(u.username).charAt(0).toUpperCase();
-      var face = '<b>' + initial + '</b>' + (u.headUrl ? '<img alt="" src="' + u.headUrl + '" onerror="this.remove()">' : '');
-      var when = new Date(u.createdAt);
-      return '<div class="act-person">' +
-        '<span class="act-face">' + face + '</span>' +
-        '<span class="act-name">' + u.username + '</span>' +
-        '<span class="act-meta">' + (u.role === "user" ? "member" : u.role) + '</span>' +
-        '<time>' + when.toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) + '</time></div>';
-    }).join("") : '<div class="search-empty">No new accounts in this range.</div>';
+    var note = document.getElementById("audNote");
+    if (note) {
+      var tt = d.totals || {};
+      note.textContent = tt.uniqueEver
+        ? tt.uniqueEver + " unique visitors in total · " + (tt.returnRate || 0) + "% of the visits in this range came from a returning visitor."
+        : "";
+    }
   } catch (e) {
-    if (chart) chart.innerHTML = '<div class="search-empty">Could not load activity.</div>';
+    if (chart) chart.innerHTML = '<div class="search-empty">Could not load the visitor numbers.</div>';
   }
 }
+
+document.addEventListener("click", function (e) {
+  var tab = e.target.closest && e.target.closest("[data-aud]");
+  if (!tab) return;
+  document.querySelectorAll("[data-aud]").forEach(function (b) { b.classList.remove("on"); });
+  tab.classList.add("on");
+  loadAudience(Number(tab.getAttribute("data-aud")));
+});
 
 
 /* record the visit for today's analytics (guests count too) */
 (function pingVisit() {
   try {
     var token = getToken();
+    /* a stable per-browser id so two guests count as two visitors */
+    var vid = "";
+    try {
+      vid = localStorage.getItem("craftyn_vid") || "";
+      if (!vid) {
+        vid = "v" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+        localStorage.setItem("craftyn_vid", vid);
+      }
+    } catch (e) {}
     fetch(API + "/api/visit", {
       method: "POST",
       headers: token ? { "Content-Type": "application/json", Authorization: "Bearer " + token } : { "Content-Type": "application/json" },
-      body: JSON.stringify({ source: "web" }),
+      body: JSON.stringify({ source: "web", vid: vid }),
     }).catch(function () {});
   } catch (e) {}
 })();
@@ -4318,14 +4333,6 @@ function pushAdsense() {
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
 }
 
-
-document.addEventListener("click", function (e) {
-  var tab = e.target.closest && e.target.closest("[data-act]");
-  if (!tab) return;
-  document.querySelectorAll("[data-act]").forEach(function (b) { b.classList.remove("on"); });
-  tab.classList.add("on");
-  loadActivity(Number(tab.getAttribute("data-act")));
-});
 
 async function loadDashboard() {
   const token = getToken();
@@ -4916,23 +4923,6 @@ document.getElementById("searchUserInput").addEventListener("input", e => {
   const q = e.target.value.toLowerCase();
   document.querySelectorAll("#usersTableBody tr").forEach(row => { const n = row.cells[0]?.textContent.toLowerCase() || ""; row.style.display = n.includes(q) ? "" : "none"; });
 });
-
-async function loadAdminStats() {
-  if (!isAdminNow()) return;
-  try {
-    const r = await fetch(API + "/admin/stats", { headers: { Authorization: "Bearer " + getToken() } });
-    if (!r.ok) return;
-    const s = await r.json();
-    document.getElementById("adminTotalUsers").textContent = s.totalUsers || 0;
-    document.getElementById("adminActiveUsers").textContent = s.activeUsers || 0;
-    document.getElementById("adminTotalCoins").textContent = s.totalCoins || 0;
-    document.getElementById("adminBannedCount").textContent = s.bannedUsers || 0;
-    const sec = s.serverUptime || 0; document.getElementById("serverUptime").textContent = Math.floor(sec / 3600) + "h " + Math.floor((sec % 3600) / 60) + "m";
-    document.getElementById("memoryUsage").textContent = ((s.memoryUsage?.heapUsed || 0) / 1024 / 1024).toFixed(1) + " MB";
-    const ar = await fetch(API + "/admin/activity", { headers: { Authorization: "Bearer " + getToken() } });
-    if (ar.ok) { const ad = await ar.json(); document.getElementById("recentActivity").innerHTML = (ad.activity || []).slice(0, 5).map(i => `<div style="padding:10px 0;border-bottom:1px solid var(--border-color)">${i.details}</div>`).join("") || "No activity"; }
-  } catch (e) { console.error(e); }
-}
 
 // Realistic Wall Fissure Cracking Click Handler
 document.addEventListener("click", e => {

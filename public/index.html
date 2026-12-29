@@ -121,10 +121,10 @@ function gtag(){ dataLayer.push(arguments); }
 })();
 </script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-<link rel="stylesheet" href="/css/site.css?v=2026-12-30c" />
+<link rel="stylesheet" href="/css/site.css?v=2026-12-31a" />
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
-<link rel="stylesheet" href="/css/neon.css?v=2026-12-30c" />
-<link rel="stylesheet" href="/css/fiery.css?v=2026-12-30c" />
+<link rel="stylesheet" href="/css/neon.css?v=2026-12-31a" />
+<link rel="stylesheet" href="/css/fiery.css?v=2026-12-31a" />
 </head>
 <body>
 
@@ -1493,13 +1493,14 @@ function gtag(){ dataLayer.push(arguments); }
     <!-- ================= ADMIN ================= -->
     <div id="admin-dashboard" class="section">
       <div class="sx-head" data-reveal>
-        <span class="sx-head-kicker"><i class="fas fa-chart-line"></i> Analytics</span>
-        <h1>Everything, measured</h1>
-        <p>Users, growth, downloads, views, coins and server health — one screen, any range. Numbers come straight from the database.</p>
+        <span class="sx-head-kicker"><i class="fas fa-chart-line"></i> Admin overview</span>
+        <h1>Who is on the site</h1>
+        <p>Daily visitors, logged-in players, how many came back, new accounts, downloads and the coin economy — all from the database.</p>
         <div class="sx-head-chips">
-          <span class="sx-chip"><i class="fas fa-users"></i>Accounts</span>
+          <span class="sx-chip"><i class="fas fa-users"></i>Visitors</span>
+          <span class="sx-chip"><i class="fas fa-user-check"></i>Logged in</span>
+          <span class="sx-chip"><i class="fas fa-rotate-left"></i>Returning</span>
           <span class="sx-chip"><i class="fas fa-download"></i>Downloads</span>
-          <span class="sx-chip"><i class="fas fa-coins"></i>Economy</span>
         </div>
       </div>
 
@@ -1514,33 +1515,31 @@ function gtag(){ dataLayer.push(arguments); }
 
       <div class="card act-card" data-reveal style="margin-bottom:18px">
         <div class="card-header">
-          <div class="card-title"><i class="fas fa-chart-simple"></i> Reach &amp; visitors</div>
-          <div class="act-tabs" id="actTabs">
-            <button data-act="1">Today</button>
-            <button data-act="7" class="on">7 days</button>
-            <button data-act="30">30 days</button>
+          <div class="card-title"><i class="fas fa-users"></i> Daily visitors</div>
+          <div class="act-tabs" id="audTabs">
+            <button data-aud="7" class="on">7 days</button>
+            <button data-aud="14">14 days</button>
+            <button data-aud="30">30 days</button>
           </div>
         </div>
 
-        <div class="act-kpis" id="actKpis">
-          <div class="act-kpi"><span>Visitors</span><b id="kVisitors">—</b></div>
-          <div class="act-kpi"><span>Page visits</span><b id="kVisits">—</b></div>
-          <div class="act-kpi"><span>New accounts</span><b id="kSignups">—</b></div>
-          <div class="act-kpi"><span>Online now</span><b id="kOnline">—</b></div>
+        <div class="act-kpis" id="audKpis">
+          <div class="act-kpi"><span>Visitors today</span><b id="audVisitors">&mdash;</b></div>
+          <div class="act-kpi"><span>Logged in today</span><b id="audLoggedIn">&mdash;</b></div>
+          <div class="act-kpi"><span>Returning today</span><b id="audReturning">&mdash;</b></div>
+          <div class="act-kpi"><span>New accounts today</span><b id="audNewAccounts">&mdash;</b></div>
         </div>
 
-        <div class="act-chart" id="actChart"><div class="search-empty">Loading...</div></div>
+        <div class="act-chart" id="audChart"><div class="search-empty">Loading...</div></div>
+        <div class="aud-legend"><span class="lg lg-visitors">Visitors</span><span class="lg lg-returning">Returning</span></div>
 
-        <div class="act-grid">
-          <div>
-            <div class="act-sub">Today on the site</div>
-            <div class="act-today" id="actToday"><div class="search-empty">Loading...</div></div>
-          </div>
-          <div>
-            <div class="act-sub">New accounts <span id="actSignupCount" class="act-count"></span></div>
-            <div class="act-today" id="actSignups"><div class="search-empty">Loading...</div></div>
-          </div>
+        <div class="table-wrap aud-table-wrap">
+          <table>
+            <thead><tr><th>Day</th><th>Visitors</th><th>Logged in</th><th>Guests</th><th>Returning</th><th>New accounts</th><th>Visits</th></tr></thead>
+            <tbody id="audTable"><tr><td colspan="7" style="padding:18px;text-align:center">Loading...</td></tr></tbody>
+          </table>
         </div>
+        <p class="aud-note" id="audNote"></p>
       </div>
 
       <div class="bento bento--stats" id="anKpis" style="margin-bottom:18px">
@@ -1602,21 +1601,6 @@ function gtag(){ dataLayer.push(arguments); }
         <div id="anRecentTx"><div class="search-empty">Loading...</div></div>
       </div>
 
-      <div class="grid-2">
-        <div class="card" data-reveal>
-          <div class="card-header"><div class="card-title"><i class="fas fa-server"></i> Server health</div></div>
-          <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)">
-            <span style="color:var(--ink-2)">Uptime</span><span id="serverUptime" style="font-weight:800">-</span>
-          </div>
-          <div style="display:flex;justify-content:space-between;padding:10px 0">
-            <span style="color:var(--ink-2)">Memory</span><span id="memoryUsage" style="font-weight:800">-</span>
-          </div>
-        </div>
-        <div class="card" data-reveal>
-          <div class="card-header"><div class="card-title"><i class="fas fa-list-ul"></i> Recent activity</div></div>
-          <div id="recentActivity" style="color:var(--ink-2);font-size:13px">Loading activity...</div>
-        </div>
-      </div>
     </div>
 
     <div id="admin-users" class="section">
@@ -1849,7 +1833,7 @@ function gtag(){ dataLayer.push(arguments); }
         <a class="page-social" href="https://discord.gg/gPU5h2H7Ky" target="_blank" rel="noopener" aria-label="Join the CraftynMC Discord" title="Join our Discord"><i class="fab fa-discord"></i></a>
         <a class="page-social" href="https://youtube.com/@twicefear3?si=L-9gPns0T5rgdVZ3" target="_blank" rel="noopener" aria-label="CraftynMC on YouTube" title="CraftynMC on YouTube"><i class="fab fa-youtube"></i></a>
       </div>
-      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-30c</div>
+      <div class="build-stamp">CraftynMC · Bloom + scroll scenes · build 2026-12-31a</div>
   </main>
 </div>
 
@@ -1934,13 +1918,13 @@ function gtag(){ dataLayer.push(arguments); }
 </div>
 
 <script src="/js/profile-3d.js"></script>
-<script src="/js/app-main.js?v=2026-12-30c"></script>
-<script src="/js/scroll-fx.js?v=2026-12-30c"></script>
+<script src="/js/app-main.js?v=2026-12-31a"></script>
+<script src="/js/scroll-fx.js?v=2026-12-31a"></script>
   <script src="/js/consent.js?v=1" defer></script>
-  <script src="/js/command-palette.js?v=2026-12-30c" defer></script>
-  <script src="/js/deeplink.js?v=2026-12-30c" defer></script>
-  <script src="/js/bubble.js?v=2026-12-30c" defer></script>
-  <script src="/js/pop.js?v=2026-12-30c" defer></script>
+  <script src="/js/command-palette.js?v=2026-12-31a" defer></script>
+  <script src="/js/deeplink.js?v=2026-12-31a" defer></script>
+  <script src="/js/bubble.js?v=2026-12-31a" defer></script>
+  <script src="/js/pop.js?v=2026-12-31a" defer></script>
 
   <script>
     function heroBannerClick() {
